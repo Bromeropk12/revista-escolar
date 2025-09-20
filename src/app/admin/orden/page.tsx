@@ -176,7 +176,7 @@ export default function OrdenArticulosPage() {
             <div className="w-16 h-1 bg-red-600"></div>
             <p className="text-gray-600 mt-4">
               Arrastra y suelta los artículos para cambiar el orden en que aparecerán en el PDF de la revista.
-              El orden se guardará automáticamente al hacer clic en "Guardar Orden".
+              El orden se guardará automáticamente al hacer clic en &quot;Guardar Orden&quot;.
             </p>
           </div>
 
