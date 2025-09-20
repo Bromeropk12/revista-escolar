@@ -57,14 +57,24 @@ export default function PadresPage() {
   const fetchData = async () => {
     try {
       const response = await fetch('/api/admin/padres')
+
+      if (!response.ok) {
+        const errorText = await response.text()
+        console.error('Error fetching data:', response.status, errorText)
+        setEstudiantes([])
+        setPadres([])
+        setPermisos([])
+        return
+      }
+
       const data = await response.json()
 
-      if (response.ok) {
+      if (data && typeof data === 'object') {
         setEstudiantes(data.estudiantes || [])
         setPadres(data.padres || [])
         setPermisos(data.permisos || [])
       } else {
-        console.error('Error fetching data:', data.error)
+        console.error('Invalid data format:', data)
         setEstudiantes([])
         setPadres([])
         setPermisos([])
@@ -190,144 +200,264 @@ export default function PadresPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <header className="bg-white shadow">
-        <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white border-b-4 border-black shadow-lg">
+        <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
-            <h1 className="text-3xl font-bold text-gray-900">Gestión de Padres y Permisos</h1>
-            <button
-              onClick={() => setShowForm(!showForm)}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded"
-            >
-              {showForm ? 'Cancelar' : 'Agregar Estudiante'}
-            </button>
+            <div className="flex items-center space-x-6">
+              <img
+                src="/logo.jpeg"
+                alt="Logo Colegio San Francisco IED"
+                className="h-12 w-auto object-contain"
+              />
+              <div>
+                <h1 className="text-2xl font-bold text-black font-serif">
+                  Gestión de Padres y Permisos
+                </h1>
+                <p className="text-sm text-gray-600">
+                  Revista Académica Digital
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => router.push('/admin/dashboard')}
+                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 border-2 border-gray-600 transition-all duration-200"
+              >
+                ← Volver al Panel
+              </button>
+              <button
+                onClick={() => setShowForm(!showForm)}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
+              >
+                {showForm ? '✕ Cancelar' : '+ Agregar Estudiante'}
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         {showForm && (
-          <div className="bg-white shadow rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-semibold mb-4">Agregar Estudiante y Padre</h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-white border-2 border-gray-300 shadow-lg p-8 mb-8">
+            <div className="mb-6">
+              <h2 className="text-3xl font-bold text-black mb-2 font-serif">
+                Agregar Estudiante y Padre
+              </h2>
+              <div className="w-16 h-1 bg-red-600"></div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Nombre del Estudiante</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Nombre del Estudiante
+                  </label>
                   <input
                     type="text"
                     value={formData.estudianteNombre}
                     onChange={(e) => setFormData({...formData, estudianteNombre: e.target.value})}
-                    className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
+                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                    placeholder="Ingrese el nombre completo"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Grado</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Grado Escolar
+                  </label>
                   <input
                     type="text"
                     value={formData.estudianteGrado}
                     onChange={(e) => setFormData({...formData, estudianteGrado: e.target.value})}
-                    className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
+                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                    placeholder="Ej: 10° A"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Nombre del Padre/Madre</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Nombre del Padre/Madre
+                  </label>
                   <input
                     type="text"
                     value={formData.padreNombre}
                     onChange={(e) => setFormData({...formData, padreNombre: e.target.value})}
-                    className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
+                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                    placeholder="Nombre completo del acudiente"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700">Email del Padre/Madre</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Correo Electrónico
+                  </label>
                   <input
                     type="email"
                     value={formData.padreEmail}
                     onChange={(e) => setFormData({...formData, padreEmail: e.target.value})}
-                    className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
+                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                    placeholder="padre@email.com"
                     required
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700">WhatsApp del Padre/Madre</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Número de WhatsApp
+                  </label>
                   <input
                     type="tel"
                     value={formData.padreWhatsapp}
                     onChange={(e) => setFormData({...formData, padreWhatsapp: e.target.value})}
-                    className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
-                    placeholder="+57 300 123 4567"
+                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                    placeholder="300 123 4567"
                     required
                   />
+                  <p className="text-xs text-gray-600 mt-1 font-medium">
+                    Ingrese el número sin espacios ni símbolos (10 dígitos)
+                  </p>
                 </div>
               </div>
-              <button
-                type="submit"
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded"
-              >
-                Agregar
-              </button>
+
+              <div className="flex justify-end space-x-4 pt-4">
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 border-2 border-gray-600 transition-all duration-200 uppercase tracking-wide"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 border-2 border-red-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                >
+                  {loading ? 'Guardando...' : '✨ Agregar Estudiante'}
+                </button>
+              </div>
             </form>
           </div>
         )}
 
         {/* Lista de estudiantes y padres */}
-        <div className="bg-white shadow overflow-hidden sm:rounded-md">
-          <ul className="divide-y divide-gray-200">
-            {estudiantes.map((estudiante) => {
+        <div className="space-y-4">
+          {estudiantes.length === 0 ? (
+            <div className="bg-white border-2 border-gray-300 p-12 text-center">
+              <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+              </svg>
+              <h3 className="text-xl font-bold text-gray-600 mb-2 font-serif">No hay estudiantes registrados</h3>
+              <p className="text-gray-500 mb-6">Aún no se han registrado estudiantes en el sistema.</p>
+              <button
+                onClick={() => setShowForm(true)}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
+              >
+                Registrar Primer Estudiante
+              </button>
+            </div>
+          ) : (
+            estudiantes.map((estudiante) => {
               const padre = padres.find(p => p.id === estudiante.padre_id)
               return (
-                <li key={estudiante.id} className="px-6 py-4">
-                  <div className="flex items-center justify-between">
+                <article key={estudiante.id} className="bg-white border-2 border-gray-300 shadow-lg p-6">
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between">
                     <div className="flex-1">
-                      <h3 className="text-lg font-medium text-gray-900">{estudiante.nombre}</h3>
-                      <p className="text-sm text-gray-500">Grado: {estudiante.grado}</p>
-                      {padre && (
-                        <div className="mt-2">
-                          <p className="text-sm text-gray-600">Padre/Madre: {padre.nombre}</p>
-                          <p className="text-sm text-gray-600">Email: {padre.email}</p>
-                          <p className="text-sm text-gray-600">WhatsApp: {padre.whatsapp}</p>
+                      <div className="flex items-start space-x-4">
+                        <div className="bg-gray-100 p-3 rounded-lg">
+                          <svg className="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                          </svg>
                         </div>
-                      )}
+                        <div className="flex-1">
+                          <h3 className="text-xl font-bold text-black mb-2 font-serif">{estudiante.nombre}</h3>
+                          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
+                            <span className="flex items-center">
+                              <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                              </svg>
+                              Grado: {estudiante.grado}
+                            </span>
+                          </div>
+                          {padre && (
+                            <div className="bg-gray-50 p-4 border-l-4 border-red-600">
+                              <h4 className="font-bold text-gray-800 mb-2">Información del Acudiente:</h4>
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                                <div>
+                                  <span className="font-semibold text-gray-700">Nombre:</span>
+                                  <p className="text-gray-600">{padre.nombre}</p>
+                                </div>
+                                <div>
+                                  <span className="font-semibold text-gray-700">Email:</span>
+                                  <p className="text-gray-600">{padre.email}</p>
+                                </div>
+                                <div>
+                                  <span className="font-semibold text-gray-700">WhatsApp:</span>
+                                  <p className="text-gray-600">{padre.whatsapp}</p>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </li>
+                </article>
               )
-            })}
-          </ul>
+            })
+          )}
         </div>
 
         {/* Permisos pendientes */}
-        <div className="mt-8">
-          <h2 className="text-xl font-semibold mb-4">Permisos Pendientes</h2>
-          <div className="bg-white shadow overflow-hidden sm:rounded-md">
-            <ul className="divide-y divide-gray-200">
+        {permisos.filter(p => !p.aprobado).length > 0 && (
+          <div className="mt-12">
+            <div className="mb-6">
+              <h2 className="text-3xl font-bold text-black mb-2 font-serif">Permisos Pendientes</h2>
+              <div className="w-16 h-1 bg-red-600"></div>
+            </div>
+
+            <div className="space-y-4">
               {permisos.filter(p => !p.aprobado).map((permiso) => {
                 const padre = padres.find(p => p.id === permiso.padre_id)
                 return (
-                  <li key={permiso.id} className="px-6 py-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <p className="text-sm text-gray-600">Padre: {padre?.nombre}</p>
-                        <p className="text-sm text-gray-500">
-                          Fecha envío: {new Date(permiso.fecha_envio).toLocaleDateString('es-ES')}
+                  <div key={permiso.id} className="bg-yellow-50 border-2 border-yellow-600 p-6">
+                    <div className="flex flex-col lg:flex-row lg:items-center justify-between">
+                      <div className="flex-1 mb-4 lg:mb-0">
+                        <div className="flex items-center space-x-3 mb-2">
+                          <div className="bg-yellow-200 p-2 rounded-full">
+                            <svg className="w-5 h-5 text-yellow-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                            </svg>
+                          </div>
+                          <span className="font-bold text-yellow-800">Permiso Requerido</span>
+                        </div>
+                        <p className="text-gray-700 mb-2">
+                          <span className="font-semibold">Acudiente:</span> {padre?.nombre}
+                        </p>
+                        <p className="text-sm text-gray-600">
+                          <span className="font-semibold">Fecha de envío:</span> {new Date(permiso.fecha_envio).toLocaleDateString('es-ES', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                          })}
                         </p>
                       </div>
                       <button
                         onClick={() => enviarMensajePermiso(permiso)}
-                        className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm"
+                        className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 border-2 border-red-600 transition-all duration-200 flex items-center space-x-2"
                       >
-                        Enviar Recordatorio
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                        </svg>
+                        <span>Enviar Recordatorio</span>
                       </button>
                     </div>
-                  </li>
+                  </div>
                 )
               })}
-            </ul>
+            </div>
           </div>
-        </div>
+        )}
       </main>
     </div>
   )

@@ -115,10 +115,13 @@ export async function GET(request: NextRequest) {
               ${articulo.multimedia.length > 0 ? `
                 <div class="multimedia">
                   ${articulo.multimedia.map((media: string) => {
-                    if (media.includes('image')) {
-                      return `<img src="${media}" alt="Multimedia" />`
-                    } else if (media.includes('video')) {
-                      return `<video controls><source src="${media}" type="video/mp4"></video>`
+                    const isImage = /\.(jpg|jpeg|png|gif|webp)$/i.test(media) || media.includes('image')
+                    const isVideo = /\.(mp4|webm|ogg)$/i.test(media) || media.includes('video')
+
+                    if (isImage) {
+                      return `<img src="${media}" alt="Multimedia" style="max-width: 100%; height: auto;" />`
+                    } else if (isVideo) {
+                      return `<video controls style="max-width: 100%; height: auto;"><source src="${media}" type="video/mp4"></video>`
                     }
                     return ''
                   }).join('')}
@@ -143,7 +146,13 @@ export async function GET(request: NextRequest) {
     })
 
     const page = await browser.newPage()
-    await page.setContent(htmlContent, { waitUntil: 'networkidle0' })
+
+    // Configurar viewport y esperar a que se carguen las imágenes
+    await page.setViewport({ width: 1200, height: 800 })
+    await page.setContent(htmlContent, { waitUntil: 'networkidle2' })
+
+    // Esperar un poco más para que las imágenes se carguen completamente
+    await new Promise(resolve => setTimeout(resolve, 2000))
 
     const pdfBuffer = await page.pdf({
       format: 'A4',

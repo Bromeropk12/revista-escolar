@@ -102,63 +102,158 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-400 via-pink-500 to-red-500">
-      {/* Header */}
-      <header className="bg-white/90 backdrop-blur-sm shadow-xl border-b-4 border-yellow-400">
+    <div className="min-h-screen bg-white">
+      {/* Header - Estilo Periódico */}
+      <header className="bg-white border-b-4 border-black shadow-lg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-6">
-            <div className="flex items-center space-x-4">
-              <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-3 rounded-full">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
+          <div className="flex justify-between items-center py-4">
+            {/* Logo y Título */}
+            <div className="flex items-center space-x-8">
+              <div className="bg-white p-3 rounded-lg shadow-lg border-2 border-gray-200">
+                <img
+                  src="/logo.jpeg"
+                  alt="Logo Colegio San Francisco IED"
+                  className="h-24 w-auto object-contain"
+                />
               </div>
-              <div>
-                <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-                  Revista Académica Digital
+              <div className="border-l-2 border-gray-300 pl-8">
+                <h1 className="text-5xl font-bold text-black font-serif leading-tight">
+                  Revista Académica
                 </h1>
-                <p className="text-gray-700 font-medium">Programa Talentos - Colegio San Francisco IED</p>
+                <p className="text-xl text-gray-600 font-medium">
+                  Programa Talentos • Colegio San Francisco IED
+                </p>
+                <p className="text-sm text-gray-500 font-medium">
+                  {new Date().toLocaleDateString('es-ES', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                  })}
+                </p>
               </div>
             </div>
+
+            {/* Botón Admin */}
             <Link
               href="/admin/login"
-              className="bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white px-6 py-3 rounded-full text-sm font-bold shadow-lg transform hover:scale-105 transition-all duration-200 flex items-center space-x-2"
+              className="bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-none text-sm font-bold shadow-lg transition-colors duration-200 flex items-center space-x-2 border-2 border-black"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
-              <span>Admin</span>
+              <span>Panel Admin</span>
             </Link>
           </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
-        {/* Hero Section */}
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-white mb-4 drop-shadow-lg">
-            ¡Descubre los Talentos Excepcionales!
-          </h2>
-          <p className="text-xl text-white/90 mb-8 drop-shadow-md">
-            Historias inspiradoras de creatividad, innovación y excelencia académica
-          </p>
+        {/* Hero Section - Más Llamativa */}
+        <div className="relative bg-gradient-to-br from-gray-900 via-gray-800 to-black text-white mb-16 overflow-hidden">
+          {/* Elementos decorativos de fondo */}
+          <div className="absolute inset-0 opacity-10">
+            <div className="absolute top-10 left-10 w-32 h-32 border-2 border-red-600 rounded-full"></div>
+            <div className="absolute bottom-10 right-10 w-24 h-24 border-2 border-red-600 rounded-full"></div>
+            <div className="absolute top-1/2 left-1/4 w-16 h-16 bg-red-600 rounded-full opacity-20"></div>
+            <div className="absolute bottom-1/4 right-1/3 w-20 h-20 bg-red-600 rounded-full opacity-20"></div>
+          </div>
+
+          <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+            <div className="text-center">
+              {/* Logo destacado */}
+              <div className="mb-8">
+                <img
+                  src="/logo.jpeg"
+                  alt="Logo Colegio San Francisco IED"
+                  className="h-32 w-auto mx-auto object-contain filter brightness-0 invert"
+                />
+              </div>
+
+              {/* Título principal impactante */}
+              <h2 className="text-6xl md:text-7xl font-bold mb-6 font-serif leading-tight tracking-wide">
+                <span className="text-white">REVISTA</span>
+                <br />
+                <span style={{ color: 'rgb(122, 134, 208)' }}>ACADÉMICA</span>
+              </h2>
+
+              {/* Subtítulo */}
+              <div className="max-w-3xl mx-auto mb-8">
+                <p className="text-2xl md:text-3xl text-gray-300 mb-4 font-light leading-relaxed">
+                  Programa Talentos
+                </p>
+                <p className="text-lg text-gray-400 font-medium">
+                  Colegio San Francisco IED
+                </p>
+              </div>
+
+              {/* Línea divisoria elegante */}
+              <div className="flex items-center justify-center mb-8">
+                <div className="w-32 h-1 bg-red-600"></div>
+                <div className="mx-4 text-red-600 text-2xl">✦</div>
+                <div className="w-32 h-1 bg-red-600"></div>
+              </div>
+
+              {/* Descripción llamativa */}
+              <div className="max-w-4xl mx-auto mb-12">
+                <p className="text-xl md:text-2xl text-gray-200 leading-relaxed font-light">
+                  Historias inspiradoras de <span className="text-red-400 font-semibold">creatividad</span>,
+                  <span className="text-red-400 font-semibold"> innovación</span> y
+                  <span className="text-red-400 font-semibold"> excelencia académica</span>
+                </p>
+              </div>
+
+              {/* Estadísticas o valores destacados */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-6">
+                  <div className="text-4xl mb-2">🎨</div>
+                  <h3 className="text-lg font-bold text-white mb-2">Creatividad</h3>
+                  <p className="text-gray-300 text-sm">Expresión artística excepcional</p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-6">
+                  <div className="text-4xl mb-2">🚀</div>
+                  <h3 className="text-lg font-bold text-white mb-2">Innovación</h3>
+                  <p className="text-gray-300 text-sm">Pensamiento disruptivo</p>
+                </div>
+                <div className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-6">
+                  <div className="text-4xl mb-2">🏆</div>
+                  <h3 className="text-lg font-bold text-white mb-2">Excelencia</h3>
+                  <p className="text-gray-300 text-sm">Logros académicos destacados</p>
+                </div>
+              </div>
+
+              {/* Fecha destacada */}
+              <div className="mt-12">
+                <div className="inline-block bg-red-600 text-white px-8 py-4 rounded-lg shadow-lg">
+                  <p className="text-lg font-bold">
+                    Edición {new Date().getFullYear()}
+                  </p>
+                  <p className="text-sm opacity-90">
+                    {new Date().toLocaleDateString('es-ES', {
+                      month: 'long',
+                      day: 'numeric'
+                    })}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Búsqueda y Filtro de secciones */}
         <div className="mb-12">
           {/* Campo de búsqueda */}
           <div className="text-center mb-8">
-            <div className="max-w-md mx-auto">
+            <div className="max-w-lg mx-auto">
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Buscar artículos..."
+                  placeholder="Buscar en la revista..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full px-6 py-3 rounded-full bg-white/90 backdrop-blur-sm text-gray-800 placeholder-gray-500 border-2 border-transparent focus:border-yellow-400 focus:outline-none shadow-lg"
+                  className="w-full px-6 py-4 text-lg border-2 border-gray-300 bg-white text-gray-800 placeholder-gray-500 focus:border-red-600 focus:outline-none shadow-lg font-medium"
                 />
-                <div className="absolute right-3 top-3">
+                <div className="absolute right-4 top-4">
                   <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
@@ -168,116 +263,108 @@ export default function HomePage() {
           </div>
 
           {/* Filtro de secciones */}
-          <h3 className="text-2xl font-bold text-white mb-6 text-center drop-shadow-lg">Explora por Categorías</h3>
-          <div className="flex flex-wrap justify-center gap-4">
-            {secciones.map((seccion, index) => {
-              const colors = [
-                'from-pink-500 to-rose-500',
-                'from-blue-500 to-cyan-500',
-                'from-green-500 to-emerald-500',
-                'from-purple-500 to-indigo-500',
-                'from-yellow-500 to-orange-500'
-              ]
-              return (
+          <div className="text-center mb-8">
+            <h3 className="text-2xl font-bold text-black mb-6 font-serif">Secciones de la Revista</h3>
+            <div className="flex flex-wrap justify-center gap-3">
+              {secciones.map((seccion) => (
                 <button
                   key={seccion.value}
                   onClick={() => setSelectedSeccion(seccion.value)}
-                  className={`px-6 py-3 rounded-full text-sm font-bold transition-all duration-300 transform hover:scale-110 shadow-lg ${
+                  className={`px-6 py-3 text-sm font-bold border-2 transition-all duration-300 ${
                     selectedSeccion === seccion.value
-                      ? `bg-gradient-to-r ${colors[index]} text-white ring-4 ring-white/50`
-                      : 'bg-white/90 backdrop-blur-sm text-gray-800 hover:bg-white hover:shadow-xl'
+                      ? 'bg-red-600 text-white border-red-600 shadow-lg'
+                      : 'bg-white text-gray-700 border-gray-300 hover:border-red-400 hover:bg-gray-50'
                   }`}
+                  style={selectedSeccion === seccion.value ? {} : { borderColor: 'rgb(122, 134, 208)', color: 'rgb(122, 134, 208)' }}
                 >
                   {seccion.label}
                 </button>
-              )
-            })}
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* Artículos */}
+        {/* Artículos - Estilo Periódico */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredArticulos.map((articulo, index) => {
-            const cardColors = [
-              'from-pink-400 to-pink-600',
-              'from-blue-400 to-blue-600',
-              'from-green-400 to-green-600',
-              'from-purple-400 to-purple-600',
-              'from-yellow-400 to-yellow-600',
-              'from-indigo-400 to-indigo-600'
-            ]
-            const colorClass = cardColors[index % cardColors.length]
-
-            return (
-              <article key={articulo.id} className={`bg-gradient-to-br ${colorClass} rounded-2xl shadow-2xl overflow-hidden hover:shadow-3xl transform hover:-translate-y-2 transition-all duration-300 group`}>
-                {/* Multimedia */}
-                {articulo.multimedia.length > 0 && (
-                  <div className="aspect-video bg-white/20 backdrop-blur-sm relative overflow-hidden">
-                    {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                      <img
-                        src={articulo.multimedia[0]}
-                        alt={articulo.titulo}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        loading="lazy"
-                        onError={(e) => {
-                          console.error('Error loading image:', articulo.multimedia[0])
-                          e.currentTarget.style.display = 'none'
-                        }}
-                      />
-                    ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
-                      <video
-                        src={articulo.multimedia[0]}
-                        className="w-full h-full object-cover"
-                        controls
-                        onError={(e) => {
-                          console.error('Error loading video:', articulo.multimedia[0])
-                          e.currentTarget.style.display = 'none'
-                        }}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                        <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                      </div>
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
-                  </div>
-                )}
-
-                <div className="p-6 text-white relative">
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm font-bold bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full border border-white/30">
-                      {secciones.find(s => s.value === articulo.seccion)?.label}
-                    </span>
-                    <span className="text-sm bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
-                      {new Date(articulo.fecha).toLocaleDateString('es-ES')}
-                    </span>
-                  </div>
-
-                  <h2 className="text-xl font-bold mb-3 drop-shadow-lg line-clamp-2">
-                    {articulo.titulo}
-                  </h2>
-
-                  <p className="text-white/90 mb-4 line-clamp-3 drop-shadow-md">
-                    {articulo.contenido.substring(0, 150)}...
-                  </p>
-
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm bg-white/20 backdrop-blur-sm px-2 py-1 rounded-full">
-                      ✍️ {articulo.autor}
-                    </span>
-                    <Link
-                      href={`/${articulo.id}`}
-                      className="bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm font-bold transition-all duration-200 border border-white/30 hover:border-white/50 inline-block"
-                    >
-                      Leer más →
-                    </Link>
-                  </div>
+          {filteredArticulos.map((articulo) => (
+            <article key={articulo.id} className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
+              {/* Multimedia */}
+              {articulo.multimedia.length > 0 && (
+                <div className="aspect-video bg-gray-100 relative overflow-hidden border-b border-gray-300">
+                  {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                    <img
+                      src={articulo.multimedia[0]}
+                      alt={articulo.titulo}
+                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                      loading="lazy"
+                      onError={(e) => {
+                        console.error('Error loading image:', articulo.multimedia[0])
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
+                    <video
+                      src={articulo.multimedia[0]}
+                      className="w-full h-full object-cover"
+                      controls
+                      onError={(e) => {
+                        console.error('Error loading video:', articulo.multimedia[0])
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                      <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                    </div>
+                  )}
                 </div>
-              </article>
-            )
-          })}
+              )}
+
+              <div className="p-6">
+                {/* Categoría y Fecha */}
+                <div className="flex items-center justify-between mb-4">
+                  <span
+                    className="text-xs font-bold px-3 py-1 border-2 text-white"
+                    style={{ backgroundColor: 'rgb(122, 134, 208)', borderColor: 'rgb(122, 134, 208)' }}
+                  >
+                    {secciones.find(s => s.value === articulo.seccion)?.label}
+                  </span>
+                  <span className="text-xs text-gray-500 font-medium">
+                    {new Date(articulo.fecha).toLocaleDateString('es-ES', {
+                      day: 'numeric',
+                      month: 'short',
+                      year: 'numeric'
+                    })}
+                  </span>
+                </div>
+
+                {/* Título */}
+                <h2 className="text-xl font-bold text-black mb-3 font-serif leading-tight line-clamp-2 hover:text-red-600 transition-colors">
+                  {articulo.titulo}
+                </h2>
+
+                {/* Contenido */}
+                <p className="text-gray-700 mb-4 line-clamp-3 leading-relaxed">
+                  {articulo.contenido.substring(0, 150)}...
+                </p>
+
+                {/* Autor y Leer más */}
+                <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                  <span className="text-sm text-gray-600 font-medium">
+                    Por: {articulo.autor}
+                  </span>
+                  <Link
+                    href={`/${articulo.id}`}
+                    className="text-red-600 hover:text-red-800 font-bold text-sm transition-colors duration-200 flex items-center"
+                  >
+                    Leer artículo →
+                  </Link>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
 
         {error && (
@@ -289,56 +376,73 @@ export default function HomePage() {
 
         {filteredArticulos.length === 0 && !error && (
           <div className="text-center py-12">
-            <p className="text-white/90 text-lg drop-shadow-lg">
-              {searchTerm ? 'No se encontraron artículos que coincidan con tu búsqueda.' : 'No hay artículos disponibles en esta sección.'}
-            </p>
+            <div className="bg-gray-100 border-2 border-gray-300 p-8 max-w-md mx-auto">
+              <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <p className="text-gray-700 text-lg font-medium">
+                {searchTerm ? 'No se encontraron artículos que coincidan con tu búsqueda.' : 'No hay artículos disponibles en esta sección.'}
+              </p>
+            </div>
           </div>
         )}
       </main>
 
-      {/* Footer */}
-      <footer className="bg-gradient-to-r from-gray-900 via-purple-900 to-gray-900 text-white mt-16 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20"></div>
-        <div className="relative max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <div className="flex justify-center items-center mb-4">
-              <div className="bg-gradient-to-r from-yellow-400 to-orange-500 p-3 rounded-full mr-4">
-                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                </svg>
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
-                  Programa Talentos
-                </h3>
-                <p className="text-purple-200">Colegio San Francisco IED</p>
+      {/* Footer - Estilo Periódico */}
+      <footer className="bg-black text-white mt-16 border-t-4 border-red-600">
+        <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* Logo y Nombre */}
+            <div className="text-center md:text-left">
+              <img
+                src="/logo.jpeg"
+                alt="Logo Colegio San Francisco IED"
+                className="h-12 w-auto mx-auto md:mx-0 mb-4 object-contain"
+              />
+              <h3 className="text-xl font-bold font-serif" style={{ color: 'rgb(122, 134, 208)' }}>
+                Programa Talentos
+              </h3>
+              <p className="text-gray-300">Colegio San Francisco IED</p>
+            </div>
+
+            {/* Descripción */}
+            <div className="text-center">
+              <h4 className="text-lg font-bold mb-4 font-serif">Revista Académica Digital</h4>
+              <p className="text-gray-300 leading-relaxed">
+                Plataforma dedicada a visibilizar los logros y experiencias pedagógicas
+                de estudiantes con talentos excepcionales.
+              </p>
+            </div>
+
+            {/* Valores */}
+            <div className="text-center md:text-right">
+              <h4 className="text-lg font-bold mb-4 font-serif">Nuestros Valores</h4>
+              <div className="space-y-2">
+                <div className="flex items-center justify-center md:justify-end">
+                  <div className="w-2 h-2 bg-red-600 rounded-full mr-2"></div>
+                  <span className="text-gray-300">Creatividad</span>
+                </div>
+                <div className="flex items-center justify-center md:justify-end">
+                  <div className="w-2 h-2 bg-red-600 rounded-full mr-2"></div>
+                  <span className="text-gray-300">Innovación</span>
+                </div>
+                <div className="flex items-center justify-center md:justify-end">
+                  <div className="w-2 h-2 bg-red-600 rounded-full mr-2"></div>
+                  <span className="text-gray-300">Excelencia</span>
+                </div>
               </div>
             </div>
-            <p className="text-lg text-gray-300 mb-2">
-              Revista académica digital para visibilizar logros estudiantiles
-            </p>
-            <p className="text-sm text-gray-400">
-              &copy; 2025 Todos los derechos reservados
-            </p>
-            <div className="mt-6 flex justify-center space-x-6">
-              <div className="flex items-center text-sm text-gray-300">
-                <svg className="w-4 h-4 mr-2 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-                Creatividad
-              </div>
-              <div className="flex items-center text-sm text-gray-300">
-                <svg className="w-4 h-4 mr-2 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-                Innovación
-              </div>
-              <div className="flex items-center text-sm text-gray-300">
-                <svg className="w-4 h-4 mr-2 text-purple-400" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-                Excelencia
-              </div>
+          </div>
+
+          {/* Línea divisoria */}
+          <div className="border-t border-gray-700 mt-8 pt-8">
+            <div className="flex flex-col md:flex-row justify-between items-center">
+              <p className="text-gray-400 text-sm">
+                &copy; {new Date().getFullYear()} Colegio San Francisco IED. Todos los derechos reservados.
+              </p>
+              <p className="text-gray-400 text-sm mt-2 md:mt-0">
+                Revista Académica Digital - Programa Talentos
+              </p>
             </div>
           </div>
         </div>

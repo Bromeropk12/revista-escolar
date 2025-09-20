@@ -213,133 +213,291 @@ export default function ArticulosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <header className="bg-white shadow">
-        <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white border-b-4 border-black shadow-lg">
+        <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
-            <h1 className="text-3xl font-bold text-gray-900">Gestión de Artículos</h1>
-            <button
-              onClick={() => setShowForm(!showForm)}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded"
-            >
-              {showForm ? 'Cancelar' : 'Nuevo Artículo'}
-            </button>
+            <div className="flex items-center space-x-6">
+              <img
+                src="/logo.jpeg"
+                alt="Logo Colegio San Francisco IED"
+                className="h-12 w-auto object-contain"
+              />
+              <div>
+                <h1 className="text-2xl font-bold text-black font-serif">
+                  Gestión de Artículos
+                </h1>
+                <p className="text-sm text-gray-600">
+                  Revista Académica Digital
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => router.push('/admin/dashboard')}
+                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 border-2 border-gray-600 transition-all duration-200"
+              >
+                ← Volver al Panel
+              </button>
+              <button
+                onClick={() => setShowForm(!showForm)}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
+              >
+                {showForm ? '✕ Cancelar' : '+ Nuevo Artículo'}
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         {showForm && (
-          <div className="bg-white shadow rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-semibold mb-4">
-              {editingArticulo ? 'Editar Artículo' : 'Nuevo Artículo'}
-            </h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Título</label>
-                <input
-                  type="text"
-                  value={formData.titulo}
-                  onChange={(e) => setFormData({...formData, titulo: e.target.value})}
-                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
-                  required
-                />
+          <div className="bg-white border-2 border-gray-300 shadow-lg p-8 mb-8">
+            <div className="mb-6">
+              <h2 className="text-3xl font-bold text-black mb-2 font-serif">
+                {editingArticulo ? 'Editar Artículo' : 'Nuevo Artículo'}
+              </h2>
+              <div className="w-16 h-1 bg-red-600"></div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Título del Artículo
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.titulo}
+                    onChange={(e) => setFormData({...formData, titulo: e.target.value})}
+                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                    placeholder="Ingrese el título del artículo"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Autor
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.autor}
+                    onChange={(e) => setFormData({...formData, autor: e.target.value})}
+                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                    placeholder="Nombre del autor"
+                    required
+                  />
+                </div>
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700">Contenido</label>
-                <textarea
-                  value={formData.contenido}
-                  onChange={(e) => setFormData({...formData, contenido: e.target.value})}
-                  rows={4}
-                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Sección</label>
+                <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                  Sección de la Revista
+                </label>
                 <select
                   value={formData.seccion}
                   onChange={(e) => setFormData({...formData, seccion: e.target.value})}
-                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
+                  className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
                 >
-                  <option value="portafolios">Portafolios Estudiantiles</option>
-                  <option value="experiencias">Experiencias Pedagógicas</option>
-                  <option value="reflexiones">Reflexiones Críticas</option>
-                  <option value="creditos">Créditos y Agradecimientos</option>
+                  <option value="portafolios">📚 Portafolios Estudiantiles</option>
+                  <option value="experiencias">🎓 Experiencias Pedagógicas</option>
+                  <option value="reflexiones">💭 Reflexiones Críticas</option>
+                  <option value="creditos">🙏 Créditos y Agradecimientos</option>
                 </select>
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700">Autor</label>
-                <input
-                  type="text"
-                  value={formData.autor}
-                  onChange={(e) => setFormData({...formData, autor: e.target.value})}
-                  className="mt-1 block w-full border-gray-300 rounded-md shadow-sm"
+                <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                  Contenido del Artículo
+                </label>
+                <textarea
+                  value={formData.contenido}
+                  onChange={(e) => setFormData({...formData, contenido: e.target.value})}
+                  rows={8}
+                  className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium resize-vertical"
+                  placeholder="Escriba el contenido del artículo aquí..."
                   required
                 />
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-gray-700">Multimedia</label>
+                <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                  Archivos Multimedia (Imágenes/Videos)
+                </label>
                 <input
                   type="file"
                   multiple
                   accept="image/*,video/*"
                   onChange={(e) => setFormData({...formData, multimedia: Array.from(e.target.files || [])})}
-                  className="mt-1 block w-full"
+                  className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-gray-100 file:text-gray-700 file:font-medium hover:file:bg-gray-200"
                 />
+                <p className="text-xs text-gray-600 mt-1">
+                  Formatos permitidos: JPG, PNG, GIF, MP4, WebM. Máximo 10MB por archivo.
+                </p>
               </div>
-              <div>
-                <label className="flex items-center">
+
+              <div className="bg-gray-50 p-4 border-2 border-gray-200">
+                <label className="flex items-center cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.permiso_padre}
                     onChange={(e) => setFormData({...formData, permiso_padre: e.target.checked})}
-                    className="mr-2"
+                    className="mr-3 w-4 h-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
                   />
-                  Requiere permiso de padres
+                  <span className="text-sm font-bold text-gray-700 uppercase tracking-wide">
+                    Requiere permiso de padres para ser publicado
+                  </span>
                 </label>
               </div>
-              <button
-                type="submit"
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded"
-              >
-                {editingArticulo ? 'Actualizar' : 'Crear'} Artículo
-              </button>
+
+              <div className="flex justify-end space-x-4 pt-4">
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 border-2 border-gray-600 transition-all duration-200 uppercase tracking-wide"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 border-2 border-red-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wide"
+                >
+                  {loading ? 'Guardando...' : (editingArticulo ? '📝 Actualizar Artículo' : '✨ Crear Artículo')}
+                </button>
+              </div>
             </form>
           </div>
         )}
 
-        <div className="bg-white shadow overflow-hidden sm:rounded-md">
-          <ul className="divide-y divide-gray-200">
-            {articulos.map((articulo) => (
-              <li key={articulo.id} className="px-6 py-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex-1">
-                    <h3 className="text-lg font-medium text-gray-900">{articulo.titulo}</h3>
-                    <p className="text-sm text-gray-500">Sección: {articulo.seccion}</p>
-                    <p className="text-sm text-gray-500">Autor: {articulo.autor}</p>
-                    <p className="text-sm text-gray-500">
-                      Fecha: {new Date(articulo.fecha).toLocaleDateString('es-ES')}
-                    </p>
+        {/* Lista de Artículos */}
+        <div className="space-y-4">
+          {articulos.length === 0 ? (
+            <div className="bg-white border-2 border-gray-300 p-12 text-center">
+              <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <h3 className="text-xl font-bold text-gray-600 mb-2 font-serif">No hay artículos</h3>
+              <p className="text-gray-500 mb-6">Aún no se han creado artículos para la revista.</p>
+              <button
+                onClick={() => setShowForm(true)}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
+              >
+                Crear Primer Artículo
+              </button>
+            </div>
+          ) : (
+            articulos.map((articulo) => (
+              <article key={articulo.id} className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300 p-6">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between">
+                  <div className="flex-1 mb-4 lg:mb-0">
+                    <div className="flex items-start space-x-4">
+                      {/* Categoría Badge */}
+                      <span
+                        className="text-xs font-bold px-3 py-1 border-2 text-white flex-shrink-0"
+                        style={{ backgroundColor: 'rgb(122, 134, 208)', borderColor: 'rgb(122, 134, 208)' }}
+                      >
+                        {articulo.seccion === 'portafolios' && '📚 Portafolios'}
+                        {articulo.seccion === 'experiencias' && '🎓 Experiencias'}
+                        {articulo.seccion === 'reflexiones' && '💭 Reflexiones'}
+                        {articulo.seccion === 'creditos' && '🙏 Créditos'}
+                      </span>
+
+                      <div className="flex-1">
+                        <h3 className="text-xl font-bold text-black mb-2 font-serif line-clamp-2">
+                          {articulo.titulo}
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600">
+                          <span className="flex items-center">
+                            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            {articulo.autor}
+                          </span>
+                          <span className="flex items-center">
+                            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                            </svg>
+                            {new Date(articulo.fecha).toLocaleDateString('es-ES', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric'
+                            })}
+                          </span>
+                          {articulo.permiso_padre && (
+                            <span className="flex items-center text-red-600 font-bold">
+                              <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                              </svg>
+                              Requiere permiso
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-gray-700 mt-2 line-clamp-2 leading-relaxed">
+                          {articulo.contenido.substring(0, 200)}...
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex space-x-2">
+
+                  {/* Multimedia Preview */}
+                  {articulo.multimedia.length > 0 && (
+                    <div className="flex-shrink-0 mb-4 lg:mb-0 lg:ml-6">
+                      <div className="flex space-x-2">
+                        {articulo.multimedia.slice(0, 3).map((media, index) => (
+                          <div key={index} className="w-16 h-16 bg-gray-200 border-2 border-gray-300 overflow-hidden">
+                            {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                              <img
+                                src={media}
+                                alt={`Media ${index + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center bg-gray-300">
+                                <svg className="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                        {articulo.multimedia.length > 3 && (
+                          <div className="w-16 h-16 bg-gray-200 border-2 border-gray-300 flex items-center justify-center">
+                            <span className="text-xs font-bold text-gray-600">
+                              +{articulo.multimedia.length - 3}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="flex space-x-3 lg:ml-6">
                     <button
                       onClick={() => handleEdit(articulo)}
-                      className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-sm"
+                      className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 border-2 border-gray-600 transition-all duration-200 flex items-center space-x-1"
                     >
-                      Editar
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                      <span>Editar</span>
                     </button>
                     <button
                       onClick={() => handleDelete(articulo.id)}
-                      className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm"
+                      className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 border-2 border-red-600 transition-all duration-200 flex items-center space-x-1"
                     >
-                      Eliminar
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                      <span>Eliminar</span>
                     </button>
                   </div>
                 </div>
-              </li>
-            ))}
-          </ul>
+              </article>
+            ))
+          )}
         </div>
       </main>
     </div>
