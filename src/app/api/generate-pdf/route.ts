@@ -7,8 +7,19 @@ async function generatePDF(html: string): Promise<Uint8Array> {
   let browser = null
   try {
     browser = await puppeteer.launch({
-      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-web-security'],
-      headless: true
+      args: [
+        '--no-sandbox',
+        '--disable-setuid-sandbox',
+        '--disable-web-security',
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--disable-software-rasterizer',
+        '--disable-background-timer-throttling',
+        '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding'
+      ],
+      headless: true,
+      ignoreDefaultArgs: ['--disable-extensions']
     })
 
     const page = await browser.newPage()
