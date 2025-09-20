@@ -3,6 +3,44 @@ import puppeteer from 'puppeteer-core'
 import { supabase } from '@/lib/supabase'
 import chromium from '@sparticuz/chromium-min'
 
+// Función de respaldo para generar HTML simple sin Puppeteer
+function generateSimpleHTML(articulos: any[]): string {
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="UTF-8">
+      <title>Revista Académica Digital</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 40px; max-width: 800px; margin: 0 auto; padding: 20px; }
+        h1 { color: #2563eb; text-align: center; margin-bottom: 10px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .article { margin-bottom: 30px; border-bottom: 1px solid #ccc; padding-bottom: 20px; page-break-inside: avoid; }
+        .title { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+        .meta { font-size: 12px; color: #666; margin-bottom: 15px; }
+        .content { line-height: 1.6; }
+        @media print { body { margin: 0; } }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <h1>Revista Académica Digital</h1>
+        <p>Programa Talentos - Colegio San Francisco IED</p>
+        <p>Año ${new Date().getFullYear()}</p>
+      </div>
+
+      ${articulos?.map(articulo => `
+        <div class="article">
+          <div class="title">${articulo.titulo}</div>
+          <div class="meta">Autor: ${articulo.autor} | Fecha: ${new Date(articulo.fecha).toLocaleDateString('es-ES')}</div>
+          <div class="content">${articulo.contenido.replace(/\n/g, '<br>')}</div>
+        </div>
+      `).join('') || '<p>No hay artículos disponibles.</p>'}
+    </body>
+    </html>
+  `
+}
+
 export async function GET() {
   try {
     console.log('=== GENERATE PDF API STARTED ===')
@@ -41,7 +79,11 @@ export async function GET() {
 
     console.log(`Found ${articulos?.length || 0} articles`)
 
-    // Generar HTML para el PDF
+    // Intentar generar PDF con Puppeteer primero
+    try {
+      console.log('Attempting to generate PDF with Puppeteer...')
+
+      // Generar HTML para el PDF
     const htmlContent = `
       <!DOCTYPE html>
       <html lang="es">
@@ -241,6 +283,8 @@ export async function GET() {
 
     } catch (browserError: any) {
       console.error('Browser initialization error:', browserError)
+      console.log('Falling back to simple PDF generation...')
+
       if (browser) {
         try {
           await browser.close()
@@ -248,15 +292,24 @@ export async function GET() {
           console.error('Error closing browser:', closeError)
         }
       }
-      return NextResponse.json({
-        error: 'Browser initialization failed',
-        details: browserError.message,
-        stack: browserError.stack
-      }, { status: 500 })
+
+      // Usar función de respaldo
+      console.log('Using fallback HTML generation')
+      const simpleHtml = generateSimpleHTML(articulos)
+
+      return new NextResponse(simpleHtml, {
+        headers: {
+          'Content-Type': 'text/html',
+          'Content-Disposition': `attachment; filename="revista-academica-${new Date().getFullYear()}.html"`
+        }
+      })
     }
 
   } catch (error) {
     console.error('Error generating PDF:', error)
-    return NextResponse.json({ error: 'Error generating PDF' }, { status: 500 })
+    return NextResponse.json({
+      error: 'Error generating PDF',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    }, { status: 500 })
   }
 }
