@@ -4,7 +4,8 @@
   "framework": "nextjs",
   "functions": {
     "src/app/api/generate-pdf/route.ts": {
-      "maxDuration": 30
+      "maxDuration": 60,
+      "memory": 3008
     }
   }
 }

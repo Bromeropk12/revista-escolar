@@ -1,23 +1,17 @@
 import { NextResponse } from 'next/server'
-import puppeteer from 'puppeteer'
+import puppeteer from 'puppeteer-core'
 import { supabase } from '@/lib/supabase'
 import { Articulo } from '@/types/articulos'
+import chromium from '@sparticuz/chromium-min'
 
 async function generatePDF(html: string): Promise<Uint8Array> {
   let browser = null
   try {
+    const executablePath = await chromium.executablePath()
+
     browser = await puppeteer.launch({
-      args: [
-        '--no-sandbox',
-        '--disable-setuid-sandbox',
-        '--disable-web-security',
-        '--disable-dev-shm-usage',
-        '--disable-gpu',
-        '--disable-software-rasterizer',
-        '--disable-background-timer-throttling',
-        '--disable-backgrounding-occluded-windows',
-        '--disable-renderer-backgrounding'
-      ],
+      args: [...chromium.args, '--disable-web-security'],
+      executablePath,
       headless: true,
       ignoreDefaultArgs: ['--disable-extensions']
     })
