@@ -5,7 +5,26 @@ import chromium from '@sparticuz/chromium-min'
 
 export async function GET() {
   try {
+    console.log('=== GENERATE PDF API STARTED ===')
+
+    // Verificar conexión a Supabase
+    console.log('Checking Supabase connection...')
+    const { data: testConnection, error: connectionError } = await supabase
+      .from('articulos')
+      .select('count', { count: 'exact', head: true })
+
+    if (connectionError) {
+      console.error('Supabase connection error:', connectionError)
+      return NextResponse.json({
+        error: 'Database connection failed',
+        details: connectionError.message
+      }, { status: 500 })
+    }
+
+    console.log('Supabase connected successfully')
+
     // Obtener todos los artículos publicados
+    console.log('Fetching articles...')
     const { data: articulos, error } = await supabase
       .from('articulos')
       .select('*')
@@ -13,8 +32,14 @@ export async function GET() {
       .order('fecha', { ascending: true })
 
     if (error) {
-      return NextResponse.json({ error: 'Error fetching articles' }, { status: 500 })
+      console.error('Error fetching articles:', error)
+      return NextResponse.json({
+        error: 'Error fetching articles',
+        details: error.message
+      }, { status: 500 })
     }
+
+    console.log(`Found ${articulos?.length || 0} articles`)
 
     // Generar HTML para el PDF
     const htmlContent = `
@@ -141,41 +166,94 @@ export async function GET() {
     `
 
     // Generar PDF con Puppeteer - Configurado para Vercel
-    const browser = await puppeteer.launch({
-      args: chromium.args,
-      executablePath: await chromium.executablePath(),
-      headless: true,
-    })
+    console.log('Initializing Puppeteer browser...')
+    let browser
 
-    const page = await browser.newPage()
+    try {
+      browser = await puppeteer.launch({
+        args: [
+          ...chromium.args,
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-accelerated-2d-canvas',
+          '--no-first-run',
+          '--disable-gpu',
+          '--disable-web-security',
+          '--disable-features=VizDisplayCompositor'
+        ],
+        executablePath: await chromium.executablePath(),
+        headless: true,
+        timeout: 60000
+      })
 
-    // Configurar viewport y esperar a que se carguen las imágenes
-    await page.setViewport({ width: 1200, height: 800 })
-    await page.setContent(htmlContent, { waitUntil: 'networkidle2' })
+      console.log('Browser initialized successfully')
 
-    // Esperar un poco más para que las imágenes se carguen completamente
-    await new Promise(resolve => setTimeout(resolve, 2000))
+      const page = await browser.newPage()
+      console.log('New page created')
 
-    const pdfBuffer = await page.pdf({
-      format: 'A4',
-      printBackground: true,
-      margin: {
-        top: '20px',
-        right: '20px',
-        bottom: '20px',
-        left: '20px'
+      // Configurar viewport y esperar a que se carguen las imágenes
+      await page.setViewport({ width: 1200, height: 800 })
+      console.log('Viewport set')
+
+      // Configurar timeout más largo para las imágenes
+      await page.setDefaultTimeout(30000)
+      await page.setDefaultNavigationTimeout(30000)
+
+      console.log('Setting page content...')
+      await page.setContent(htmlContent, {
+        waitUntil: 'networkidle2',
+        timeout: 30000
+      })
+      console.log('Page content set successfully')
+
+      // Esperar un poco más para que las imágenes se carguen completamente
+      console.log('Waiting for images to load...')
+      await new Promise(resolve => setTimeout(resolve, 3000))
+
+      console.log('Generating PDF...')
+      const pdfBuffer = await page.pdf({
+        format: 'A4',
+        printBackground: true,
+        margin: {
+          top: '20px',
+          right: '20px',
+          bottom: '20px',
+          left: '20px'
+        },
+        timeout: 30000
+      })
+
+      console.log('PDF generated successfully, size:', pdfBuffer.length, 'bytes')
+
+      await page.close()
+      await browser.close()
+
+      console.log('Browser closed successfully')
+
+      // Retornar PDF
+      return new NextResponse(Buffer.from(pdfBuffer), {
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="revista-academica-${new Date().getFullYear()}.pdf"`
+        }
+      })
+
+    } catch (browserError: any) {
+      console.error('Browser initialization error:', browserError)
+      if (browser) {
+        try {
+          await browser.close()
+        } catch (closeError) {
+          console.error('Error closing browser:', closeError)
+        }
       }
-    })
-
-    await browser.close()
-
-    // Retornar PDF
-    return new NextResponse(Buffer.from(pdfBuffer), {
-      headers: {
-        'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="revista-academica-${new Date().getFullYear()}.pdf"`
-      }
-    })
+      return NextResponse.json({
+        error: 'Browser initialization failed',
+        details: browserError.message,
+        stack: browserError.stack
+      }, { status: 500 })
+    }
 
   } catch (error) {
     console.error('Error generating PDF:', error)
