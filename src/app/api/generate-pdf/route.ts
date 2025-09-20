@@ -107,7 +107,7 @@ export async function GET() {
 
     const { data: articulos, error } = await supabase
       .from('articulos')
-      .select('*, imagenes:multimedia(url)')
+      .select('*, imagenes(url)')
       .eq('permiso_padre', false)
       .order('orden', { ascending: true, nullsFirst: false })
       .order('fecha', { ascending: true })

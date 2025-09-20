@@ -449,12 +449,13 @@ export default function ArticulosPage() {
                     <div className="flex-shrink-0 mb-4 lg:mb-0 lg:ml-6">
                       <div className="flex space-x-2">
                         {articulo.multimedia.slice(0, 3).map((media, index) => (
-                          <div key={index} className="w-16 h-16 bg-gray-200 border-2 border-gray-300 overflow-hidden">
+                          <div key={index} className="w-16 h-16 bg-gray-200 border-2 border-gray-300 overflow-hidden relative">
                             {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                               <Image
                                 src={media}
                                 alt={`Media ${index + 1}`}
                                 fill
+                                sizes="64px"
                                 className="object-cover"
                                 unoptimized
                               />
