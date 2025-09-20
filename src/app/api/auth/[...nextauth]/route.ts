@@ -1,6 +1,7 @@
 import NextAuth from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { supabase } from '@/lib/supabase'
+import bcrypt from 'bcryptjs'
 
 const handler = NextAuth({
   providers: [
@@ -25,9 +26,9 @@ const handler = NextAuth({
           return null
         }
 
-        // Aquí deberías verificar la contraseña hasheada
-        // Por simplicidad, asumir que es correcta
-        if (data.password === credentials.password) {
+        // Verificar la contraseña hasheada con bcrypt
+        const isValidPassword = await bcrypt.compare(credentials.password, data.password)
+        if (isValidPassword) {
           return {
             id: data.id,
             email: data.email,

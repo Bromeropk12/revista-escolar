@@ -71,39 +71,92 @@ export default function PadresPage() {
     e.preventDefault()
     setLoading(true)
 
-    // Crear padre
-    const { data: padreData, error: padreError } = await supabase
-      .from('padres')
-      .insert([{
-        nombre: formData.padreNombre,
-        email: formData.padreEmail,
-        whatsapp: formData.padreWhatsapp
-      }])
-      .select()
-      .single()
+    try {
+      // Validaciones
+      if (!formData.estudianteNombre.trim()) {
+        alert('El nombre del estudiante es obligatorio')
+        setLoading(false)
+        return
+      }
 
-    if (padreError) {
-      console.error('Error creating padre:', padreError)
+      if (!formData.estudianteGrado.trim()) {
+        alert('El grado del estudiante es obligatorio')
+        setLoading(false)
+        return
+      }
+
+      if (!formData.padreNombre.trim()) {
+        alert('El nombre del padre/madre es obligatorio')
+        setLoading(false)
+        return
+      }
+
+      if (!formData.padreEmail.trim() || !formData.padreEmail.includes('@')) {
+        alert('Ingrese un email válido para el padre/madre')
+        setLoading(false)
+        return
+      }
+
+      if (!formData.padreWhatsapp.trim()) {
+        alert('El WhatsApp del padre/madre es obligatorio')
+        setLoading(false)
+        return
+      }
+
+      // Validar formato de WhatsApp (solo números, con o sin prefijo internacional)
+      const whatsappRegex = /^(\+57|57)?[0-9]{10}$/
+      const cleanWhatsapp = formData.padreWhatsapp.replace(/\D/g, '')
+      if (!whatsappRegex.test(cleanWhatsapp)) {
+        alert('Ingrese un número de WhatsApp válido (10 dígitos)')
+        setLoading(false)
+        return
+      }
+
+      // Crear padre
+      const { data: padreData, error: padreError } = await supabase
+        .from('padres')
+        .insert([{
+          nombre: formData.padreNombre.trim(),
+          email: formData.padreEmail.trim().toLowerCase(),
+          whatsapp: cleanWhatsapp
+        }])
+        .select()
+        .single()
+
+      if (padreError) {
+        console.error('Error creating padre:', padreError)
+        if (padreError.code === '23505') { // Unique constraint violation
+          alert('Ya existe un padre registrado con este email')
+        } else {
+          alert('Error al crear el registro del padre. Intente nuevamente.')
+        }
+        setLoading(false)
+        return
+      }
+
+      // Crear estudiante
+      const { error: estudianteError } = await supabase
+        .from('estudiantes')
+        .insert([{
+          nombre: formData.estudianteNombre.trim(),
+          grado: formData.estudianteGrado.trim(),
+          padre_id: padreData.id
+        }])
+
+      if (estudianteError) {
+        console.error('Error creating estudiante:', estudianteError)
+        alert('Error al crear el registro del estudiante. Intente nuevamente.')
+      } else {
+        alert('Estudiante y padre registrados exitosamente')
+        fetchData()
+        resetForm()
+      }
+    } catch (error) {
+      console.error('Unexpected error:', error)
+      alert('Ocurrió un error inesperado. Intente nuevamente.')
+    } finally {
       setLoading(false)
-      return
     }
-
-    // Crear estudiante
-    const { error: estudianteError } = await supabase
-      .from('estudiantes')
-      .insert([{
-        nombre: formData.estudianteNombre,
-        grado: formData.estudianteGrado,
-        padre_id: padreData.id
-      }])
-
-    if (estudianteError) {
-      console.error('Error creating estudiante:', estudianteError)
-    } else {
-      fetchData()
-      resetForm()
-    }
-    setLoading(false)
   }
 
   const resetForm = () => {

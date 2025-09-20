@@ -57,62 +57,37 @@ NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=tu_emailjs_public_key
 
 ### 4. Configurar Base de Datos
 
-Crear las siguientes tablas en Supabase:
+#### Esquema principal
+Ejecutar el archivo `database-schema.sql` en el SQL Editor de Supabase:
 
-#### Tabla: usuarios
-```sql
-CREATE TABLE usuarios (
-  id SERIAL PRIMARY KEY,
-  email VARCHAR(255) UNIQUE NOT NULL,
-  password VARCHAR(255) NOT NULL,
-  role VARCHAR(50) DEFAULT 'admin'
-);
+1. Ir al dashboard de Supabase
+2. Seleccionar el proyecto
+3. Ir a "SQL Editor"
+4. Copiar y pegar el contenido del archivo `database-schema.sql`
+5. Ejecutar la consulta
+
+Esto creará todas las tablas necesarias, índices, políticas RLS y un usuario administrador por defecto.
+
+#### Datos de prueba (opcional)
+Para poblar la base de datos con datos de ejemplo, ejecutar `test-data.sql` de la misma manera.
+
+#### Verificar usuario admin
+Si tienes problemas para iniciar sesión, ejecuta:
+```bash
+npm run check-admin
 ```
 
-#### Tabla: estudiantes
-```sql
-CREATE TABLE estudiantes (
-  id SERIAL PRIMARY KEY,
-  nombre VARCHAR(255) NOT NULL,
-  grado VARCHAR(100),
-  padre_id INTEGER REFERENCES padres(id)
-);
-```
+Esto verificará y recreará el usuario admin si es necesario.
 
-#### Tabla: padres
-```sql
-CREATE TABLE padres (
-  id SERIAL PRIMARY KEY,
-  nombre VARCHAR(255) NOT NULL,
-  email VARCHAR(255),
-  whatsapp VARCHAR(20)
-);
-```
+**Usuario administrador por defecto:**
+- Email: `admin@colegiosanfrancisco.edu`
+- Contraseña: `admin123`
 
-#### Tabla: articulos
-```sql
-CREATE TABLE articulos (
-  id SERIAL PRIMARY KEY,
-  titulo VARCHAR(255) NOT NULL,
-  contenido TEXT,
-  seccion VARCHAR(100),
-  multimedia TEXT[],
-  autor VARCHAR(255),
-  fecha TIMESTAMP DEFAULT NOW(),
-  permiso_padre BOOLEAN DEFAULT FALSE
-);
-```
-
-#### Tabla: permisos
-```sql
-CREATE TABLE permisos (
-  id SERIAL PRIMARY KEY,
-  articulo_id INTEGER REFERENCES articulos(id),
-  padre_id INTEGER REFERENCES padres(id),
-  aprobado BOOLEAN DEFAULT FALSE,
-  fecha_envio TIMESTAMP DEFAULT NOW()
-);
-```
+**Solución de problemas de login:**
+Si obtienes error 401 al iniciar sesión:
+1. Asegúrate de haber ejecutado `database-schema.sql` en Supabase
+2. Ejecuta `npm run check-admin` para verificar el usuario
+3. Si el problema persiste, verifica que las variables de entorno estén configuradas correctamente
 
 ### 5. Ejecutar el proyecto
 ```bash

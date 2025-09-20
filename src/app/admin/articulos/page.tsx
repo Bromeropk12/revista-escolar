@@ -60,39 +60,85 @@ export default function ArticulosPage() {
     e.preventDefault()
     setLoading(true)
 
-    // Subir multimedia a Firebase y obtener URLs
-    let multimediaUrls: string[] = []
-    if (formData.multimedia.length > 0) {
-      multimediaUrls = await uploadMultipleFiles(formData.multimedia, `articulos/${Date.now()}`)
+    try {
+      // Validaciones
+      if (!formData.titulo.trim()) {
+        alert('El título es obligatorio')
+        setLoading(false)
+        return
+      }
+
+      if (!formData.contenido.trim()) {
+        alert('El contenido es obligatorio')
+        setLoading(false)
+        return
+      }
+
+      if (!formData.autor.trim()) {
+        alert('El autor es obligatorio')
+        setLoading(false)
+        return
+      }
+
+      // Validar tamaño de archivos multimedia (máximo 10MB por archivo)
+      const maxFileSize = 10 * 1024 * 1024 // 10MB
+      for (const file of formData.multimedia) {
+        if (file.size > maxFileSize) {
+          alert(`El archivo ${file.name} es demasiado grande. Máximo 10MB por archivo.`)
+          setLoading(false)
+          return
+        }
+      }
+
+      // Subir multimedia a Firebase y obtener URLs
+      let multimediaUrls: string[] = []
+      if (formData.multimedia.length > 0) {
+        try {
+          multimediaUrls = await uploadMultipleFiles(formData.multimedia, `articulos/${Date.now()}`)
+        } catch (uploadError) {
+          console.error('Error uploading files:', uploadError)
+          alert('Error al subir los archivos multimedia. Intente nuevamente.')
+          setLoading(false)
+          return
+        }
+      }
+
+      const articuloData = {
+        titulo: formData.titulo.trim(),
+        contenido: formData.contenido.trim(),
+        seccion: formData.seccion,
+        multimedia: multimediaUrls,
+        autor: formData.autor.trim(),
+        fecha: new Date().toISOString(),
+        permiso_padre: formData.permiso_padre
+      }
+
+      let result
+      if (editingArticulo) {
+        result = await supabase
+          .from('articulos')
+          .update(articuloData)
+          .eq('id', editingArticulo.id)
+      } else {
+        result = await supabase
+          .from('articulos')
+          .insert([articuloData])
+      }
+
+      if (result.error) {
+        console.error('Database error:', result.error)
+        alert('Error al guardar el artículo. Intente nuevamente.')
+      } else {
+        alert(editingArticulo ? 'Artículo actualizado exitosamente' : 'Artículo creado exitosamente')
+        fetchArticulos()
+        resetForm()
+      }
+    } catch (error) {
+      console.error('Unexpected error:', error)
+      alert('Ocurrió un error inesperado. Intente nuevamente.')
+    } finally {
+      setLoading(false)
     }
-
-    const articuloData = {
-      titulo: formData.titulo,
-      contenido: formData.contenido,
-      seccion: formData.seccion,
-      multimedia: multimediaUrls,
-      autor: formData.autor,
-      fecha: new Date().toISOString(),
-      permiso_padre: formData.permiso_padre
-    }
-
-    if (editingArticulo) {
-      const { error } = await supabase
-        .from('articulos')
-        .update(articuloData)
-        .eq('id', editingArticulo.id)
-
-      if (error) console.error('Error updating articulo:', error)
-    } else {
-      const { error } = await supabase
-        .from('articulos')
-        .insert([articuloData])
-
-      if (error) console.error('Error creating articulo:', error)
-    }
-
-    fetchArticulos()
-    resetForm()
   }
 
   const handleDelete = async (id: string) => {
