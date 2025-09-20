@@ -7,7 +7,7 @@ let isReady = false
 // Importar dinámicamente solo en servidor
 if (typeof window === 'undefined') {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
     const whatsapp = require('whatsapp-web.js')
     Client = whatsapp.Client
     LocalAuth = whatsapp.LocalAuth
