@@ -24,10 +24,12 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchArticulos()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
     filterArticulos()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articulos, selectedSeccion, searchTerm])
 
   const fetchArticulos = async () => {
@@ -83,6 +85,7 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchArticulos()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSeccion])
 
   const secciones = [
