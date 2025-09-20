@@ -7,8 +7,7 @@ let isReady = false
 // Importar dinámicamente solo en servidor
 if (typeof window === 'undefined') {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    const whatsapp = require('whatsapp-web.js')
+    const whatsapp = require('whatsapp-web.js') // eslint-disable-line @typescript-eslint/no-require-imports
     Client = whatsapp.Client
     LocalAuth = whatsapp.LocalAuth
   } catch (error: any) {
@@ -48,7 +47,7 @@ export async function initializeWhatsApp() {
       qrcode.generate(qr, { small: true })
     } catch (error) {
       console.log('qrcode-terminal no disponible, usa el código QR de arriba')
-    }
+    } // eslint-disable-line @typescript-eslint/no-unused-vars
   })
 
   client.on('ready', () => {
