@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { uploadMultipleFiles } from '@/lib/upload'
@@ -39,21 +38,27 @@ export default function ArticulosPage() {
       router.push('/admin/login')
       return
     }
+
     fetchArticulos()
   }, [session, status, router])
 
   const fetchArticulos = async () => {
-    const { data, error } = await supabase
-      .from('articulos')
-      .select('*')
-      .order('fecha', { ascending: false })
+    try {
+      const response = await fetch('/api/admin/articulos')
+      const data = await response.json()
 
-    if (error) {
-      console.error('Error fetching articulos:', error)
-    } else {
-      setArticulos(data || [])
+      if (response.ok) {
+        setArticulos(data.articles || [])
+      } else {
+        console.error('Error fetching articles:', data.error)
+        setArticulos([])
+      }
+    } catch (error) {
+      console.error('Unexpected error:', error)
+      setArticulos([])
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -113,25 +118,26 @@ export default function ArticulosPage() {
         permiso_padre: formData.permiso_padre
       }
 
-      let result
-      if (editingArticulo) {
-        result = await supabase
-          .from('articulos')
-          .update(articuloData)
-          .eq('id', editingArticulo.id)
-      } else {
-        result = await supabase
-          .from('articulos')
-          .insert([articuloData])
-      }
+      const url = editingArticulo ? `/api/admin/articulos/${editingArticulo.id}` : '/api/admin/articulos'
+      const method = editingArticulo ? 'PUT' : 'POST'
 
-      if (result.error) {
-        console.error('Database error:', result.error)
-        alert('Error al guardar el artículo. Intente nuevamente.')
-      } else {
+      const response = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(articuloData)
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
         alert(editingArticulo ? 'Artículo actualizado exitosamente' : 'Artículo creado exitosamente')
         fetchArticulos()
         resetForm()
+      } else {
+        console.error('Error saving article:', data.error)
+        alert('Error al guardar el artículo: ' + data.error)
       }
     } catch (error) {
       console.error('Unexpected error:', error)
@@ -143,13 +149,24 @@ export default function ArticulosPage() {
 
   const handleDelete = async (id: string) => {
     if (confirm('¿Estás seguro de eliminar este artículo?')) {
-      const { error } = await supabase
-        .from('articulos')
-        .delete()
-        .eq('id', id)
+      try {
+        const response = await fetch(`/api/admin/articulos/${id}`, {
+          method: 'DELETE'
+        })
 
-      if (error) console.error('Error deleting articulo:', error)
-      else fetchArticulos()
+        const data = await response.json()
+
+        if (response.ok) {
+          alert('Artículo eliminado exitosamente')
+          fetchArticulos()
+        } else {
+          console.error('Error deleting article:', data.error)
+          alert('Error al eliminar el artículo: ' + data.error)
+        }
+      } catch (error) {
+        console.error('Unexpected error:', error)
+        alert('Error inesperado al eliminar el artículo')
+      }
     }
   }
 

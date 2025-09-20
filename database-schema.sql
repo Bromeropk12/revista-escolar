@@ -79,16 +79,14 @@ CREATE POLICY "Users are viewable for auth" ON usuarios FOR SELECT USING (true);
 CREATE POLICY "Users can register via service role" ON usuarios FOR INSERT WITH CHECK (auth.role() = 'service_role');
 CREATE POLICY "Users can update themselves" ON usuarios FOR UPDATE USING (auth.role() = 'service_role' OR auth.role() = 'admin');
 
--- Políticas para artículos (lectura pública, escritura solo admins)
+-- Políticas para artículos (lectura pública, escritura con service role)
 CREATE POLICY "Articles are viewable by everyone" ON articulos FOR SELECT USING (true);
-CREATE POLICY "Articles are insertable by admins" ON articulos FOR INSERT WITH CHECK (auth.role() = 'admin');
-CREATE POLICY "Articles are updatable by admins" ON articulos FOR UPDATE USING (auth.role() = 'admin');
-CREATE POLICY "Articles are deletable by admins" ON articulos FOR DELETE USING (auth.role() = 'admin');
+CREATE POLICY "Articles are manageable by service role" ON articulos FOR ALL USING (auth.role() = 'service_role');
 
--- Políticas para padres y estudiantes (solo admins)
-CREATE POLICY "Parents are manageable by admins" ON padres FOR ALL USING (auth.role() = 'admin');
-CREATE POLICY "Students are manageable by admins" ON estudiantes FOR ALL USING (auth.role() = 'admin');
-CREATE POLICY "Permissions are manageable by admins" ON permisos FOR ALL USING (auth.role() = 'admin');
+-- Políticas para padres y estudiantes (con service role)
+CREATE POLICY "Parents are manageable by service role" ON padres FOR ALL USING (auth.role() = 'service_role');
+CREATE POLICY "Students are manageable by service role" ON estudiantes FOR ALL USING (auth.role() = 'service_role');
+CREATE POLICY "Permissions are manageable by service role" ON permisos FOR ALL USING (auth.role() = 'service_role');
 
 -- Insertar usuario administrador por defecto
 INSERT INTO usuarios (email, password, role, nombre) VALUES

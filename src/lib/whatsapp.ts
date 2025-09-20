@@ -1,7 +1,18 @@
-import { Client, LocalAuth } from 'whatsapp-web.js'
-
-let client: Client | null = null
+let Client: any = null
+let LocalAuth: any = null
+let client: any = null
 let isReady = false
+
+// Importar dinámicamente solo en servidor
+if (typeof window === 'undefined') {
+  try {
+    const whatsapp = require('whatsapp-web.js')
+    Client = whatsapp.Client
+    LocalAuth = whatsapp.LocalAuth
+  } catch (error: any) {
+    console.warn('whatsapp-web.js not available:', error?.message)
+  }
+}
 
 export async function initializeWhatsApp() {
   if (typeof window !== 'undefined') return // No ejecutar en cliente
@@ -25,7 +36,7 @@ export async function initializeWhatsApp() {
     }
   })
 
-  client.on('qr', async (qr) => {
+  client.on('qr', async (qr: string) => {
     console.log('QR Code generado. Escanea con WhatsApp:')
     console.log(qr)
 
@@ -43,17 +54,17 @@ export async function initializeWhatsApp() {
     isReady = true
   })
 
-  client.on('auth_failure', (msg) => {
+  client.on('auth_failure', (msg: string) => {
     console.error('Authentication failed:', msg)
     isReady = false
   })
 
-  client.on('disconnected', (reason) => {
+  client.on('disconnected', (reason: string) => {
     console.log('WhatsApp disconnected:', reason)
     isReady = false
   })
 
-  client.initialize().catch((error) => {
+  client.initialize().catch((error: any) => {
     console.error('Error initializing WhatsApp client:', error)
   })
 }

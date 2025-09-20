@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { sendEmail } from '@/lib/email'
@@ -51,20 +50,33 @@ export default function PadresPage() {
       router.push('/admin/login')
       return
     }
+
     fetchData()
   }, [session, status, router])
 
   const fetchData = async () => {
-    const [estudiantesRes, padresRes, permisosRes] = await Promise.all([
-      supabase.from('estudiantes').select('*'),
-      supabase.from('padres').select('*'),
-      supabase.from('permisos').select('*')
-    ])
+    try {
+      const response = await fetch('/api/admin/padres')
+      const data = await response.json()
 
-    setEstudiantes(estudiantesRes.data || [])
-    setPadres(padresRes.data || [])
-    setPermisos(permisosRes.data || [])
-    setLoading(false)
+      if (response.ok) {
+        setEstudiantes(data.estudiantes || [])
+        setPadres(data.padres || [])
+        setPermisos(data.permisos || [])
+      } else {
+        console.error('Error fetching data:', data.error)
+        setEstudiantes([])
+        setPadres([])
+        setPermisos([])
+      }
+    } catch (error) {
+      console.error('Unexpected error:', error)
+      setEstudiantes([])
+      setPadres([])
+      setPermisos([])
+    } finally {
+      setLoading(false)
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -112,44 +124,29 @@ export default function PadresPage() {
         return
       }
 
-      // Crear padre
-      const { data: padreData, error: padreError } = await supabase
-        .from('padres')
-        .insert([{
-          nombre: formData.padreNombre.trim(),
-          email: formData.padreEmail.trim().toLowerCase(),
-          whatsapp: cleanWhatsapp
-        }])
-        .select()
-        .single()
+      const response = await fetch('/api/admin/padres', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          estudianteNombre: formData.estudianteNombre,
+          estudianteGrado: formData.estudianteGrado,
+          padreNombre: formData.padreNombre,
+          padreEmail: formData.padreEmail,
+          padreWhatsapp: cleanWhatsapp
+        })
+      })
 
-      if (padreError) {
-        console.error('Error creating padre:', padreError)
-        if (padreError.code === '23505') { // Unique constraint violation
-          alert('Ya existe un padre registrado con este email')
-        } else {
-          alert('Error al crear el registro del padre. Intente nuevamente.')
-        }
-        setLoading(false)
-        return
-      }
+      const data = await response.json()
 
-      // Crear estudiante
-      const { error: estudianteError } = await supabase
-        .from('estudiantes')
-        .insert([{
-          nombre: formData.estudianteNombre.trim(),
-          grado: formData.estudianteGrado.trim(),
-          padre_id: padreData.id
-        }])
-
-      if (estudianteError) {
-        console.error('Error creating estudiante:', estudianteError)
-        alert('Error al crear el registro del estudiante. Intente nuevamente.')
-      } else {
+      if (response.ok) {
         alert('Estudiante y padre registrados exitosamente')
         fetchData()
         resetForm()
+      } else {
+        console.error('Error creating records:', data.error)
+        alert('Error: ' + data.error)
       }
     } catch (error) {
       console.error('Unexpected error:', error)

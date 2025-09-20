@@ -1,39 +1,28 @@
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage'
-import { storage } from './firebase'
-import imageCompression from 'browser-image-compression'
+export async function uploadMultipleFiles(files: File[], basePath: string): Promise<string[]> {
+  const urls: string[] = []
 
-export async function uploadFile(file: File, path: string): Promise<string> {
-  let fileToUpload = file
-
-  // Comprimir imágenes antes de subir
-  if (file.type.startsWith('image/')) {
+  for (const file of files) {
     try {
-      const options = {
-        maxSizeMB: 1, // Máximo 1MB
-        maxWidthOrHeight: 1920, // Máximo 1920px
-        useWebWorker: true,
+      const formData = new FormData()
+      formData.append('file', file)
+      formData.append('basePath', basePath)
+
+      const response = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body: formData
+      })
+
+      if (!response.ok) {
+        throw new Error(`Upload failed: ${response.statusText}`)
       }
-      fileToUpload = await imageCompression(file, options)
+
+      const data = await response.json()
+      urls.push(data.url)
     } catch (error) {
-      console.warn('Error compressing image:', error)
-      // Continuar con el archivo original si falla la compresión
+      console.error('Error uploading file:', file.name, error)
+      throw error
     }
   }
 
-  const storageRef = ref(storage, path)
-  const snapshot = await uploadBytes(storageRef, fileToUpload)
-  const downloadURL = await getDownloadURL(snapshot.ref)
-  return downloadURL
-}
-
-export async function uploadMultipleFiles(files: File[], basePath: string): Promise<string[]> {
-  const urls: string[] = []
-  for (const file of files) {
-    const timestamp = Date.now()
-    const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_')
-    const path = `${basePath}/${timestamp}-${sanitizedName}`
-    const url = await uploadFile(file, path)
-    urls.push(url)
-  }
   return urls
 }

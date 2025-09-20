@@ -64,7 +64,10 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <div className="mt-6">
-                  <button className="bg-white hover:bg-blue-50 text-blue-700 font-bold py-3 px-6 rounded-full shadow-lg transform hover:scale-105 transition-all duration-200">
+                  <button
+                    onClick={() => router.push('/admin/articulos')}
+                    className="bg-white hover:bg-blue-50 text-blue-700 font-bold py-3 px-6 rounded-full shadow-lg transform hover:scale-105 transition-all duration-200"
+                  >
                     📝 Ir a Artículos
                   </button>
                 </div>
@@ -91,7 +94,10 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <div className="mt-6">
-                  <button className="bg-white hover:bg-green-50 text-green-700 font-bold py-3 px-6 rounded-full shadow-lg transform hover:scale-105 transition-all duration-200">
+                  <button
+                    onClick={() => router.push('/admin/padres')}
+                    className="bg-white hover:bg-green-50 text-green-700 font-bold py-3 px-6 rounded-full shadow-lg transform hover:scale-105 transition-all duration-200"
+                  >
                     👨‍👩‍👧‍👦 Ir a Padres
                   </button>
                 </div>
