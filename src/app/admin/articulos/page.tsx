@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { uploadMultipleFiles } from '@/lib/upload'
+import Image from 'next/image'
 
 interface Articulo {
   id: string
@@ -218,9 +219,11 @@ export default function ArticulosPage() {
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-6">
-              <img
+              <Image
                 src="/logo.jpeg"
                 alt="Logo Colegio San Francisco IED"
+                width={48}
+                height={48}
                 className="h-12 w-auto object-contain"
               />
               <div>
@@ -448,10 +451,12 @@ export default function ArticulosPage() {
                         {articulo.multimedia.slice(0, 3).map((media, index) => (
                           <div key={index} className="w-16 h-16 bg-gray-200 border-2 border-gray-300 overflow-hidden">
                             {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                              <img
+                              <Image
                                 src={media}
                                 alt={`Media ${index + 1}`}
-                                className="w-full h-full object-cover"
+                                fill
+                                className="object-cover"
+                                unoptimized
                               />
                             ) : (
                               <div className="w-full h-full flex items-center justify-center bg-gray-300">

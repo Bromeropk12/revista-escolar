@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image'
 
 export default function LoginPage() {
   const [isLogin, setIsLogin] = useState(true)
@@ -10,9 +11,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
 
   // Login fields
   const [loginEmail, setLoginEmail] = useState('')
@@ -47,7 +45,7 @@ export default function LoginPage() {
           router.push('/admin/dashboard')
         }, 1000)
       }
-    } catch (error) {
+    } catch {
       setError('Error al iniciar sesión')
     } finally {
       setLoading(false)
@@ -111,9 +109,11 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         {/* Header - Estilo Periódico */}
         <div className="text-center mb-8">
-          <img
+          <Image
             src="/logo.jpeg"
             alt="Logo Colegio San Francisco IED"
+            width={64}
+            height={64}
             className="h-16 w-auto mx-auto mb-4 object-contain"
           />
           <h1 className="text-3xl font-bold text-black mb-2 font-serif">

@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
+import Image from 'next/image'
 
 interface Articulo {
   id: string
@@ -17,7 +18,6 @@ interface Articulo {
 
 export default function ArticuloDetallePage() {
   const params = useParams()
-  const router = useRouter()
   const [articulo, setArticulo] = useState<Articulo | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -123,10 +123,12 @@ export default function ArticuloDetallePage() {
           {articulo.multimedia.length > 0 && (
             <div className="aspect-video bg-gray-200">
               {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                <img
+                <Image
                   src={articulo.multimedia[0]}
                   alt={articulo.titulo}
-                  className="w-full h-full object-cover"
+                  fill
+                  className="object-cover"
+                  unoptimized
                   onError={(e) => {
                     console.error('Error loading image:', articulo.multimedia[0])
                     e.currentTarget.style.display = 'none'
@@ -210,10 +212,13 @@ export default function ArticuloDetallePage() {
                   {articulo.multimedia.slice(1).map((media, index) => (
                     <div key={index} className="bg-gray-50 border-2 border-gray-200 overflow-hidden">
                       {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                        <img
+                        <Image
                           src={media}
                           alt={`Multimedia ${index + 2}`}
+                          width={400}
+                          height={192}
                           className="w-full h-48 object-cover hover:scale-105 transition-transform duration-300"
+                          unoptimized
                           onError={(e) => {
                             console.error('Error loading additional image:', media)
                             e.currentTarget.style.display = 'none'
