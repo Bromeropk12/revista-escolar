@@ -45,9 +45,9 @@ export async function initializeWhatsApp() {
     try {
       const qrcode = (await import('qrcode-terminal')).default
       qrcode.generate(qr, { small: true })
-    } catch (error) {
+    } catch {
       console.log('qrcode-terminal no disponible, usa el código QR de arriba')
-    } // eslint-disable-line @typescript-eslint/no-unused-vars
+    }
   })
 
   client.on('ready', () => {

@@ -262,7 +262,7 @@ export async function GET() {
         }
       })
 
-    } catch (puppeteerError: any) {
+    } catch (puppeteerError: unknown) {
       console.error('Puppeteer generation failed:', puppeteerError)
       console.log('Using fallback HTML generation')
 
@@ -277,11 +277,11 @@ export async function GET() {
       })
     }
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Error generating PDF:', error)
     return NextResponse.json({
       error: 'Error generating PDF',
-      details: error.message || 'Unknown error'
+      details: error instanceof Error ? error.message : 'Unknown error'
     }, { status: 500 })
   }
 }
