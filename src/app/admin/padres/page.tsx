@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { sendEmail } from '@/lib/email'
 import { sendWhatsAppMessage } from '@/lib/whatsapp'
+import Image from 'next/image'
 
 interface Estudiante {
   id: string
@@ -205,9 +206,11 @@ export default function PadresPage() {
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-6">
-              <img
+              <Image
                 src="/logo.jpeg"
                 alt="Logo Colegio San Francisco IED"
+                width={48}
+                height={48}
                 className="h-12 w-auto object-contain"
               />
               <div>

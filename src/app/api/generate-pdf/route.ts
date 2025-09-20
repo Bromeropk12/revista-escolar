@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server'
 import puppeteer from 'puppeteer-core'
 import { supabase } from '@/lib/supabase'
 import chromium from '@sparticuz/chromium-min'
+import { Articulo } from '@/types/articulos'
 
 // Función de respaldo para generar HTML simple sin Puppeteer
-function generateSimpleHTML(articulos: any[]): string {
+function generateSimpleHTML(articulos: Articulo[]): string {
   return `
     <!DOCTYPE html>
     <html>

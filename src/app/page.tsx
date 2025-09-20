@@ -3,16 +3,8 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
-
-interface Articulo {
-  id: string
-  titulo: string
-  contenido: string
-  seccion: string
-  multimedia: string[]
-  autor: string
-  fecha: string
-}
+import Image from 'next/image'
+import { Articulo } from '@/types/articulos'
 
 export default function HomePage() {
   const [articulos, setArticulos] = useState<Articulo[]>([])
@@ -113,9 +105,11 @@ export default function HomePage() {
             {/* Logo y Título */}
             <div className="flex items-center space-x-8">
               <div className="bg-white p-3 rounded-lg shadow-lg border-2 border-gray-200">
-                <img
+                <Image
                   src="/logo.jpeg"
                   alt="Logo Colegio San Francisco IED"
+                  width={96}
+                  height={96}
                   className="h-24 w-auto object-contain"
                 />
               </div>
@@ -166,9 +160,11 @@ export default function HomePage() {
             <div className="text-center">
               {/* Logo destacado */}
               <div className="mb-8">
-                <img
+                <Image
                   src="/logo.jpeg"
                   alt="Logo Colegio San Francisco IED"
+                  width={128}
+                  height={128}
                   className="h-32 w-auto mx-auto object-contain filter brightness-0 invert"
                 />
               </div>
@@ -295,11 +291,13 @@ export default function HomePage() {
               {articulo.multimedia.length > 0 && (
                 <div className="aspect-video bg-gray-100 relative overflow-hidden border-b border-gray-300">
                   {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                    <img
+                    <Image
                       src={articulo.multimedia[0]}
                       alt={articulo.titulo}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                      fill
+                      className="object-cover hover:scale-105 transition-transform duration-300"
                       loading="lazy"
+                      unoptimized
                       onError={(e) => {
                         console.error('Error loading image:', articulo.multimedia[0])
                         e.currentTarget.style.display = 'none'
@@ -397,9 +395,11 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Logo y Nombre */}
             <div className="text-center md:text-left">
-              <img
+              <Image
                 src="/logo.jpeg"
                 alt="Logo Colegio San Francisco IED"
+                width={48}
+                height={48}
                 className="h-12 w-auto mx-auto md:mx-0 mb-4 object-contain"
               />
               <h3 className="text-xl font-bold font-serif" style={{ color: 'rgb(122, 134, 208)' }}>
