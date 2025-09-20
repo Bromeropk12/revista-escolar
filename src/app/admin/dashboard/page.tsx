@@ -3,6 +3,7 @@
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
+import Image from 'next/image'
 
 export default function DashboardPage() {
   const { data: session, status } = useSession()
@@ -30,9 +31,11 @@ export default function DashboardPage() {
           <div className="flex items-center justify-between">
             {/* Logo y Título */}
             <div className="flex items-center space-x-6">
-              <img
+              <Image
                 src="/logo.jpeg"
                 alt="Logo Colegio San Francisco IED"
+                width={48}
+                height={48}
                 className="h-12 w-auto object-contain"
               />
               <div className="border-l-2 border-gray-300 pl-6">
@@ -78,7 +81,7 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* Gestión de Artículos */}
             <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
               <div className="p-8">
@@ -125,6 +128,31 @@ export default function DashboardPage() {
                   className="w-full bg-black hover:bg-gray-800 text-white font-bold py-4 px-6 border-2 border-black transition-all duration-200 uppercase tracking-wide"
                 >
                   Gestionar Padres
+                </button>
+              </div>
+            </div>
+
+            {/* Ordenar Artículos */}
+            <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
+              <div className="p-8">
+                <div className="text-center mb-6">
+                  <div className="bg-gray-100 p-4 rounded-full inline-block mb-4">
+                    <svg className="h-12 w-12 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                    </svg>
+                  </div>
+                  <h3 className="text-xl font-bold text-black mb-2 font-serif">
+                    Ordenar Artículos
+                  </h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">
+                    Organizar el orden de aparición de los artículos en el PDF
+                  </p>
+                </div>
+                <button
+                  onClick={() => router.push('/admin/orden')}
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 border-2 border-blue-600 transition-all duration-200 uppercase tracking-wide"
+                >
+                  Ordenar Artículos
                 </button>
               </div>
             </div>
