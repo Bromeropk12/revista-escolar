@@ -47,10 +47,18 @@ export default function ArticulosPage() {
       const response = await fetch('/api/admin/articulos')
       const data = await response.json()
 
+      console.log('API Response:', response.status, data)
+
       if (response.ok) {
-        setArticulos(data.articles || [])
+        const articles = data.articles || []
+        console.log('Articles loaded:', articles.length)
+        if (articles.length > 0) {
+          console.log('First article multimedia:', articles[0].multimedia)
+        }
+        setArticulos(articles)
       } else {
         console.error('Error fetching articles:', data.error)
+        console.error('Full error response:', data)
         setArticulos([])
       }
     } catch (error) {

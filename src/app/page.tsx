@@ -213,19 +213,33 @@ export default function HomePage() {
                 {/* Multimedia */}
                 {articulo.multimedia.length > 0 && (
                   <div className="aspect-video bg-white/20 backdrop-blur-sm relative overflow-hidden">
-                    {articulo.multimedia[0].includes('image') ? (
+                    {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                       <img
                         src={articulo.multimedia[0]}
                         alt={articulo.titulo}
                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                         loading="lazy"
+                        onError={(e) => {
+                          console.error('Error loading image:', articulo.multimedia[0])
+                          e.currentTarget.style.display = 'none'
+                        }}
                       />
-                    ) : (
+                    ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
                       <video
                         src={articulo.multimedia[0]}
                         className="w-full h-full object-cover"
                         controls
+                        onError={(e) => {
+                          console.error('Error loading video:', articulo.multimedia[0])
+                          e.currentTarget.style.display = 'none'
+                        }}
                       />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                        <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                      </div>
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                   </div>

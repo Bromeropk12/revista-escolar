@@ -9,20 +9,39 @@ const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey)
 // GET - Obtener todos los artículos
 export async function GET() {
   try {
+    console.log('=== GET ARTICLES API CALLED ===')
+
+    // Verificar conexión a Supabase
+    console.log('Supabase URL:', supabaseUrl ? 'Configurado' : 'No configurado')
+    console.log('Service Key:', supabaseServiceKey ? 'Configurado' : 'No configurado')
+
     const { data, error } = await supabaseAdmin
       .from('articulos')
       .select('*')
       .order('fecha', { ascending: false })
 
+    console.log('Query result:', { data: data?.length || 0, error })
+
     if (error) {
-      console.error('Error fetching articles:', error)
-      return NextResponse.json({ error: 'Error al obtener artículos' }, { status: 500 })
+      console.error('Supabase error details:', {
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+        code: error.code
+      })
+      return NextResponse.json({
+        error: 'Error al obtener artículos',
+        details: error.message
+      }, { status: 500 })
     }
 
-    return NextResponse.json({ articles: data })
+    return NextResponse.json({ articles: data || [] })
   } catch (error) {
-    console.error('Unexpected error:', error)
-    return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 })
+    console.error('Unexpected error in GET articles:', error)
+    return NextResponse.json({
+      error: 'Error interno del servidor',
+      details: error instanceof Error ? error.message : 'Unknown error'
+    }, { status: 500 })
   }
 }
 
