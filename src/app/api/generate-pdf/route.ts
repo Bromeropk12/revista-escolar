@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
-import puppeteer from 'puppeteer'
+import puppeteer from 'puppeteer-core'
 import { supabase } from '@/lib/supabase'
+import chromium from '@sparticuz/chromium-min'
 
 export async function GET() {
   try {
@@ -139,10 +140,11 @@ export async function GET() {
       </html>
     `
 
-    // Generar PDF con Puppeteer
+    // Generar PDF con Puppeteer - Configurado para Vercel
     const browser = await puppeteer.launch({
+      args: chromium.args,
+      executablePath: await chromium.executablePath(),
       headless: true,
-      args: ['--no-sandbox', '--disable-setuid-sandbox']
     })
 
     const page = await browser.newPage()
