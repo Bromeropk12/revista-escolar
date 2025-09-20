@@ -69,13 +69,13 @@ async function generatePDF(html: string): Promise<Uint8Array> {
   }
 }
 
-function generateArticleHTML(articulo: Articulo & { imagenes?: Array<{ url: string }> }): string {
-  const imagenes = articulo.imagenes && Array.isArray(articulo.imagenes)
-    ? articulo.imagenes
-        .filter((img): img is { url: string } => Boolean(img?.url))
-        .map(img => `
+function generateArticleHTML(articulo: Articulo): string {
+  const imagenes = articulo.multimedia && Array.isArray(articulo.multimedia)
+    ? articulo.multimedia
+        .filter((url): url is string => Boolean(url?.trim()))
+        .map(url => `
           <div class="multimedia">
-            <img src="${img.url}" alt="Imagen del artículo" loading="lazy" />
+            <img src="${url}" alt="Imagen del artículo" loading="lazy" />
           </div>
         `).join('')
     : ''
@@ -107,7 +107,7 @@ export async function GET() {
 
     const { data: articulos, error } = await supabase
       .from('articulos')
-      .select('*, imagenes(url)')
+      .select('*')
       .eq('permiso_padre', false)
       .order('orden', { ascending: true, nullsFirst: false })
       .order('fecha', { ascending: true })
