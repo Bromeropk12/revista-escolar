@@ -76,8 +76,8 @@ ALTER TABLE permisos ENABLE ROW LEVEL SECURITY;
 
 -- Políticas para usuarios (lectura para autenticación, escritura para registro y gestión)
 CREATE POLICY "Users are viewable for auth" ON usuarios FOR SELECT USING (true);
-CREATE POLICY "Users can register" ON usuarios FOR INSERT WITH CHECK (true);
-CREATE POLICY "Users can update themselves" ON usuarios FOR UPDATE USING (auth.uid() = id OR auth.role() = 'admin');
+CREATE POLICY "Users can register via service role" ON usuarios FOR INSERT WITH CHECK (auth.role() = 'service_role');
+CREATE POLICY "Users can update themselves" ON usuarios FOR UPDATE USING (auth.role() = 'service_role' OR auth.role() = 'admin');
 
 -- Políticas para artículos (lectura pública, escritura solo admins)
 CREATE POLICY "Articles are viewable by everyone" ON articulos FOR SELECT USING (true);
