@@ -38,10 +38,11 @@ export async function POST(request: NextRequest) {
       console.log('Upload successful, getting download URL...')
       downloadURL = await getDownloadURL(uploadResult.ref)
       console.log('Download URL obtained:', downloadURL)
-    } catch (uploadError: any) {
+    } catch (uploadError: unknown) {
       console.error('Firebase upload error:', uploadError)
-      console.error('Error code:', uploadError.code)
-      console.error('Error message:', uploadError.message)
+      const error = uploadError as { code?: string; message?: string }
+      console.error('Error code:', error.code)
+      console.error('Error message:', error.message)
       throw uploadError
     }
 

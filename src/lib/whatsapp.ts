@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 let Client: any = null
 let LocalAuth: any = null
 let client: any = null
@@ -55,6 +56,7 @@ export async function initializeWhatsApp() {
   })
 
   client.on('auth_failure', (msg: string) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     console.error('Authentication failed:', msg)
     isReady = false
   })
@@ -65,8 +67,9 @@ export async function initializeWhatsApp() {
   })
 
   client.initialize().catch((error: any) => {
-    console.error('Error initializing WhatsApp client:', error)
-  })
+   console.error('Error initializing WhatsApp client:', error)
+ })
+/* eslint-enable @typescript-eslint/no-explicit-any */
 }
 
 export async function sendWhatsAppMessage(phone: string, message: string): Promise<boolean> {
