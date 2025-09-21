@@ -15,6 +15,7 @@ interface Articulo {
   autor: string
   fecha: string
   permiso_padre: boolean
+  estudiantes?: any[]
 }
 
 export default function ArticulosPage() {
@@ -30,8 +31,17 @@ export default function ArticulosPage() {
     seccion: 'portafolios',
     multimedia: [] as File[],
     autor: '',
-    permiso_padre: false
+    permiso_padre: false,
+    estudiantes: [] as string[]
   })
+
+  // Estados para selección de estudiantes
+  const [grados, setGrados] = useState<number[]>([])
+  const [cursos, setCursos] = useState<number[]>([])
+  const [estudiantesDisponibles, setEstudiantesDisponibles] = useState<any[]>([])
+  const [gradoSeleccionado, setGradoSeleccionado] = useState<number | null>(null)
+  const [cursoSeleccionado, setCursoSeleccionado] = useState<number | null>(null)
+  const [estudiantesSeleccionados, setEstudiantesSeleccionados] = useState<any[]>([])
 
   useEffect(() => {
     if (status === 'loading') return
@@ -41,6 +51,7 @@ export default function ArticulosPage() {
     }
 
     fetchArticulos()
+    fetchGrados()
   }, [session, status, router])
 
   const fetchArticulos = async () => {
@@ -68,6 +79,76 @@ export default function ArticulosPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const fetchGrados = async () => {
+    try {
+      const response = await fetch('/api/admin/estudiantes?action=grados')
+      const data = await response.json()
+      if (response.ok) {
+        setGrados(data.grados || [])
+      }
+    } catch (error) {
+      console.error('Error fetching grados:', error)
+    }
+  }
+
+  const fetchCursos = async (grado: number) => {
+    try {
+      const response = await fetch(`/api/admin/estudiantes?action=cursos&grado=${grado}`)
+      const data = await response.json()
+      if (response.ok) {
+        setCursos(data.cursos || [])
+      }
+    } catch (error) {
+      console.error('Error fetching cursos:', error)
+    }
+  }
+
+  const fetchEstudiantes = async (grado: number, curso: number) => {
+    try {
+      const response = await fetch(`/api/admin/estudiantes?grado=${grado}&curso=${curso}`)
+      const data = await response.json()
+      if (response.ok) {
+        setEstudiantesDisponibles(data.estudiantes || [])
+      }
+    } catch (error) {
+      console.error('Error fetching estudiantes:', error)
+    }
+  }
+
+  const handleGradoChange = async (grado: number) => {
+    setGradoSeleccionado(grado)
+    setCursoSeleccionado(null)
+    setCursos([])
+    setEstudiantesDisponibles([])
+    await fetchCursos(grado)
+  }
+
+  const handleCursoChange = async (curso: number) => {
+    setCursoSeleccionado(curso)
+    setEstudiantesDisponibles([])
+    if (gradoSeleccionado) {
+      await fetchEstudiantes(gradoSeleccionado, curso)
+    }
+  }
+
+  const handleAgregarEstudiante = (estudiante: any) => {
+    if (!estudiantesSeleccionados.find(e => e.id === estudiante.id)) {
+      setEstudiantesSeleccionados([...estudiantesSeleccionados, estudiante])
+      setFormData({
+        ...formData,
+        estudiantes: [...formData.estudiantes, estudiante.id]
+      })
+    }
+  }
+
+  const handleRemoverEstudiante = (estudianteId: string) => {
+    setEstudiantesSeleccionados(estudiantesSeleccionados.filter(e => e.id !== estudianteId))
+    setFormData({
+      ...formData,
+      estudiantes: formData.estudiantes.filter(id => id !== estudianteId)
+    })
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -124,7 +205,8 @@ export default function ArticulosPage() {
         multimedia: multimediaUrls,
         autor: formData.autor.trim(),
         fecha: new Date().toISOString(),
-        permiso_padre: formData.permiso_padre
+        permiso_padre: formData.permiso_padre,
+        estudiantes: formData.permiso_padre ? formData.estudiantes : []
       }
 
       const url = editingArticulo ? `/api/admin/articulos/${editingArticulo.id}` : '/api/admin/articulos'
@@ -187,9 +269,15 @@ export default function ArticulosPage() {
       seccion: articulo.seccion,
       multimedia: [], // No cargar archivos existentes
       autor: articulo.autor,
-      permiso_padre: articulo.permiso_padre
+      permiso_padre: articulo.permiso_padre,
+      estudiantes: articulo.estudiantes?.map((ae: any) => ae.estudiante_id) || []
     })
     setShowForm(true)
+
+    // Si hay estudiantes asociados, cargarlos para mostrar
+    if (articulo.estudiantes && articulo.estudiantes.length > 0) {
+      setEstudiantesSeleccionados(articulo.estudiantes.map((ae: any) => ae.estudiante))
+    }
   }
 
   const resetForm = () => {
@@ -199,10 +287,14 @@ export default function ArticulosPage() {
       seccion: 'portafolios',
       multimedia: [],
       autor: '',
-      permiso_padre: false
+      permiso_padre: false,
+      estudiantes: []
     })
     setEditingArticulo(null)
     setShowForm(false)
+    setGradoSeleccionado(null)
+    setCursoSeleccionado(null)
+    setEstudiantesSeleccionados([])
   }
 
   if (status === 'loading' || loading) {
@@ -353,6 +445,111 @@ export default function ArticulosPage() {
                   </span>
                 </label>
               </div>
+
+              {/* Formulario de selección de estudiantes - solo visible si permiso_padre está activado */}
+              {formData.permiso_padre && (
+                <div className="bg-blue-50 p-6 border-2 border-blue-200 space-y-4">
+                  <h3 className="text-lg font-bold text-blue-800 uppercase tracking-wide">
+                    Seleccionar Estudiantes
+                  </h3>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                        Grado
+                      </label>
+                      <select
+                        value={gradoSeleccionado || ''}
+                        onChange={(e) => handleGradoChange(parseInt(e.target.value))}
+                        className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-blue-600 focus:outline-none transition-all duration-200 font-medium"
+                      >
+                        <option value="">Seleccionar grado</option>
+                        {grados.map((grado) => (
+                          <option key={grado} value={grado}>
+                            {grado}° Grado
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                        Curso
+                      </label>
+                      <select
+                        value={cursoSeleccionado || ''}
+                        onChange={(e) => handleCursoChange(parseInt(e.target.value))}
+                        disabled={!gradoSeleccionado}
+                        className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-blue-600 focus:outline-none transition-all duration-200 font-medium disabled:bg-gray-100 disabled:cursor-not-allowed"
+                      >
+                        <option value="">Seleccionar curso</option>
+                        {cursos.map((curso) => (
+                          <option key={curso} value={curso}>
+                            Curso {curso}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                        Estudiantes Disponibles
+                      </label>
+                      <select
+                        onChange={(e) => {
+                          const estudianteId = e.target.value
+                          const estudiante = estudiantesDisponibles.find(e => e.id === estudianteId)
+                          if (estudiante) {
+                            handleAgregarEstudiante(estudiante)
+                          }
+                          e.target.value = ''
+                        }}
+                        disabled={!cursoSeleccionado}
+                        className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-blue-600 focus:outline-none transition-all duration-200 font-medium disabled:bg-gray-100 disabled:cursor-not-allowed"
+                      >
+                        <option value="">Agregar estudiante</option>
+                        {estudiantesDisponibles
+                          .filter(e => !estudiantesSeleccionados.find(se => se.id === e.id))
+                          .map((estudiante) => (
+                          <option key={estudiante.id} value={estudiante.id}>
+                            {estudiante.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Lista de estudiantes seleccionados */}
+                  {estudiantesSeleccionados.length > 0 && (
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                        Estudiantes Seleccionados ({estudiantesSeleccionados.length})
+                      </label>
+                      <div className="bg-white border-2 border-gray-200 p-4 max-h-40 overflow-y-auto">
+                        <div className="space-y-2">
+                          {estudiantesSeleccionados.map((estudiante) => (
+                            <div key={estudiante.id} className="flex items-center justify-between bg-gray-50 p-2 border border-gray-200">
+                              <div>
+                                <span className="font-medium text-gray-800">{estudiante.nombre}</span>
+                                <span className="text-sm text-gray-600 ml-2">
+                                  {estudiante.grado}°{estudiante.curso} - {estudiante.padre?.nombre}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoverEstudiante(estudiante.id)}
+                                className="text-red-600 hover:text-red-800 font-bold"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="flex justify-end space-x-4 pt-4">
                 <button

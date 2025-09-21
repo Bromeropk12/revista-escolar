@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
@@ -10,7 +10,10 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [emailError, setEmailError] = useState('')
+  const [passwordError, setPasswordError] = useState('')
   const [success, setSuccess] = useState('')
+  const [notifications, setNotifications] = useState<Array<{id: string, type: 'error' | 'success', message: string}>>([])
 
   // Login fields
   const [loginEmail, setLoginEmail] = useState('')
@@ -24,13 +27,57 @@ export default function LoginPage() {
 
   const router = useRouter()
 
+  // Funciones para manejar notificaciones
+  const addNotification = (type: 'error' | 'success', message: string) => {
+    const id = Date.now().toString()
+    setNotifications(prev => [...prev, { id, type, message }])
+
+    // Auto-remover después de 5 segundos
+    setTimeout(() => {
+      removeNotification(id)
+    }, 5000)
+  }
+
+  const removeNotification = (id: string) => {
+    setNotifications(prev => prev.filter(notification => notification.id !== id))
+  }
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setError('')
+    setEmailError('')
+    setPasswordError('')
     setSuccess('')
 
     try {
+      // Primero verificar las credenciales con la API personalizada
+      const verifyResponse = await fetch('/api/auth/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: loginEmail,
+          password: loginPassword
+        })
+      })
+
+      const verifyData = await verifyResponse.json()
+
+      if (!verifyResponse.ok) {
+        // Mostrar error específico
+        if (verifyData.error === 'EMAIL_NOT_FOUND') {
+          setEmailError(verifyData.message)
+        } else if (verifyData.error === 'INVALID_PASSWORD') {
+          setPasswordError(verifyData.message)
+        } else {
+          setError(verifyData.message || 'Error de autenticación')
+        }
+        return
+      }
+
+      // Si la verificación es exitosa, proceder con NextAuth
       const result = await signIn('credentials', {
         email: loginEmail,
         password: loginPassword,
@@ -38,15 +85,16 @@ export default function LoginPage() {
       })
 
       if (result?.error) {
-        setError('Credenciales inválidas')
+        setError('Error al iniciar sesión con NextAuth')
       } else {
         setSuccess('¡Inicio de sesión exitoso!')
         setTimeout(() => {
           router.push('/admin/dashboard')
         }, 1000)
       }
-    } catch {
-      setError('Error al iniciar sesión')
+    } catch (error) {
+      console.error('Login error:', error)
+      setError('Error inesperado al iniciar sesión')
     } finally {
       setLoading(false)
     }
@@ -55,8 +103,6 @@ export default function LoginPage() {
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    setError('')
-    setSuccess('')
 
     try {
       const response = await fetch('/api/register', {
@@ -75,9 +121,9 @@ export default function LoginPage() {
       const data = await response.json()
 
       if (!response.ok) {
-        setError(data.error || 'Error al crear la cuenta')
+        addNotification('error', data.error || 'Error al crear la cuenta')
       } else {
-        setSuccess('¡Cuenta creada exitosamente! Ahora puedes iniciar sesión.')
+        addNotification('success', '¡Cuenta creada exitosamente! Ahora puedes iniciar sesión.')
         // Limpiar formulario
         setRegisterName('')
         setRegisterEmail('')
@@ -86,12 +132,11 @@ export default function LoginPage() {
         // Cambiar a login después de 2 segundos
         setTimeout(() => {
           setIsLogin(true)
-          setSuccess('')
         }, 2000)
       }
     } catch (error) {
       console.error('Registration error:', error)
-      setError('Error inesperado al registrarse')
+      addNotification('error', 'Error inesperado al registrarse')
     } finally {
       setLoading(false)
     }
@@ -101,11 +146,75 @@ export default function LoginPage() {
   const toggleMode = () => {
     setIsLogin(!isLogin)
     setError('')
+    setEmailError('')
+    setPasswordError('')
     setSuccess('')
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 relative">
+      {/* Botón flotante para volver a la página pública */}
+      <button
+        onClick={() => router.push('/')}
+        className="fixed top-6 left-6 z-50 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white font-bold py-4 px-6 rounded-xl shadow-2xl transition-all duration-300 transform hover:scale-110 hover:shadow-red-500/50 hover:shadow-3xl border-2 border-red-800 group animate-pulse hover:animate-none"
+        title="Volver a la Página Pública"
+      >
+        <div className="flex items-center space-x-3">
+          <svg className="w-7 h-7 group-hover:animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span className="text-lg tracking-wide">Inicio</span>
+        </div>
+      </button>
+
+      {/* Notificaciones flotantes */}
+      <div className="fixed top-6 left-1/2 transform -translate-x-1/2 z-40 space-y-2">
+        {notifications.map((notification) => (
+          <div
+            key={notification.id}
+            className={`max-w-sm p-4 rounded-lg shadow-lg border-2 transition-all duration-300 transform translate-x-full animate-slide-in ${
+              notification.type === 'error'
+                ? 'bg-red-50 border-red-600 text-red-700'
+                : 'bg-green-50 border-green-600 text-green-700'
+            }`}
+            style={{
+              animation: 'slideIn 0.3s ease-out forwards'
+            }}
+          >
+            <div className="flex items-start">
+              <div className="flex-shrink-0">
+                {notification.type === 'error' ? (
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                ) : (
+                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  </svg>
+                )}
+              </div>
+              <div className="ml-3 flex-1">
+                <p className="text-sm font-bold">{notification.message}</p>
+              </div>
+              <div className="ml-auto pl-3">
+                <button
+                  onClick={() => removeNotification(notification.id)}
+                  className={`inline-flex rounded-md p-1.5 focus:outline-none focus:ring-2 focus:ring-offset-2 ${
+                    notification.type === 'error'
+                      ? 'text-red-500 hover:bg-red-100 focus:ring-red-600'
+                      : 'text-green-500 hover:bg-green-100 focus:ring-green-600'
+                  }`}
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
       <div className="w-full max-w-md">
         {/* Header - Estilo Periódico */}
         <div className="text-center mb-8">
@@ -169,10 +278,20 @@ export default function LoginPage() {
                       type="email"
                       required
                       value={loginEmail}
-                      onChange={(e) => setLoginEmail(e.target.value)}
-                      className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                      onChange={(e) => {
+                        setLoginEmail(e.target.value)
+                        setEmailError('') // Limpiar error al cambiar
+                      }}
+                      className={`w-full px-4 py-3 border-2 bg-white text-gray-800 focus:outline-none transition-all duration-200 font-medium ${
+                        emailError ? 'border-red-500 focus:border-red-600' : 'border-gray-300 focus:border-red-600'
+                      }`}
                       placeholder="admin@colegiosanfrancisco.edu"
+                      autoComplete="username"
+                      name="email"
                     />
+                    {emailError && (
+                      <p className="mt-1 text-sm text-red-600 font-medium">{emailError}</p>
+                    )}
                   </div>
 
                   <div>
@@ -184,9 +303,16 @@ export default function LoginPage() {
                         type={showPassword ? "text" : "password"}
                         required
                         value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        className="w-full px-4 py-3 pr-12 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                        onChange={(e) => {
+                          setLoginPassword(e.target.value)
+                          setPasswordError('') // Limpiar error al cambiar
+                        }}
+                        className={`w-full px-4 py-3 pr-12 bg-white text-gray-800 focus:outline-none transition-all duration-200 font-medium ${
+                          passwordError ? 'border-2 border-red-500 focus:border-red-600' : 'border-2 border-gray-300 focus:border-red-600'
+                        }`}
                         placeholder="••••••••"
+                        autoComplete="current-password"
+                        name="password"
                       />
                       <button
                         type="button"
@@ -205,6 +331,9 @@ export default function LoginPage() {
                         )}
                       </button>
                     </div>
+                    {passwordError && (
+                      <p className="mt-1 text-sm text-red-600 font-medium">{passwordError}</p>
+                    )}
                   </div>
 
                   <button
@@ -261,6 +390,8 @@ export default function LoginPage() {
                       onChange={(e) => setRegisterEmail(e.target.value)}
                       className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
                       placeholder="admin@colegiosanfrancisco.edu"
+                      autoComplete="username"
+                      name="email"
                     />
                   </div>
 
@@ -277,6 +408,8 @@ export default function LoginPage() {
                         className="w-full px-4 py-3 pr-12 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
                         placeholder="••••••••"
                         minLength={6}
+                        autoComplete="new-password"
+                        name="password"
                       />
                       <button
                         type="button"
@@ -308,6 +441,8 @@ export default function LoginPage() {
                       onChange={(e) => setAdminSecret(e.target.value)}
                       className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
                       placeholder="Contraseña especial para registro"
+                      autoComplete="off"
+                      name="adminSecret"
                     />
                     <p className="text-xs text-gray-600 mt-1 font-medium">
                       Solo administradores autorizados pueden crear cuentas
@@ -335,28 +470,6 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Messages */}
-            {error && (
-              <div className="mt-6 bg-red-50 border-2 border-red-600 text-red-700 px-4 py-3 font-bold">
-                <div className="flex items-center">
-                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                  </svg>
-                  {error}
-                </div>
-              </div>
-            )}
-
-            {success && (
-              <div className="mt-6 bg-green-50 border-2 border-green-600 text-green-700 px-4 py-3 font-bold">
-                <div className="flex items-center">
-                  <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                  </svg>
-                  {success}
-                </div>
-              </div>
-            )}
           </div>
         </div>
 

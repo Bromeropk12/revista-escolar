@@ -49,11 +49,16 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { titulo, contenido, seccion, multimedia, autor, permiso_padre } = body
+    const { titulo, contenido, seccion, multimedia, autor, permiso_padre, estudiantes } = body
 
     // Validaciones
     if (!titulo?.trim() || !contenido?.trim() || !autor?.trim()) {
       return NextResponse.json({ error: 'Datos incompletos' }, { status: 400 })
+    }
+
+    // Validar estudiantes si permiso_padre es true
+    if (permiso_padre && (!estudiantes || estudiantes.length === 0)) {
+      return NextResponse.json({ error: 'Debe seleccionar al menos un estudiante cuando requiere permiso de padres' }, { status: 400 })
     }
 
     const articuloData = {
@@ -66,18 +71,81 @@ export async function POST(request: NextRequest) {
       permiso_padre: permiso_padre || false
     }
 
-    const { data, error } = await supabaseAdmin
+    const { data: articulo, error: articuloError } = await supabaseAdmin
       .from('articulos')
       .insert([articuloData])
       .select()
       .single()
 
-    if (error) {
-      console.error('Error creating article:', error)
+    if (articuloError) {
+      console.error('Error creating article:', articuloError)
       return NextResponse.json({ error: 'Error al crear artículo' }, { status: 500 })
     }
 
-    return NextResponse.json({ article: data })
+    // Si requiere permiso y hay estudiantes, crear relaciones y permisos
+    if (permiso_padre && estudiantes && estudiantes.length > 0) {
+      // Crear relaciones articulo-estudiante
+      const articulosEstudiantesData = estudiantes.map((estudianteId: string) => ({
+        articulo_id: articulo.id,
+        estudiante_id: estudianteId
+      }))
+
+      const { error: relacionError } = await supabaseAdmin
+        .from('articulos_estudiantes')
+        .insert(articulosEstudiantesData)
+
+      if (relacionError) {
+        console.error('Error creating articulos_estudiantes:', relacionError)
+        // No fallar completamente, pero loggear el error
+      }
+
+      // Crear permisos para padres
+      const permisosData = []
+      for (const estudianteId of estudiantes) {
+        // Obtener padre del estudiante
+        const { data: estudiante } = await supabaseAdmin
+          .from('estudiantes')
+          .select('padre_id')
+          .eq('id', estudianteId)
+          .single()
+
+        if (estudiante?.padre_id) {
+          permisosData.push({
+            articulo_id: articulo.id,
+            estudiante_id: estudianteId,
+            padre_id: estudiante.padre_id,
+            estado: 'pendiente',
+            fecha_solicitud: new Date().toISOString()
+          })
+        }
+      }
+
+      if (permisosData.length > 0) {
+        const { error: permisosError } = await supabaseAdmin
+          .from('permisos_padres')
+          .insert(permisosData)
+
+        if (permisosError) {
+          console.error('Error creating permisos_padres:', permisosError)
+        } else {
+          // Enviar notificaciones automáticamente
+          try {
+            await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/admin/notificaciones`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ articulo_id: articulo.id })
+            })
+          } catch (notificationError) {
+            console.error('Error sending notifications:', notificationError)
+            // No fallar la creación del artículo por error en notificaciones
+          }
+        }
+      }
+    }
+
+    return NextResponse.json({ article: articulo })
   } catch (error) {
     console.error('Unexpected error:', error)
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 })

@@ -13,30 +13,30 @@ const handler = NextAuth({
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          return null
+          throw new Error('MISSING_CREDENTIALS')
         }
 
         const { data, error } = await supabase
           .from('usuarios')
           .select('*')
-          .eq('email', credentials.email)
+          .eq('email', credentials.email.toLowerCase())
           .single()
 
         if (error || !data) {
-          return null
+          throw new Error('EMAIL_NOT_FOUND')
         }
 
         // Verificar la contraseña hasheada con bcrypt
         const isValidPassword = await bcrypt.compare(credentials.password, data.password)
-        if (isValidPassword) {
-          return {
-            id: data.id,
-            email: data.email,
-            role: data.role
-          }
+        if (!isValidPassword) {
+          throw new Error('INVALID_PASSWORD')
         }
 
-        return null
+        return {
+          id: data.id,
+          email: data.email,
+          role: data.role
+        }
       }
     })
   ],
@@ -44,6 +44,16 @@ const handler = NextAuth({
     signIn: '/admin/login'
   },
   callbacks: {
+    async signIn({ credentials, user, account, profile, email, credentials: creds }) {
+      // This callback is called before authorize, but we can use it to handle errors
+      // The errors from authorize will be caught here if we throw them
+      try {
+        // The authorize function will throw errors, we can catch them here
+        return true
+      } catch (error) {
+        return false
+      }
+    },
     async jwt({ token, user }) {
       if (user) {
         token.role = user.role

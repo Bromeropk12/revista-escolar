@@ -11,11 +11,16 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const { id } = await params
     const body = await request.json()
-    const { titulo, contenido, seccion, multimedia, autor, permiso_padre } = body
+    const { titulo, contenido, seccion, multimedia, autor, permiso_padre, estudiantes } = body
 
     // Validaciones
     if (!titulo?.trim() || !contenido?.trim() || !autor?.trim()) {
       return NextResponse.json({ error: 'Datos incompletos' }, { status: 400 })
+    }
+
+    // Validar estudiantes si permiso_padre es true
+    if (permiso_padre && (!estudiantes || estudiantes.length === 0)) {
+      return NextResponse.json({ error: 'Debe seleccionar al menos un estudiante cuando requiere permiso de padres' }, { status: 400 })
     }
 
     const articuloData = {
@@ -27,19 +32,103 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       permiso_padre: permiso_padre || false
     }
 
-    const { data, error } = await supabaseAdmin
+    const { data: articulo, error: articuloError } = await supabaseAdmin
       .from('articulos')
       .update(articuloData)
       .eq('id', id)
       .select()
       .single()
 
-    if (error) {
-      console.error('Error updating article:', error)
+    if (articuloError) {
+      console.error('Error updating article:', articuloError)
       return NextResponse.json({ error: 'Error al actualizar artículo' }, { status: 500 })
     }
 
-    return NextResponse.json({ article: data })
+    // Manejar estudiantes asociados
+    if (permiso_padre && estudiantes && estudiantes.length > 0) {
+      // Eliminar relaciones existentes
+      await supabaseAdmin
+        .from('articulos_estudiantes')
+        .delete()
+        .eq('articulo_id', id)
+
+      // Crear nuevas relaciones
+      const articulosEstudiantesData = estudiantes.map((estudianteId: string) => ({
+        articulo_id: id,
+        estudiante_id: estudianteId
+      }))
+
+      const { error: relacionError } = await supabaseAdmin
+        .from('articulos_estudiantes')
+        .insert(articulosEstudiantesData)
+
+      if (relacionError) {
+        console.error('Error updating articulos_estudiantes:', relacionError)
+      }
+
+      // Eliminar permisos existentes y crear nuevos
+      await supabaseAdmin
+        .from('permisos_padres')
+        .delete()
+        .eq('articulo_id', id)
+
+      // Crear nuevos permisos
+      const permisosData = []
+      for (const estudianteId of estudiantes) {
+        const { data: estudiante } = await supabaseAdmin
+          .from('estudiantes')
+          .select('padre_id')
+          .eq('id', estudianteId)
+          .single()
+
+        if (estudiante?.padre_id) {
+          permisosData.push({
+            articulo_id: id,
+            estudiante_id: estudianteId,
+            padre_id: estudiante.padre_id,
+            estado: 'pendiente',
+            fecha_solicitud: new Date().toISOString()
+          })
+        }
+      }
+
+      if (permisosData.length > 0) {
+        const { error: permisosError } = await supabaseAdmin
+          .from('permisos_padres')
+          .insert(permisosData)
+
+        if (permisosError) {
+          console.error('Error creating permisos_padres:', permisosError)
+        } else {
+          // Enviar notificaciones automáticamente
+          try {
+            await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/admin/notificaciones`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ articulo_id: id })
+            })
+          } catch (notificationError) {
+            console.error('Error sending notifications:', notificationError)
+            // No fallar la actualización del artículo por error en notificaciones
+          }
+        }
+      }
+    } else {
+      // Si ya no requiere permiso, eliminar relaciones y permisos
+      await supabaseAdmin
+        .from('articulos_estudiantes')
+        .delete()
+        .eq('articulo_id', id)
+
+      await supabaseAdmin
+        .from('permisos_padres')
+        .delete()
+        .eq('articulo_id', id)
+    }
+
+    return NextResponse.json({ article: articulo })
   } catch (error) {
     console.error('Unexpected error:', error)
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 })

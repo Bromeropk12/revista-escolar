@@ -10,7 +10,8 @@ import Image from 'next/image'
 interface Estudiante {
   id: string
   nombre: string
-  grado: string
+  grado: number
+  curso: number
   padre_id: string
 }
 
@@ -37,13 +38,35 @@ export default function PadresPage() {
   const [permisos, setPermisos] = useState<Permiso[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
+  const [selectedGrado, setSelectedGrado] = useState<number | null>(null)
+  const [selectedCurso, setSelectedCurso] = useState<number | null>(null)
   const [formData, setFormData] = useState({
     estudianteNombre: '',
     estudianteGrado: '',
+    estudianteCurso: '',
     padreNombre: '',
     padreEmail: '',
     padreWhatsapp: ''
   })
+
+  // Funciones helper para organizar datos
+  const getGradosUnicos = () => {
+    const grados = [...new Set(estudiantes.map(e => e.grado))].sort((a, b) => a - b)
+    return grados
+  }
+
+  const getCursosPorGrado = (grado: number) => {
+    const cursos = estudiantes
+      .filter(e => e.grado === grado)
+      .map(e => e.curso)
+      .filter((curso, index, arr) => arr.indexOf(curso) === index)
+      .sort((a, b) => a - b)
+    return cursos
+  }
+
+  const getEstudiantesPorGradoYCurso = (grado: number, curso: number) => {
+    return estudiantes.filter(e => e.grado === grado && e.curso === curso)
+  }
 
   useEffect(() => {
     if (status === 'loading') return
@@ -108,6 +131,12 @@ export default function PadresPage() {
         return
       }
 
+      if (!formData.estudianteCurso.trim()) {
+        alert('El curso del estudiante es obligatorio')
+        setLoading(false)
+        return
+      }
+
       if (!formData.padreNombre.trim()) {
         alert('El nombre del padre/madre es obligatorio')
         setLoading(false)
@@ -142,7 +171,7 @@ export default function PadresPage() {
         },
         body: JSON.stringify({
           estudianteNombre: formData.estudianteNombre,
-          estudianteGrado: formData.estudianteGrado,
+          estudianteGrado: `${formData.estudianteGrado}-${formData.estudianteCurso}`,
           padreNombre: formData.padreNombre,
           padreEmail: formData.padreEmail,
           padreWhatsapp: cleanWhatsapp
@@ -152,7 +181,8 @@ export default function PadresPage() {
       const data = await response.json()
 
       if (response.ok) {
-        alert('Estudiante y padre registrados exitosamente')
+        const isExistingPadre = data.padre && !data.padre.created_at; // Si no tiene created_at, es un padre existente
+        alert(`Estudiante registrado exitosamente${isExistingPadre ? ' (usando acudiente existente)' : ' con nuevo acudiente'}`)
         fetchData()
         resetForm()
       } else {
@@ -171,6 +201,7 @@ export default function PadresPage() {
     setFormData({
       estudianteNombre: '',
       estudianteGrado: '',
+      estudianteCurso: '',
       padreNombre: '',
       padreEmail: '',
       padreWhatsapp: ''
@@ -269,12 +300,30 @@ export default function PadresPage() {
                   <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
                     Grado Escolar
                   </label>
-                  <input
-                    type="text"
+                  <select
                     value={formData.estudianteGrado}
                     onChange={(e) => setFormData({...formData, estudianteGrado: e.target.value})}
                     className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
-                    placeholder="Ej: 10° A"
+                    required
+                  >
+                    <option value="">Seleccionar grado</option>
+                    {Array.from({ length: 11 }, (_, i) => i + 1).map(grado => (
+                      <option key={`option-grado-${grado}`} value={grado.toString()}>{grado}°</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Curso
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="99"
+                    value={formData.estudianteCurso}
+                    onChange={(e) => setFormData({...formData, estudianteCurso: e.target.value})}
+                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
+                    placeholder="Ej: 02"
                     required
                   />
                 </div>
@@ -342,8 +391,8 @@ export default function PadresPage() {
           </div>
         )}
 
-        {/* Lista de estudiantes y padres */}
-        <div className="space-y-4">
+        {/* Estructura jerárquica de grados y cursos */}
+        <div className="space-y-8">
           {estudiantes.length === 0 ? (
             <div className="bg-white border-2 border-gray-300 p-12 text-center">
               <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -359,54 +408,133 @@ export default function PadresPage() {
               </button>
             </div>
           ) : (
-            estudiantes.map((estudiante) => {
-              const padre = padres.find(p => p.id === estudiante.padre_id)
-              return (
-                <article key={estudiante.id} className="bg-white border-2 border-gray-300 shadow-lg p-6">
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between">
-                    <div className="flex-1">
-                      <div className="flex items-start space-x-4">
-                        <div className="bg-gray-100 p-3 rounded-lg">
-                          <svg className="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                          </svg>
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="text-xl font-bold text-black mb-2 font-serif">{estudiante.nombre}</h3>
-                          <div className="flex flex-wrap items-center gap-4 text-sm text-gray-600 mb-3">
-                            <span className="flex items-center">
-                              <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                              </svg>
-                              Grado: {estudiante.grado}
-                            </span>
+            <>
+              {/* Grados */}
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+                {getGradosUnicos().map((grado) => (
+                  <button
+                    key={`grado-${grado}`}
+                    onClick={() => {
+                      setSelectedGrado(selectedGrado === grado ? null : grado)
+                      setSelectedCurso(null)
+                    }}
+                    className={`p-6 bg-white border-2 shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-105 ${
+                      selectedGrado === grado
+                        ? 'border-red-600 bg-red-50'
+                        : 'border-gray-300 hover:border-red-400'
+                    }`}
+                  >
+                    <div className="text-center">
+                      <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                      </div>
+                      <h3 className="text-2xl font-bold text-gray-800 font-serif">{grado}°</h3>
+                      <p className="text-sm text-gray-600 mt-1">
+                        {getCursosPorGrado(grado).length} curso{getCursosPorGrado(grado).length !== 1 ? 's' : ''}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+
+              {/* Cursos del grado seleccionado */}
+              {selectedGrado && (
+                <div className="bg-white border-2 border-gray-300 shadow-lg p-6">
+                  <div className="mb-4">
+                    <h3 className="text-xl font-bold text-black font-serif">
+                      Cursos del {selectedGrado}° Grado
+                    </h3>
+                    <div className="w-16 h-1 bg-red-600 mt-2"></div>
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {getCursosPorGrado(selectedGrado).map((curso) => (
+                      <button
+                        key={`curso-${selectedGrado}-${curso}`}
+                        onClick={() => setSelectedCurso(selectedCurso === curso ? null : curso)}
+                        className={`p-4 bg-gray-50 border-2 transition-all duration-200 hover:shadow-md ${
+                          selectedCurso === curso
+                            ? 'border-red-600 bg-red-100'
+                            : 'border-gray-200 hover:border-red-400'
+                        }`}
+                      >
+                        <div className="text-center">
+                          <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
                           </div>
-                          {padre && (
-                            <div className="bg-gray-50 p-4 border-l-4 border-red-600">
-                              <h4 className="font-bold text-gray-800 mb-2">Información del Acudiente:</h4>
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-                                <div>
-                                  <span className="font-semibold text-gray-700">Nombre:</span>
-                                  <p className="text-gray-600">{padre.nombre}</p>
+                          <h4 className="text-lg font-bold text-gray-800">{selectedGrado}{curso?.toString().padStart(2, '0') || ''}</h4>
+                          <p className="text-sm text-gray-600">
+                            {getEstudiantesPorGradoYCurso(selectedGrado, curso).length} estudiante{getEstudiantesPorGradoYCurso(selectedGrado, curso).length !== 1 ? 's' : ''}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Estudiantes del curso seleccionado */}
+              {selectedGrado && selectedCurso && (
+                <div className="bg-white border-2 border-gray-300 shadow-lg p-6">
+                  <div className="mb-4">
+                    <h3 className="text-xl font-bold text-black font-serif">
+                      Estudiantes del Curso {selectedGrado}{selectedCurso?.toString().padStart(2, '0') || ''}
+                    </h3>
+                    <div className="w-16 h-1 bg-red-600 mt-2"></div>
+                  </div>
+
+                  <div className="space-y-4">
+                    {getEstudiantesPorGradoYCurso(selectedGrado, selectedCurso).map((estudiante) => {
+                      const padre = padres.find(p => p.id === estudiante.padre_id)
+                      return (
+                        <article key={estudiante.id} className="bg-gray-50 border border-gray-200 shadow-sm p-4">
+                          <div className="flex flex-col lg:flex-row lg:items-center justify-between">
+                            <div className="flex-1">
+                              <div className="flex items-start space-x-4">
+                                <div className="bg-gray-100 p-2 rounded-lg">
+                                  <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                  </svg>
                                 </div>
-                                <div>
-                                  <span className="font-semibold text-gray-700">Email:</span>
-                                  <p className="text-gray-600">{padre.email}</p>
-                                </div>
-                                <div>
-                                  <span className="font-semibold text-gray-700">WhatsApp:</span>
-                                  <p className="text-gray-600">{padre.whatsapp}</p>
+                                <div className="flex-1">
+                                  <h4 className="text-lg font-bold text-black mb-1 font-serif">{estudiante.nombre}</h4>
+                                  <p className="text-sm text-gray-600 mb-2">
+                                    {selectedGrado}° Grado - Curso {selectedCurso?.toString().padStart(2, '0') || ''}
+                                  </p>
+                                  {padre && (
+                                    <div className="bg-white p-3 border-l-4 border-red-600">
+                                      <h5 className="font-bold text-gray-800 mb-1 text-sm">Acudiente:</h5>
+                                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+                                        <div>
+                                          <span className="font-semibold text-gray-700">Nombre:</span>
+                                          <p className="text-gray-600">{padre.nombre}</p>
+                                        </div>
+                                        <div>
+                                          <span className="font-semibold text-gray-700">Email:</span>
+                                          <p className="text-gray-600">{padre.email}</p>
+                                        </div>
+                                        <div>
+                                          <span className="font-semibold text-gray-700">WhatsApp:</span>
+                                          <p className="text-gray-600">{padre.whatsapp}</p>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
                                 </div>
                               </div>
                             </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+                          </div>
+                        </article>
+                      )
+                    })}
                   </div>
-                </article>
-              )
-            })
+                </div>
+              )}
+            </>
           )}
         </div>
 
@@ -422,7 +550,7 @@ export default function PadresPage() {
               {permisos.filter(p => !p.aprobado).map((permiso) => {
                 const padre = padres.find(p => p.id === permiso.padre_id)
                 return (
-                  <div key={permiso.id} className="bg-yellow-50 border-2 border-yellow-600 p-6">
+                  <div key={`permiso-${permiso.id}`} className="bg-yellow-50 border-2 border-yellow-600 p-6">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between">
                       <div className="flex-1 mb-4 lg:mb-0">
                         <div className="flex items-center space-x-3 mb-2">

@@ -65,31 +65,50 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Número de WhatsApp inválido' }, { status: 400 })
     }
 
-    // Verificar si el email ya existe
-    const { data: existingPadre } = await supabaseAdmin
+    // Verificar si el padre ya existe por email
+    let { data: existingPadre, error: padreCheckError } = await supabaseAdmin
       .from('padres')
-      .select('email')
+      .select('*')
       .eq('email', padreEmail.toLowerCase())
       .single()
 
+    let padreData;
+
     if (existingPadre) {
-      return NextResponse.json({ error: 'Ya existe un padre con este email' }, { status: 409 })
+      // El padre ya existe, usar el registro existente
+      // No verificamos nombre o WhatsApp para permitir flexibilidad
+      padreData = existingPadre;
+    } else {
+      // Crear nuevo padre
+      const { data: newPadreData, error: padreError } = await supabaseAdmin
+        .from('padres')
+        .insert([{
+          nombre: padreNombre.trim(),
+          email: padreEmail.trim().toLowerCase(),
+          whatsapp: cleanWhatsapp
+        }])
+        .select()
+        .single()
+
+      if (padreError) {
+        console.error('Error creating padre:', padreError)
+        return NextResponse.json({ error: 'Error al crear el padre' }, { status: 500 })
+      }
+
+      padreData = newPadreData;
     }
 
-    // Crear padre
-    const { data: padreData, error: padreError } = await supabaseAdmin
-      .from('padres')
-      .insert([{
-        nombre: padreNombre.trim(),
-        email: padreEmail.trim().toLowerCase(),
-        whatsapp: cleanWhatsapp
-      }])
-      .select()
-      .single()
+    // Parsear grado y curso del estudianteGrado (formato esperado: "10-02" o similar)
+    const gradoCursoMatch = estudianteGrado.trim().match(/^(\d+)[°\s]*-?\s*(\d+)$/);
+    if (!gradoCursoMatch) {
+      return NextResponse.json({ error: 'Formato de grado y curso inválido. Use el formato: grado-curso (ej: 10-02)' }, { status: 400 })
+    }
 
-    if (padreError) {
-      console.error('Error creating padre:', padreError)
-      return NextResponse.json({ error: 'Error al crear el padre' }, { status: 500 })
+    const grado = parseInt(gradoCursoMatch[1]);
+    const curso = parseInt(gradoCursoMatch[2]);
+
+    if (grado < 1 || grado > 11 || curso < 1 || curso > 99) {
+      return NextResponse.json({ error: 'Grado debe estar entre 1-11 y curso debe ser válido' }, { status: 400 })
     }
 
     // Crear estudiante
@@ -97,7 +116,8 @@ export async function POST(request: NextRequest) {
       .from('estudiantes')
       .insert([{
         nombre: estudianteNombre.trim(),
-        grado: estudianteGrado.trim(),
+        grado: grado,
+        curso: curso,
         padre_id: padreData.id
       }])
       .select()
