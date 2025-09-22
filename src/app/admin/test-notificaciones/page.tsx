@@ -11,6 +11,7 @@ export default function TestNotificacionesPage() {
   const [loading, setLoading] = useState(false)
   const [statusInfo, setStatusInfo] = useState<any>(null)
   const [testResults, setTestResults] = useState<any>(null)
+  const [serviceStatus, setServiceStatus] = useState<any>(null)
 
   const [formData, setFormData] = useState({
     email: '',
@@ -25,7 +26,19 @@ export default function TestNotificacionesPage() {
     }
 
     fetchStatus()
+    fetchServiceStatus()
   }, [session, status, router])
+
+  const fetchServiceStatus = async () => {
+    try {
+      const response = await fetch('/api/admin/init-service')
+      const data = await response.json()
+      setServiceStatus(data)
+    } catch (error) {
+      console.error('Error fetching service status:', error)
+      setServiceStatus({ success: false, error: 'Error de conexión' })
+    }
+  }
 
   const fetchStatus = async () => {
     try {
@@ -122,10 +135,10 @@ export default function TestNotificacionesPage() {
               />
               <div>
                 <h1 className="text-2xl font-bold text-black font-serif">
-                  Prueba de Notificaciones
+                  Centro de Control de Notificaciones
                 </h1>
                 <p className="text-sm text-gray-600">
-                  Verificar configuración de email para permisos
+                  Verificar estado del servicio y configuración de email para permisos
                 </p>
               </div>
             </div>
@@ -144,9 +157,38 @@ export default function TestNotificacionesPage() {
       <main className="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8">
         <div className="mb-6">
           <h2 className="text-3xl font-bold text-black mb-2 font-serif">
-            Configuración de Email
+            Centro de Control de Notificaciones
           </h2>
           <div className="w-16 h-1 bg-red-600"></div>
+          <p className="text-gray-600 mt-2">
+            Monitorea el estado del servicio y realiza pruebas de envío de emails
+          </p>
+        </div>
+
+        {/* Estado del Servicio Inicializado */}
+        <div className="bg-white border-2 border-gray-300 shadow-lg p-6 mb-6">
+          <h3 className="text-xl font-bold text-black mb-4 font-serif">🚀 Estado del Servicio de Notificaciones</h3>
+
+          {serviceStatus?.success ? (
+            <div className="text-center p-6 bg-green-50 border-2 border-green-200 rounded-lg mb-6">
+              <div className="text-6xl mb-4">✅</div>
+              <h4 className="text-xl font-bold text-green-800 mb-2">¡Servicio Inicializado!</h4>
+              <p className="text-green-700">El servicio se inicializó automáticamente al ingresar al panel de administración</p>
+              <div className="mt-4 text-sm text-gray-600">
+                <p><strong>Entorno:</strong> {serviceStatus.status?.environment}</p>
+                <p><strong>Timestamp:</strong> {new Date(serviceStatus.status?.timestamp).toLocaleString('es-ES')}</p>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center p-6 bg-yellow-50 border-2 border-yellow-200 rounded-lg mb-6">
+              <div className="text-6xl mb-4">⚠️</div>
+              <h4 className="text-xl font-bold text-yellow-800 mb-2">Servicio No Inicializado</h4>
+              <p className="text-yellow-700">El servicio no se pudo inicializar automáticamente</p>
+              {serviceStatus?.error && (
+                <p className="text-red-600 text-sm mt-2">{serviceStatus.error}</p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Estado de EmailJS */}

@@ -13,7 +13,27 @@ export default function DashboardPage() {
     if (status === 'loading') return
     if (!session || session.user.role !== 'admin') {
       router.push('/admin/login')
+      return
     }
+
+    // Inicializar servicio de notificaciones automáticamente cuando un admin ingresa
+    const initService = async () => {
+      try {
+        console.log('🔄 Inicializando servicio de notificaciones...')
+        const response = await fetch('/api/admin/init-service')
+        const data = await response.json()
+
+        if (data.success) {
+          console.log('✅ Servicio inicializado:', data.status)
+        } else {
+          console.warn('⚠️ Error inicializando servicio:', data.message)
+        }
+      } catch (error) {
+        console.error('❌ Error al inicializar servicio:', error)
+      }
+    }
+
+    initService()
   }, [session, status, router])
 
   if (status === 'loading') {
