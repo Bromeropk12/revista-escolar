@@ -18,7 +18,12 @@ async function generatePDF(html: string): Promise<Uint8Array> {
         '--no-zygote',
         '--disable-gpu',
         '--disable-web-security',
-        '--disable-features=VizDisplayCompositor'
+        '--disable-features=VizDisplayCompositor',
+        '--memory-pressure-off',
+        '--max_old_space_size=512',
+        '--disable-background-timer-throttling',
+        '--disable-renderer-backgrounding',
+        '--disable-backgrounding-occluded-windows'
       ]
     })
 
@@ -27,7 +32,7 @@ async function generatePDF(html: string): Promise<Uint8Array> {
     await page.setViewport({
       width: 794,
       height: 1123,
-      deviceScaleFactor: 2
+      deviceScaleFactor: 1
     })
 
     await page.setJavaScriptEnabled(true)

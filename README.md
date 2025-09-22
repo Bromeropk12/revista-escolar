@@ -7,7 +7,7 @@ Sistema de revista escolar digital para visibilizar logros estudiantiles del Pro
 - **Frontend:** Next.js 15 con TypeScript
 - **Estilización:** Tailwind CSS
 - **Base de Datos:** Supabase (PostgreSQL)
-- **Almacenamiento Multimedia:** Firebase Storage
+- **Almacenamiento Multimedia:** Supabase Storage
 - **Autenticación:** NextAuth.js
 - **Envío de Emails:** Nodemailer (SMTP)
 - **Sistema de Permisos:** Automatizado con notificaciones por email
@@ -198,6 +198,19 @@ revista-escolar/
 └── README.md
 ```
 
+## Optimizaciones de Rendimiento
+
+### Memoria y Recursos
+- **Límite Vercel**: Configurado para usar máximo 2048 MB de memoria en funciones serverless
+- **Generación PDF**: Optimizada con argumentos de Puppeteer para menor consumo de memoria
+- **Imágenes**: Optimizadas automáticamente con Next.js Image component y lazy loading
+- **Bundle**: Reducido eliminando dependencias no utilizadas
+
+### Configuraciones de Build
+- **Compresión**: Habilitada para reducir tamaño de respuestas
+- **Imágenes**: Formatos WebP/AVIF preferidos
+- **Headers de Seguridad**: Configurados para protección adicional
+
 ## Notas Importantes
 
 - Asegurarse de configurar correctamente las variables de entorno
@@ -206,7 +219,8 @@ revista-escolar/
 - **Base de Datos**: Ejecutar `script_completo_postgres.sql` para crear todas las tablas
 - **Pruebas**: Usar "Probar Notificaciones" en el panel admin para verificar configuración SMTP
 - La generación de PDF incluye todos los artículos publicados (con permisos aprobados)
+- **Rendimiento**: El proyecto está optimizado para el plan gratuito de Vercel (2048 MB límite)
 
 ## Soporte
 
-Para soporte técnico, contactar al equipo de desarrollo.
+Para soporte técnico, contactar al equipo de desarrollo brianndev05@gmail.com
