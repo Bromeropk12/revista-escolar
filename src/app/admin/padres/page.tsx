@@ -24,8 +24,8 @@ interface Permiso {
   id: string
   articulo_id: string
   padre_id: string
-  aprobado: boolean
-  fecha_envio: string
+  estado: string
+  fecha_solicitud: string
 }
 
 export default function PadresPage() {
@@ -587,7 +587,7 @@ export default function PadresPage() {
         </div>
 
         {/* Permisos pendientes */}
-        {permisos.filter(p => !p.aprobado).length > 0 && (
+        {permisos.filter(p => p.estado === 'pendiente').length > 0 && (
           <div className="mt-12">
             <div className="mb-6">
               <h2 className="text-3xl font-bold text-black mb-2 font-serif">Permisos Pendientes</h2>
@@ -595,7 +595,7 @@ export default function PadresPage() {
             </div>
 
             <div className="space-y-4">
-              {permisos.filter(p => !p.aprobado).map((permiso) => {
+              {permisos.filter(p => p.estado === 'pendiente').map((permiso) => {
                 const padre = padres.find(p => p.id === permiso.padre_id)
                 return (
                   <div key={`permiso-${permiso.id}`} className="bg-yellow-50 border-2 border-yellow-600 p-6">
@@ -613,7 +613,7 @@ export default function PadresPage() {
                           <span className="font-semibold">Acudiente:</span> {padre?.nombre}
                         </p>
                         <p className="text-sm text-gray-600">
-                          <span className="font-semibold">Fecha de envío:</span> {new Date(permiso.fecha_envio).toLocaleDateString('es-ES', {
+                          <span className="font-semibold">Fecha de envío:</span> {new Date(permiso.fecha_solicitud).toLocaleDateString('es-ES', {
                             weekday: 'long',
                             year: 'numeric',
                             month: 'long',
