@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
         fecha_solicitud,
         fecha_respuesta,
         comentarios,
-        articulos (
+        articulo:articulos (
           id,
           titulo,
           contenido,
@@ -30,13 +30,13 @@ export async function GET(request: NextRequest) {
           fecha,
           multimedia
         ),
-        estudiantes (
+        estudiante:estudiantes (
           id,
           nombre,
           grado,
           curso
         ),
-        padres (
+        padre:padres (
           id,
           nombre,
           email,

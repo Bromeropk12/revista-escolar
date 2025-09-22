@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { sendEmail } from '@/lib/email'
-import { sendWhatsAppMessage } from '@/lib/whatsapp'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -280,21 +279,11 @@ export async function POST(request: NextRequest) {
         console.log('📧 No hay email configurado para:', padre.nombre)
       }
 
-      // Enviar WhatsApp
-      let whatsappEnviado = false
-      if (padre.whatsapp) {
-        // Versión más corta para WhatsApp
-        const mensajeWhatsApp = `Hola ${padre.nombre}. Su hijo(a) ${estudiante.nombre} aparece en el artículo "${articulo.titulo}". Para dar permiso de publicación, visite: ${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/padres/permisos (ID: ${permiso.id})`
-
-        whatsappEnviado = await sendWhatsAppMessage(padre.whatsapp, mensajeWhatsApp)
-      }
-
       resultados.push({
         permiso_id: permiso.id,
         padre: padre.nombre,
         estudiante: estudiante.nombre,
-        email_enviado: emailEnviado,
-        whatsapp_enviado: whatsappEnviado
+        email_enviado: emailEnviado
       })
     }
 

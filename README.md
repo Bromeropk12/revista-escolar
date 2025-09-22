@@ -10,8 +10,7 @@ Sistema de revista escolar digital para visibilizar logros estudiantiles del Pro
 - **Almacenamiento Multimedia:** Firebase Storage
 - **Autenticación:** NextAuth.js
 - **Envío de Emails:** Nodemailer (SMTP)
-- **Mensajes WhatsApp:** whatsapp-web.js
-- **Sistema de Permisos:** Automatizado con notificaciones
+- **Sistema de Permisos:** Automatizado con notificaciones por email
 - **Generación PDF:** Puppeteer
 - **Despliegue:** Vercel
 
@@ -56,7 +55,7 @@ SMTP_PORT=587
 SMTP_USER=tu_email@gmail.com
 SMTP_PASS=tu_app_password
 
-# WhatsApp (se configura automáticamente)
+# Configuración Base
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```
 
@@ -140,7 +139,7 @@ git push -u origin main
 #### Funcionamiento
 1. **Creación de Artículos**: Al crear/editar un artículo, marcar "Requiere permiso de padres"
 2. **Selección de Estudiantes**: Elegir grado → curso → estudiantes específicos que aparecen en el artículo
-3. **Notificaciones Automáticas**: Se envían emails y WhatsApp a los padres automáticamente
+3. **Notificaciones Automáticas**: Se envían emails a los padres automáticamente
 4. **Gestión de Permisos**: Padres acceden a `/padres/permisos` para aprobar/rechazar
 5. **Seguimiento**: Sistema registra todas las respuestas con timestamps
 
@@ -153,12 +152,10 @@ Para Gmail, crear una "contraseña de aplicación":
 3. Generar contraseña de aplicación
 4. Usar esa contraseña en `SMTP_PASS`
 
-##### WhatsApp
-- Se inicializa automáticamente al iniciar el servidor
-- **Código QR visible directamente en la página web**: En "Probar Notificaciones" se muestra el QR generado por React
-- También disponible en la consola del servidor
-- Una vez autenticado, permanece conectado
-- **Cambiar cuenta**: Desde "Probar Notificaciones" → "Cambiar Cuenta WhatsApp"
+##### Probar Configuración
+- Ir a Panel Admin → "Probar Notificaciones"
+- Verificar estado de configuración SMTP
+- Enviar emails de prueba
 
 ##### Probar Configuración
 - Ir a Panel Admin → "Probar Notificaciones"
@@ -205,11 +202,9 @@ revista-escolar/
 
 - Asegurarse de configurar correctamente las variables de entorno
 - **Sistema de Permisos**: Los artículos marcados como "requiere permiso" no se publicarán hasta obtener aprobación de todos los padres
-- **Notificaciones**: Configurar SMTP para emails y escanear QR para WhatsApp
-- **Código QR WhatsApp**: Visible directamente en la página web usando React QR Code
-- **Cambiar WhatsApp**: Usar "Cambiar Cuenta WhatsApp" en la página de pruebas
-- **Base de Datos**: Ejecutar `database_permissions_migration.sql` para el sistema de permisos
-- **Pruebas**: Usar "Probar Notificaciones" en el panel admin para verificar configuraciones
+- **Notificaciones**: Configurar SMTP para envío automático de emails
+- **Base de Datos**: Ejecutar `script_completo_postgres.sql` para crear todas las tablas
+- **Pruebas**: Usar "Probar Notificaciones" en el panel admin para verificar configuración SMTP
 - La generación de PDF incluye todos los artículos publicados (con permisos aprobados)
 
 ## Soporte

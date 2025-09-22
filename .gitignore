@@ -36,8 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
-# whatsapp-web.js session data
-.wwebjs_auth/
+# Build outputs
+.next/
+out/
 .wwebjs_cache/
 
 # typescript

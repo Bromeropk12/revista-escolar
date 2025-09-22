@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { sendEmail } from '@/lib/email'
-import { sendWhatsAppMessage } from '@/lib/whatsapp'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -91,8 +90,7 @@ Colegio San Francisco IED`
     }
 
     const resultados = {
-      email_enviado: false,
-      whatsapp_enviado: false
+      email_enviado: false
     }
 
     // Enviar email
@@ -101,19 +99,6 @@ Colegio San Francisco IED`
         resultados.email_enviado = await sendEmail(padre.email, subject, message)
       } catch (emailError) {
         console.error('Error sending email:', emailError)
-      }
-    }
-
-    // Enviar WhatsApp
-    if (padre.whatsapp) {
-      try {
-        const mensajeWhatsApp = tipo === 'recordatorio'
-          ? `Recordatorio: Se requiere su permiso para publicar el artículo "${articulo.titulo}" de ${estudiante.nombre}. Acceda: ${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/padres/permisos (ID: ${permiso.id})`
-          : `Permiso requerido para publicar el artículo "${articulo.titulo}" de ${estudiante.nombre}. Acceda: ${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/padres/permisos (ID: ${permiso.id})`
-
-        resultados.whatsapp_enviado = await sendWhatsAppMessage(padre.whatsapp, mensajeWhatsApp)
-      } catch (whatsappError) {
-        console.error('Error sending WhatsApp:', whatsappError)
       }
     }
 

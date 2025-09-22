@@ -53,7 +53,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: 'Error al actualizar el permiso' }, { status: 500 })
     }
 
-    // Verificar si todos los permisos del artículo han sido respondidos
+    // Verificar si todos los permisos del artículo han sido respondidos y están aprobados
     const { data: todosPermisos, error: permisosError } = await supabaseAdmin
       .from('permisos_padres')
       .select('estado')
@@ -61,11 +61,28 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
     if (!permisosError && todosPermisos) {
       const todosRespondidos = todosPermisos.every(p => p.estado !== 'pendiente')
+      const todosAprobados = todosPermisos.every(p => p.estado === 'aprobado')
 
       if (todosRespondidos) {
-        // Aquí podríamos agregar lógica adicional, como notificar al admin
-        // que todos los permisos han sido respondidos
         console.log(`Todos los permisos del artículo ${data.articulo_id} han sido respondidos`)
+
+        // Si todos los permisos están aprobados, publicar automáticamente el artículo
+        if (todosAprobados) {
+          console.log(`Todos los permisos aprobados - Publicando artículo ${data.articulo_id}`)
+
+          const { error: articuloError } = await supabaseAdmin
+            .from('articulos')
+            .update({ permiso_padre: false })
+            .eq('id', data.articulo_id)
+
+          if (articuloError) {
+            console.error('Error al publicar artículo:', articuloError)
+          } else {
+            console.log(`✅ Artículo ${data.articulo_id} publicado automáticamente`)
+          }
+        } else {
+          console.log(`⚠️ Algunos permisos fueron rechazados - Artículo ${data.articulo_id} NO se publica`)
+        }
       }
     }
 

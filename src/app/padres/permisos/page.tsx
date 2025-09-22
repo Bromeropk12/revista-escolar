@@ -84,9 +84,8 @@ export default function PermisosPadresPage() {
 
       if (response.ok) {
         alert(`Permiso ${estado === 'aprobado' ? 'aprobado' : 'rechazado'} exitosamente`)
-        fetchPermisos() // Recargar lista
-        setSelectedPermiso(null)
-        setComentarios('')
+        // Redirigir al inicio para que puedan ver la revista
+        router.push('http://localhost:3000')
       } else {
         alert('Error al procesar la respuesta: ' + data.error)
       }

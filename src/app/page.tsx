@@ -288,7 +288,7 @@ export default function HomePage() {
           {filteredArticulos.map((articulo) => (
             <article key={articulo.id} className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden">
               {/* Multimedia */}
-              {articulo.multimedia.length > 0 && (
+              {articulo.multimedia && articulo.multimedia.length > 0 && (
                 <div className="aspect-video bg-gray-100 relative overflow-hidden border-b border-gray-300">
                   {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                     <Image
