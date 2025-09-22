@@ -131,7 +131,7 @@ export async function POST(request: NextRequest) {
           // Enviar notificaciones automáticamente
           try {
             console.log('📤 Enviando notificaciones para artículo:', articulo.id)
-            const notificationUrl = `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/admin/notificaciones`
+            const notificationUrl = `/api/admin/notificaciones`
             console.log('📡 URL de notificaciones:', notificationUrl)
 
             const notificationResponse = await fetch(notificationUrl, {
