@@ -10,7 +10,12 @@ const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey)
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params
+    console.log('=== PUT ARTICLE API CALLED ===')
+    console.log('Article ID:', id)
+
     const body = await request.json()
+    console.log('Request body:', JSON.stringify(body, null, 2))
+
     const { titulo, contenido, seccion, multimedia, autor, permiso_padre, estudiantes } = body
 
     // Validaciones
@@ -19,7 +24,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Validar estudiantes si permiso_padre es true
+    console.log('permiso_padre:', permiso_padre, 'estudiantes:', estudiantes)
     if (permiso_padre && (!estudiantes || estudiantes.length === 0)) {
+      console.log('Validation failed: no students selected for permission required')
       return NextResponse.json({ error: 'Debe seleccionar al menos un estudiante cuando requiere permiso de padres' }, { status: 400 })
     }
 

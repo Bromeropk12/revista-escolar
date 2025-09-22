@@ -9,8 +9,9 @@ Sistema de revista escolar digital para visibilizar logros estudiantiles del Pro
 - **Base de Datos:** Supabase (PostgreSQL)
 - **Almacenamiento Multimedia:** Firebase Storage
 - **Autenticación:** NextAuth.js
-- **Envío de Emails:** EmailJS
+- **Envío de Emails:** Nodemailer (SMTP)
 - **Mensajes WhatsApp:** whatsapp-web.js
+- **Sistema de Permisos:** Automatizado con notificaciones
 - **Generación PDF:** Puppeteer
 - **Despliegue:** Vercel
 
@@ -49,10 +50,14 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=tu_firebase_storage_bucket
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=tu_firebase_messaging_sender_id
 NEXT_PUBLIC_FIREBASE_APP_ID=tu_firebase_app_id
 
-# EmailJS
-NEXT_PUBLIC_EMAILJS_SERVICE_ID=tu_emailjs_service_id
-NEXT_PUBLIC_EMAILJS_TEMPLATE_ID=tu_emailjs_template_id
-NEXT_PUBLIC_EMAILJS_PUBLIC_KEY=tu_emailjs_public_key
+# Email SMTP (reemplaza EmailJS)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=tu_email@gmail.com
+SMTP_PASS=tu_app_password
+
+# WhatsApp (se configura automáticamente)
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
 ```
 
 ### 4. Configurar Base de Datos
@@ -126,8 +131,44 @@ git push -u origin main
 - Gestión de artículos (crear, editar, eliminar)
 - Carga de multimedia (imágenes y videos)
 - Gestión de estudiantes y padres
-- Sistema de permisos automatizados
+- **Sistema de permisos automatizados con notificaciones**
 - Generación de PDF profesional
+- **Prueba de configuraciones de notificaciones**
+
+### Sistema de Permisos de Padres
+
+#### Funcionamiento
+1. **Creación de Artículos**: Al crear/editar un artículo, marcar "Requiere permiso de padres"
+2. **Selección de Estudiantes**: Elegir grado → curso → estudiantes específicos que aparecen en el artículo
+3. **Notificaciones Automáticas**: Se envían emails y WhatsApp a los padres automáticamente
+4. **Gestión de Permisos**: Padres acceden a `/padres/permisos` para aprobar/rechazar
+5. **Seguimiento**: Sistema registra todas las respuestas con timestamps
+
+#### Configuración de Notificaciones
+
+##### Email SMTP
+Para Gmail, crear una "contraseña de aplicación":
+1. Ir a [Google Account Settings](https://myaccount.google.com/security)
+2. Activar verificación en 2 pasos
+3. Generar contraseña de aplicación
+4. Usar esa contraseña en `SMTP_PASS`
+
+##### WhatsApp
+- Se inicializa automáticamente al iniciar el servidor
+- **Código QR visible directamente en la página web**: En "Probar Notificaciones" se muestra el QR generado por React
+- También disponible en la consola del servidor
+- Una vez autenticado, permanece conectado
+- **Cambiar cuenta**: Desde "Probar Notificaciones" → "Cambiar Cuenta WhatsApp"
+
+##### Probar Configuración
+- Ir a Panel Admin → "Probar Notificaciones"
+- Verificar estado de configuración
+- Enviar mensajes de prueba
+
+#### Base de Datos
+Ejecutar `database_permissions_migration.sql` en Supabase para crear:
+- `articulos_estudiantes`: Relaciona artículos con estudiantes
+- `permisos_padres`: Registra solicitudes y respuestas de permisos
 
 ## Estructura del Proyecto
 
@@ -163,9 +204,13 @@ revista-escolar/
 ## Notas Importantes
 
 - Asegurarse de configurar correctamente las variables de entorno
-- Para WhatsApp, se requiere configuración adicional del servidor
-- El sistema de permisos requiere que los artículos marcados como "requiere permiso" no se publiquen hasta obtener aprobación
-- La generación de PDF incluye todos los artículos publicados
+- **Sistema de Permisos**: Los artículos marcados como "requiere permiso" no se publicarán hasta obtener aprobación de todos los padres
+- **Notificaciones**: Configurar SMTP para emails y escanear QR para WhatsApp
+- **Código QR WhatsApp**: Visible directamente en la página web usando React QR Code
+- **Cambiar WhatsApp**: Usar "Cambiar Cuenta WhatsApp" en la página de pruebas
+- **Base de Datos**: Ejecutar `database_permissions_migration.sql` para el sistema de permisos
+- **Pruebas**: Usar "Probar Notificaciones" en el panel admin para verificar configuraciones
+- La generación de PDF incluye todos los artículos publicados (con permisos aprobados)
 
 ## Soporte
 

@@ -12,16 +12,21 @@ export async function GET() {
     const [estudiantesRes, padresRes, permisosRes] = await Promise.all([
       supabaseAdmin.from('estudiantes').select('*'),
       supabaseAdmin.from('padres').select('*'),
-      supabaseAdmin.from('permisos').select('*')
+      supabaseAdmin.from('permisos_padres').select('*')
     ])
 
-    if (estudiantesRes.error || padresRes.error || permisosRes.error) {
-      console.error('Error fetching data:', {
-        estudiantes: estudiantesRes.error,
-        padres: padresRes.error,
-        permisos: permisosRes.error
-      })
-      return NextResponse.json({ error: 'Error al obtener datos' }, { status: 500 })
+    // Manejar errores individuales
+    const errors = []
+    if (estudiantesRes.error) errors.push({ table: 'estudiantes', error: estudiantesRes.error })
+    if (padresRes.error) errors.push({ table: 'padres', error: padresRes.error })
+    if (permisosRes.error) errors.push({ table: 'permisos_padres', error: permisosRes.error })
+
+    if (errors.length > 0) {
+      console.error('Errores en consultas:', errors)
+      return NextResponse.json({
+        error: 'Error al obtener datos',
+        details: errors
+      }, { status: 500 })
     }
 
     return NextResponse.json({
@@ -29,9 +34,12 @@ export async function GET() {
       padres: padresRes.data || [],
       permisos: permisosRes.data || []
     })
-  } catch (error) {
-    console.error('Unexpected error:', error)
-    return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 })
+  } catch (error: any) {
+    console.error('Error interno:', error.message)
+    return NextResponse.json({
+      error: 'Error interno del servidor',
+      details: error.message
+    }, { status: 500 })
   }
 }
 
@@ -65,6 +73,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Número de WhatsApp inválido' }, { status: 400 })
     }
 
+    console.log('=== CREATING PADRE ===')
+    console.log('Email:', padreEmail.toLowerCase())
+
     // Verificar si el padre ya existe por email
     let { data: existingPadre, error: padreCheckError } = await supabaseAdmin
       .from('padres')
@@ -72,14 +83,22 @@ export async function POST(request: NextRequest) {
       .eq('email', padreEmail.toLowerCase())
       .single()
 
+    console.log('Existing padre check:', { existingPadre, error: padreCheckError })
+
     let padreData;
 
     if (existingPadre) {
       // El padre ya existe, usar el registro existente
-      // No verificamos nombre o WhatsApp para permitir flexibilidad
+      console.log('Using existing padre:', existingPadre.id)
       padreData = existingPadre;
     } else {
       // Crear nuevo padre
+      console.log('Creating new padre with data:', {
+        nombre: padreNombre.trim(),
+        email: padreEmail.trim().toLowerCase(),
+        whatsapp: cleanWhatsapp
+      })
+
       const { data: newPadreData, error: padreError } = await supabaseAdmin
         .from('padres')
         .insert([{
@@ -90,9 +109,11 @@ export async function POST(request: NextRequest) {
         .select()
         .single()
 
+      console.log('Padre creation result:', { data: newPadreData, error: padreError })
+
       if (padreError) {
         console.error('Error creating padre:', padreError)
-        return NextResponse.json({ error: 'Error al crear el padre' }, { status: 500 })
+        return NextResponse.json({ error: 'Error al crear el padre: ' + padreError.message }, { status: 500 })
       }
 
       padreData = newPadreData;

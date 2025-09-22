@@ -3,8 +3,6 @@
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { sendEmail } from '@/lib/email'
-import { sendWhatsAppMessage } from '@/lib/whatsapp'
 import Image from 'next/image'
 
 interface Estudiante {
@@ -37,6 +35,7 @@ export default function PadresPage() {
   const [padres, setPadres] = useState<Padre[]>([])
   const [permisos, setPermisos] = useState<Permiso[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [selectedGrado, setSelectedGrado] = useState<number | null>(null)
   const [selectedCurso, setSelectedCurso] = useState<number | null>(null)
@@ -80,11 +79,21 @@ export default function PadresPage() {
 
   const fetchData = async () => {
     try {
-      const response = await fetch('/api/admin/padres')
+      setLoading(true)
+      setError(null)
+
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 10000) // 10 segundos timeout
+
+      const response = await fetch('/api/admin/padres', {
+        signal: controller.signal
+      })
+
+      clearTimeout(timeoutId)
 
       if (!response.ok) {
-        const errorText = await response.text()
-        console.error('Error fetching data:', response.status, errorText)
+        const errorData = await response.json().catch(() => ({ error: 'Error desconocido' }))
+        setError(errorData.error || 'Error al cargar datos')
         setEstudiantes([])
         setPadres([])
         setPermisos([])
@@ -92,19 +101,16 @@ export default function PadresPage() {
       }
 
       const data = await response.json()
-
-      if (data && typeof data === 'object') {
-        setEstudiantes(data.estudiantes || [])
-        setPadres(data.padres || [])
-        setPermisos(data.permisos || [])
-      } else {
-        console.error('Invalid data format:', data)
-        setEstudiantes([])
-        setPadres([])
-        setPermisos([])
+      setEstudiantes(data.estudiantes || [])
+      setPadres(data.padres || [])
+      setPermisos(data.permisos || [])
+      setError(null)
+    } catch (error: any) {
+      let errorMessage = 'Error de conexión'
+      if (error.name === 'AbortError') {
+        errorMessage = 'Timeout - Servidor no responde'
       }
-    } catch (error) {
-      console.error('Unexpected error:', error)
+      setError(errorMessage)
       setEstudiantes([])
       setPadres([])
       setPermisos([])
@@ -210,17 +216,28 @@ export default function PadresPage() {
   }
 
   const enviarMensajePermiso = async (permiso: Permiso) => {
-    const padre = padres.find(p => p.id === permiso.padre_id)
-    if (!padre) return
+    try {
+      const response = await fetch('/api/admin/send-email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          permisoId: permiso.id,
+          tipo: 'recordatorio'
+        })
+      })
 
-    const subject = 'Permiso requerido para publicación de artículo'
-    const message = `Estimado ${padre.nombre}, se requiere su permiso para publicar un artículo de su hijo/a. Por favor, responda a este mensaje confirmando su aprobación.`
-
-    // Enviar email
-    await sendEmail(padre.email, subject, message)
-
-    // Enviar WhatsApp
-    await sendWhatsAppMessage(padre.whatsapp, message)
+      if (response.ok) {
+        alert('Recordatorio enviado exitosamente')
+      } else {
+        const error = await response.json()
+        alert('Error al enviar recordatorio: ' + error.error)
+      }
+    } catch (error) {
+      console.error('Error sending reminder:', error)
+      alert('Error al enviar recordatorio')
+    }
   }
 
   if (status === 'loading' || loading) {
@@ -272,6 +289,37 @@ export default function PadresPage() {
       </header>
 
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+        {/* Mostrar error si existe */}
+        {error && (
+          <div className="bg-red-50 border-2 border-red-600 p-6 mb-8">
+            <div className="flex items-center space-x-3 mb-4">
+              <div className="bg-red-200 p-2 rounded-full">
+                <svg className="w-6 h-6 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-lg font-bold text-red-800">Error de Conexión</h3>
+                <p className="text-red-700">{error}</p>
+              </div>
+            </div>
+            <div className="flex space-x-3">
+              <button
+                onClick={fetchData}
+                className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 border-2 border-red-600 transition-all duration-200"
+              >
+                🔄 Reintentar
+              </button>
+              <button
+                onClick={() => setError(null)}
+                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 border-2 border-gray-600 transition-all duration-200"
+              >
+                ✕ Ocultar
+              </button>
+            </div>
+          </div>
+        )}
+
         {showForm && (
           <div className="bg-white border-2 border-gray-300 shadow-lg p-8 mb-8">
             <div className="mb-6">

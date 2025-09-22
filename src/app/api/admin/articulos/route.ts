@@ -130,15 +130,28 @@ export async function POST(request: NextRequest) {
         } else {
           // Enviar notificaciones automáticamente
           try {
-            await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/admin/notificaciones`, {
+            console.log('📤 Enviando notificaciones para artículo:', articulo.id)
+            const notificationUrl = `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/admin/notificaciones`
+            console.log('📡 URL de notificaciones:', notificationUrl)
+
+            const notificationResponse = await fetch(notificationUrl, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
               },
               body: JSON.stringify({ articulo_id: articulo.id })
             })
+
+            const notificationResult = await notificationResponse.json()
+            console.log('📨 Resultado de notificaciones:', notificationResult)
+
+            if (!notificationResponse.ok) {
+              console.error('❌ Error en respuesta de notificaciones:', notificationResult)
+            } else {
+              console.log('✅ Notificaciones enviadas exitosamente')
+            }
           } catch (notificationError) {
-            console.error('Error sending notifications:', notificationError)
+            console.error('❌ Error enviando notificaciones:', notificationError)
             // No fallar la creación del artículo por error en notificaciones
           }
         }

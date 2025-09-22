@@ -81,7 +81,7 @@ export default function DashboardPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* Gestión de Artículos */}
             <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
               <div className="p-8">
@@ -178,6 +178,31 @@ export default function DashboardPage() {
                   className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
                 >
                   Generar PDF
+                </button>
+              </div>
+            </div>
+
+            {/* Probar Notificaciones */}
+            <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
+              <div className="p-8">
+                <div className="text-center mb-6">
+                  <div className="bg-gray-100 p-4 rounded-full inline-block mb-4">
+                    <svg className="h-12 w-12 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-xl font-bold text-black mb-2 font-serif">
+                    Probar Notificaciones
+                  </h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">
+                    Verificar configuración de email y WhatsApp para permisos
+                  </p>
+                </div>
+                <button
+                  onClick={() => router.push('/admin/test-notificaciones')}
+                  className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 border-2 border-green-600 transition-all duration-200 uppercase tracking-wide"
+                >
+                  🧪 Probar Notificaciones
                 </button>
               </div>
             </div>

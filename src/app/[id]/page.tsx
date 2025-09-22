@@ -11,7 +11,7 @@ interface Articulo {
   titulo: string
   contenido: string
   seccion: string
-  multimedia: string[]
+  multimedia: string[] | null
   autor: string
   fecha: string
 }
@@ -120,7 +120,7 @@ export default function ArticuloDetallePage() {
       <main className="max-w-4xl mx-auto py-8 px-4">
         <article className="bg-white border-2 border-gray-300 shadow-lg overflow-hidden">
           {/* Multimedia principal */}
-          {articulo.multimedia.length > 0 && (
+          {articulo.multimedia && articulo.multimedia.length > 0 && (
             <div className="aspect-video bg-gray-200">
               {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                 <Image
@@ -130,7 +130,7 @@ export default function ArticuloDetallePage() {
                   className="object-cover"
                   unoptimized
                   onError={(e) => {
-                    console.error('Error loading image:', articulo.multimedia[0])
+                    console.error('Error loading image:', articulo.multimedia?.[0])
                     e.currentTarget.style.display = 'none'
                   }}
                 />
@@ -140,7 +140,7 @@ export default function ArticuloDetallePage() {
                   className="w-full h-full object-cover"
                   controls
                   onError={(e) => {
-                    console.error('Error loading video:', articulo.multimedia[0])
+                    console.error('Error loading video:', articulo.multimedia?.[0])
                     e.currentTarget.style.display = 'none'
                   }}
                 />
@@ -205,7 +205,7 @@ export default function ArticuloDetallePage() {
             </div>
 
             {/* Galería multimedia adicional */}
-            {articulo.multimedia.length > 1 && (
+            {articulo.multimedia && articulo.multimedia.length > 1 && (
               <div className="mt-12 pt-8 border-t-2 border-gray-200">
                 <h3 className="text-2xl font-bold text-black mb-6 font-serif">Multimedia del Artículo</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

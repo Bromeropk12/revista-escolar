@@ -11,7 +11,7 @@ interface Articulo {
   titulo: string
   contenido: string
   seccion: string
-  multimedia: string[]
+  multimedia: string[] | null
   autor: string
   fecha: string
   permiso_padre: boolean
@@ -30,6 +30,7 @@ export default function ArticulosPage() {
     contenido: '',
     seccion: 'portafolios',
     multimedia: [] as File[],
+    multimediaExistentes: [] as string[],
     autor: '',
     permiso_padre: false,
     estudiantes: [] as string[]
@@ -175,6 +176,17 @@ export default function ArticulosPage() {
         return
       }
 
+      // Combinar multimedia existente con nuevos archivos
+      let multimediaFinal: string[] = [...formData.multimediaExistentes]
+
+      // Validar límite total de archivos (máximo 3)
+      const totalArchivos = multimediaFinal.length + formData.multimedia.length
+      if (totalArchivos > 3) {
+        alert(`No puedes tener más de 3 archivos multimedia. Actualmente tienes ${multimediaFinal.length} y estás intentando agregar ${formData.multimedia.length}.`)
+        setLoading(false)
+        return
+      }
+
       // Validar tamaño de archivos multimedia (máximo 10MB por archivo)
       const maxFileSize = 10 * 1024 * 1024 // 10MB
       for (const file of formData.multimedia) {
@@ -185,11 +197,11 @@ export default function ArticulosPage() {
         }
       }
 
-      // Subir multimedia a Firebase y obtener URLs
-      let multimediaUrls: string[] = []
+      // Subir nuevos archivos multimedia y obtener URLs
       if (formData.multimedia.length > 0) {
         try {
-          multimediaUrls = await uploadMultipleFiles(formData.multimedia, `articulos/${Date.now()}`)
+          const nuevasUrls = await uploadMultipleFiles(formData.multimedia, `articulos/${Date.now()}`)
+          multimediaFinal = [...multimediaFinal, ...nuevasUrls]
         } catch (uploadError) {
           console.error('Error uploading files:', uploadError)
           alert('Error al subir los archivos multimedia. Intente nuevamente.')
@@ -202,7 +214,7 @@ export default function ArticulosPage() {
         titulo: formData.titulo.trim(),
         contenido: formData.contenido.trim(),
         seccion: formData.seccion,
-        multimedia: multimediaUrls,
+        multimedia: multimediaFinal,
         autor: formData.autor.trim(),
         fecha: new Date().toISOString(),
         permiso_padre: formData.permiso_padre,
@@ -227,8 +239,13 @@ export default function ArticulosPage() {
         fetchArticulos()
         resetForm()
       } else {
-        console.error('Error saving article:', data.error)
-        alert('Error al guardar el artículo: ' + data.error)
+        // Mostrar error de validación como advertencia, no como error en consola
+        if (data.error.includes('estudiante') || data.error.includes('permiso')) {
+          alert('⚠️ ' + data.error)
+        } else {
+          console.error('Error saving article:', data.error)
+          alert('Error al guardar el artículo: ' + data.error)
+        }
       }
     } catch (error) {
       console.error('Unexpected error:', error)
@@ -267,7 +284,8 @@ export default function ArticulosPage() {
       titulo: articulo.titulo,
       contenido: articulo.contenido,
       seccion: articulo.seccion,
-      multimedia: [], // No cargar archivos existentes
+      multimedia: [], // Archivos nuevos, mantenerá los existentes
+      multimediaExistentes: articulo.multimedia || [], // URLs existentes
       autor: articulo.autor,
       permiso_padre: articulo.permiso_padre,
       estudiantes: articulo.estudiantes?.map((ae: any) => ae.estudiante_id) || []
@@ -277,6 +295,8 @@ export default function ArticulosPage() {
     // Si hay estudiantes asociados, cargarlos para mostrar
     if (articulo.estudiantes && articulo.estudiantes.length > 0) {
       setEstudiantesSeleccionados(articulo.estudiantes.map((ae: any) => ae.estudiante))
+    } else {
+      setEstudiantesSeleccionados([])
     }
   }
 
@@ -286,6 +306,7 @@ export default function ArticulosPage() {
       contenido: '',
       seccion: 'portafolios',
       multimedia: [],
+      multimediaExistentes: [],
       autor: '',
       permiso_padre: false,
       estudiantes: []
@@ -416,9 +437,48 @@ export default function ArticulosPage() {
                 />
               </div>
 
+              {/* Mostrar multimedia existente al editar */}
+              {editingArticulo && formData.multimediaExistentes.length > 0 && (
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Multimedia Existente
+                  </label>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                    {formData.multimediaExistentes.map((media, index) => (
+                      <div key={index} className="relative border-2 border-gray-200 p-2">
+                        {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                          <Image
+                            src={media}
+                            alt={`Media existente ${index + 1}`}
+                            width={100}
+                            height={100}
+                            className="w-full h-20 object-cover"
+                            unoptimized
+                          />
+                        ) : (
+                          <div className="w-full h-20 bg-gray-200 flex items-center justify-center">
+                            <span className="text-xs">Video</span>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nuevasExistentes = formData.multimediaExistentes.filter((_, i) => i !== index)
+                            setFormData({...formData, multimediaExistentes: nuevasExistentes})
+                          }}
+                          className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-700"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
-                  Archivos Multimedia (Imágenes/Videos)
+                  Agregar Archivos Multimedia (Imágenes/Videos)
                 </label>
                 <input
                   type="file"
@@ -428,7 +488,10 @@ export default function ArticulosPage() {
                   className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-gray-100 file:text-gray-700 file:font-medium hover:file:bg-gray-200"
                 />
                 <p className="text-xs text-gray-600 mt-1">
-                  Formatos permitidos: JPG, PNG, GIF, MP4, WebM. Máximo 10MB por archivo.
+                  Formatos permitidos: JPG, PNG, GIF, MP4, WebM. Máximo 10MB por archivo. Total máximo: 3 archivos.
+                </p>
+                <p className="text-xs text-blue-600 mt-1">
+                  Archivos actuales: {formData.multimediaExistentes.length + formData.multimedia.length}/3
                 </p>
               </div>
 
@@ -642,7 +705,7 @@ export default function ArticulosPage() {
                   </div>
 
                   {/* Multimedia Preview */}
-                  {articulo.multimedia.length > 0 && (
+                  {articulo.multimedia && articulo.multimedia.length > 0 && (
                     <div className="flex-shrink-0 mb-4 lg:mb-0 lg:ml-6">
                       <div className="flex space-x-2">
                         {articulo.multimedia.slice(0, 3).map((media, index) => (
@@ -665,7 +728,7 @@ export default function ArticulosPage() {
                             )}
                           </div>
                         ))}
-                        {articulo.multimedia.length > 3 && (
+                        {articulo.multimedia && articulo.multimedia.length > 3 && (
                           <div className="w-16 h-16 bg-gray-200 border-2 border-gray-300 flex items-center justify-center">
                             <span className="text-xs font-bold text-gray-600">
                               +{articulo.multimedia.length - 3}

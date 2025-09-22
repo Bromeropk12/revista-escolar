@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
       query = query.eq('grado', parseInt(grado))
     }
 
-    if (curso) {
+    if (curso && !isNaN(parseInt(curso))) {
       query = query.eq('curso', parseInt(curso))
     }
 

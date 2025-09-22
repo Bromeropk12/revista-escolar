@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
 
     // Subir a Supabase Storage
     const { data, error } = await supabaseAdmin.storage
-      .from('revista-media') // Bucket que crearemos
+      .from('files') // Bucket simple
       .upload(fullPath, fileBuffer, {
         contentType: file.type,
         upsert: false
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
 
     // Obtener URL pública
     const { data: urlData } = supabaseAdmin.storage
-      .from('revista-media')
+      .from('files')
       .getPublicUrl(fullPath)
 
     console.log('Public URL:', urlData.publicUrl)

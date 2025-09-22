@@ -1,9 +1,19 @@
 import NextAuth from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@supabase/supabase-js'
 import bcrypt from 'bcryptjs'
 
+const supabaseAdmin = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+)
+
 const handler = NextAuth({
+  session: {
+    strategy: 'jwt',
+    maxAge: 24 * 60 * 60, // 24 hours
+    updateAge: 60 * 60, // 1 hour
+  },
   providers: [
     CredentialsProvider({
       name: 'credentials',
@@ -16,7 +26,7 @@ const handler = NextAuth({
           throw new Error('MISSING_CREDENTIALS')
         }
 
-        const { data, error } = await supabase
+        const { data, error } = await supabaseAdmin
           .from('usuarios')
           .select('*')
           .eq('email', credentials.email.toLowerCase())
@@ -41,7 +51,8 @@ const handler = NextAuth({
     })
   ],
   pages: {
-    signIn: '/admin/login'
+    signIn: '/admin/login',
+    error: '/admin/login'
   },
   callbacks: {
     async signIn({ credentials, user, account, profile, email, credentials: creds }) {
@@ -54,15 +65,21 @@ const handler = NextAuth({
         return false
       }
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
+      // Persist the role in the JWT token
       if (user) {
         token.role = user.role
+      }
+      // Handle session updates
+      if (trigger === 'update' && session) {
+        token.role = session.user.role
       }
       return token
     },
     async session({ session, token }) {
       if (token && session.user) {
         session.user.role = token.role
+        session.user.id = token.sub
       }
       return session
     }

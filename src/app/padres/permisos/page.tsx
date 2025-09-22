@@ -174,7 +174,7 @@ export default function PermisosPadresPage() {
                         </div>
 
                         <h3 className="text-xl font-bold text-black mb-2 font-serif">
-                          {permiso.articulo.titulo}
+                          {permiso.articulo?.titulo || 'Título no disponible'}
                         </h3>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -185,9 +185,9 @@ export default function PermisosPadresPage() {
                           </div>
                           <div>
                             <p className="text-sm font-bold text-gray-700 uppercase tracking-wide">Autor del Artículo</p>
-                            <p className="text-gray-800">{permiso.articulo.autor}</p>
+                            <p className="text-gray-800">{permiso.articulo?.autor || 'Autor no disponible'}</p>
                             <p className="text-sm text-gray-600">
-                              {new Date(permiso.articulo.fecha).toLocaleDateString('es-ES')}
+                              {permiso.articulo?.fecha ? new Date(permiso.articulo.fecha).toLocaleDateString('es-ES') : 'Fecha no disponible'}
                             </p>
                           </div>
                         </div>
@@ -196,12 +196,12 @@ export default function PermisosPadresPage() {
                           <p className="text-sm font-bold text-gray-700 uppercase tracking-wide mb-2">Contenido del Artículo</p>
                           <div className="bg-gray-50 p-4 border-2 border-gray-200 max-h-32 overflow-y-auto">
                             <p className="text-gray-700 text-sm leading-relaxed">
-                              {permiso.articulo.contenido.substring(0, 300)}...
+                              {permiso.articulo?.contenido ? permiso.articulo.contenido.substring(0, 300) + '...' : 'Contenido no disponible'}
                             </p>
                           </div>
                         </div>
 
-                        {permiso.articulo.multimedia.length > 0 && (
+                        {permiso.articulo?.multimedia && permiso.articulo.multimedia.length > 0 && (
                           <div className="mb-4">
                             <p className="text-sm font-bold text-gray-700 uppercase tracking-wide mb-2">Archivos Multimedia</p>
                             <div className="flex space-x-2">
