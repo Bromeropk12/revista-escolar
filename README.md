@@ -57,6 +57,14 @@ SMTP_PASS=tu_app_password
 
 # Configuración Base
 NEXT_PUBLIC_BASE_URL=http://localhost:3000
+
+# ⚠️ IMPORTANTE PARA VERCEL ⚠️
+# Para que los emails de permisos funcionen correctamente en producción:
+# 1. Ve a https://vercel.com/dashboard
+# 2. Selecciona tu proyecto "revista-escolar"
+# 3. Ve a Settings → Environment Variables
+# 4. Agrega: NEXT_PUBLIC_BASE_URL=https://revista-escolar.vercel.app
+# 5. Agrega las demás variables necesarias (SMTP, Supabase, etc.)
 ```
 
 ### 4. Configurar Base de Datos

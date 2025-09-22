@@ -85,7 +85,7 @@ export default function PermisosPadresPage() {
       if (response.ok) {
         alert(`Permiso ${estado === 'aprobado' ? 'aprobado' : 'rechazado'} exitosamente`)
         // Redirigir al inicio para que puedan ver la revista
-        router.push('http://localhost:3000')
+        router.push(process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'))
       } else {
         alert('Error al procesar la respuesta: ' + data.error)
       }

@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
 Le recordamos que se requiere su permiso para publicar el artículo "${articulo.titulo}" de su hijo(a) ${estudiante.nombre}.
 
 Por favor, acceda al siguiente enlace para dar su aprobación:
-${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/padres/permisos
+${process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')}/padres/permisos
 
 ID de permiso: ${permiso.id}
 
@@ -81,7 +81,7 @@ Colegio San Francisco IED`
 Se requiere su permiso para publicar el artículo "${articulo.titulo}" de su hijo(a) ${estudiante.nombre}.
 
 Por favor, acceda al siguiente enlace para dar su aprobación:
-${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/padres/permisos
+${process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')}/padres/permisos
 
 ID de permiso: ${permiso.id}
 
