@@ -104,165 +104,190 @@ export async function POST(request: NextRequest) {
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Permiso de Publicación - Colegio San Francisco IED</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #f4f4f4;
-        }
-        .container {
-            background-color: white;
-            margin: 20px;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .header {
-            text-align: center;
-            border-bottom: 3px solid #2c5aa0;
-            padding-bottom: 20px;
-            margin-bottom: 30px;
-        }
-        .logo {
-            font-size: 24px;
-            font-weight: bold;
-            color: #2c5aa0;
-            margin-bottom: 10px;
-        }
-        .subtitle {
-            color: #666;
-            font-size: 14px;
-        }
-        .content {
-            margin: 20px 0;
-        }
-        .student-info {
-            background-color: #f8f9fa;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-            border-left: 4px solid #2c5aa0;
-        }
-        .article-info {
-            background-color: #e3f2fd;
-            padding: 20px;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-        .button {
-            display: inline-block;
-            background-color: #2c5aa0;
-            color: white;
-            padding: 15px 30px;
-            text-decoration: none;
-            border-radius: 5px;
-            font-weight: bold;
-            text-align: center;
-            margin: 20px 0;
-        }
-        .button:hover {
-            background-color: #1e3f73;
-        }
-        .footer {
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid #eee;
-            text-align: center;
-            color: #666;
-            font-size: 12px;
-        }
-        .permission-id {
-            background-color: #fff3cd;
-            padding: 10px;
-            border-radius: 4px;
-            font-family: monospace;
-            margin: 10px 0;
-        }
-        .important-note {
-            background-color: #f8d7da;
-            color: #721c24;
-            padding: 15px;
-            border-radius: 5px;
-            margin: 20px 0;
-            border: 1px solid #f5c6cb;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permiso de Publicación - Colegio San Francisco IED</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f9;
+    }
+    .container {
+      max-width: 650px;
+      margin: 30px auto;
+      background-color: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+    .header {
+      background: linear-gradient(135deg, #2c5aa0, #1e3f73);
+      color: white;
+      text-align: center;
+      padding: 30px 20px;
+    }
+    .header img {
+      width: 70px;
+      height: auto;
+      border-radius: 50%;
+      margin-bottom: 15px;
+      background: white;
+      padding: 5px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+    .header p {
+      margin: 5px 0 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    .content {
+      padding: 30px;
+    }
+    h2 {
+      color: #2c5aa0;
+      margin-top: 0;
+    }
+    .student-info, .article-info {
+      padding: 20px;
+      border-radius: 10px;
+      margin: 20px 0;
+    }
+    .student-info {
+      background-color: #f8f9fa;
+      border-left: 5px solid #2c5aa0;
+    }
+    .article-info {
+      background-color: #e3f2fd;
+      border-left: 5px solid #1e88e5;
+    }
+    .important-note {
+      background-color: #fff3cd;
+      color: #856404;
+      padding: 15px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border: 1px solid #ffeeba;
+      font-weight: 500;
+    }
+    .button-container {
+      text-align: center;
+      margin: 30px 0;
+    }
+    .button {
+      display: inline-block;
+      background-color: #2c5aa0;
+      color: white !important;
+      padding: 15px 35px;
+      text-decoration: none;
+      border-radius: 50px;
+      font-weight: bold;
+      font-size: 15px;
+      transition: background-color 0.3s ease;
+    }
+    .button:hover {
+      background-color: #1e3f73;
+    }
+    .permission-id {
+      background-color: #f1f1f1;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      margin: 20px 0;
+      text-align: center;
+    }
+    ul {
+      padding-left: 20px;
+    }
+    .footer {
+      background-color: #f9f9f9;
+      padding: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+      border-top: 1px solid #eee;
+    }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <div class="logo">🏫 Colegio San Francisco IED</div>
-            <div class="subtitle">Sistema de Revista Escolar</div>
-        </div>
-
-        <div class="content">
-            <h2>Estimado(a) ${padre.nombre}</h2>
-
-            <p>Nos complace informarle que su hijo(a) ha sido destacado(a) en nuestra revista escolar. Para mantener la privacidad y el consentimiento familiar, necesitamos su autorización para publicar el artículo correspondiente.</p>
-
-            <div class="student-info">
-                <h3>📚 Información del Estudiante</h3>
-                <p><strong>Nombre:</strong> ${estudiante.nombre}</p>
-                <p><strong>Grado:</strong> ${estudiante.grado}°</p>
-                <p><strong>Curso:</strong> ${estudiante.curso}</p>
-            </div>
-
-            <div class="article-info">
-                <h3>📝 Detalles del Artículo</h3>
-                <p><strong>Título:</strong> ${articulo.titulo}</p>
-                <p><strong>Autor:</strong> ${articulo.autor}</p>
-                <p><strong>Fecha de publicación:</strong> ${new Date(articulo.fecha).toLocaleDateString('es-ES', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                })}</p>
-            </div>
-
-            <div class="important-note">
-                <strong>⚠️ Acción requerida:</strong> Para revisar el contenido completo del artículo y otorgar su permiso de publicación, por favor haga clic en el botón siguiente:
-            </div>
-
-            <div style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')}/padres/permisos" class="button">
-                    🔓 Revisar y Autorizar Publicación
-                </a>
-            </div>
-
-            <div class="permission-id">
-                <strong>ID de permiso:</strong> ${permiso.id}
-            </div>
-
-            <p>Una vez que acceda al sistema, podrá:</p>
-            <ul>
-                <li>Leer el artículo completo</li>
-                <li>Dar su consentimiento informado</li>
-                <li>Rechazar la publicación si lo considera necesario</li>
-            </ul>
-
-            <p>Esta autorización es fundamental para mantener los estándares éticos de nuestra institución educativa.</p>
-
-            <p>Si tiene alguna pregunta o necesita asistencia, no dude en contactarnos.</p>
-
-            <p>Atentamente,</p>
-            <p><strong>Dirección del Colegio San Francisco IED</strong></p>
-            <p>📧 colsanfied@gmail.com</p>
-            <p>📞 (1) 123-4567</p>
-        </div>
-
-        <div class="footer">
-            <p>Este es un mensaje automático del sistema de revista escolar.</p>
-            <p>Por favor, no responda directamente a este correo.</p>
-        </div>
+  <div class="container">
+    <!-- Header con logo -->
+    <div class="header">
+      <img src="https://revista-escolar.vercel.app/_next/image?url=%2Flogo.jpeg&w=64&q=75" alt="Logo Colegio San Francisco IED">
+      <h1>Colegio San Francisco IED</h1>
+      <p>📖 Sistema de Revista Escolar</p>
     </div>
+
+    <!-- Contenido -->
+    <div class="content">
+      <h2>Estimado(a) ${padre.nombre},</h2>
+
+      <p>Nos complace informarle que su hijo(a) ha sido <strong>seleccionado(a) para aparecer en nuestra revista escolar</strong>.  
+      Para garantizar la privacidad y el consentimiento familiar, necesitamos su autorización antes de publicar el artículo.</p>
+
+      <div class="student-info">
+        <h3>📚 Información del Estudiante</h3>
+        <p><strong>Nombre:</strong> ${estudiante.nombre}</p>
+        <p><strong>Grado:</strong> ${estudiante.grado}°</p>
+        <p><strong>Curso:</strong> ${estudiante.curso}</p>
+      </div>
+
+      <div class="article-info">
+        <h3>📝 Detalles del Artículo</h3>
+        <p><strong>Título:</strong> ${articulo.titulo}</p>
+        <p><strong>Autor:</strong> ${articulo.autor}</p>
+        <p><strong>Fecha de publicación:</strong> ${new Date(articulo.fecha).toLocaleDateString('es-ES', {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        })}</p>
+      </div>
+
+      <div class="important-note">
+        ⚠️ <strong>Acción requerida:</strong> Por favor revise el contenido y otorgue o rechace el permiso de publicación desde el siguiente enlace:
+      </div>
+
+      <div class="button-container">
+        <a href="${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/padres/permisos" class="button">
+          🔓 Revisar y Autorizar Publicación
+        </a>
+      </div>
+
+      <div class="permission-id">
+        <strong>ID de permiso:</strong> ${permiso.id}
+      </div>
+
+      <p>Al acceder al sistema podrá:</p>
+      <ul>
+        <li>Leer el artículo completo</li>
+        <li>Dar su consentimiento informado</li>
+        <li>Rechazar la publicación si lo considera necesario</li>
+      </ul>
+
+      <p>Su autorización es fundamental para mantener los estándares éticos y la transparencia en nuestra institución.</p>
+
+      <p>📧 <strong>Correo de contacto:</strong> colsanfied@gmail.com <br>
+         📞 <strong>Teléfono:</strong> (1) 123-4567</p>
+
+      <p>Atentamente,<br><strong>Dirección del Colegio San Francisco IED</strong></p>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>Este es un mensaje automático del sistema de revista escolar.</p>
+      <p>Por favor, no responda directamente a este correo.</p>
+    </div>
+  </div>
 </body>
-</html>`
+</html>
+`
 
       // Enviar email
       let emailEnviado = false
