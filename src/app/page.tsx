@@ -1,18 +1,22 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense, useMemo, useCallback, memo } from 'react'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Articulo } from '@/types/articulos'
 import { FadeIn, StaggerContainer, HoverEffect, ArticleSkeletonGrid } from '@/components/animations'
-import { HeroCarousel } from '@/components/HeroCarousel'
-import { StatsCarousel } from '@/components/StatsCarousel'
 import { motion, AnimatePresence } from 'framer-motion'
 import { AiOutlineInstagram, AiOutlineTwitter } from 'react-icons/ai'
 import { SiTiktok } from 'react-icons/si'
 
-export default function HomePage() {
+// Lazy load heavy components
+const VideoHero = lazy(() => import('@/components/VideoHero'))
+const GallerySection = lazy(() => import('@/components/GallerySection'))
+const SearchSection = lazy(() => import('@/components/SearchSection'))
+const ArticlesGrid = lazy(() => import('@/components/ArticlesGrid'))
+
+const HomePage = memo(function HomePage() {
    const [articulos, setArticulos] = useState<Articulo[]>([])
    const [filteredArticulos, setFilteredArticulos] = useState<Articulo[]>([])
    const [loading, setLoading] = useState(true)
@@ -31,7 +35,7 @@ export default function HomePage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articulos, selectedSeccion, searchTerm])
 
-  const fetchArticulos = async () => {
+  const fetchArticulos = useCallback(async () => {
     try {
       let query = supabase
         .from('articulos')
@@ -59,9 +63,9 @@ export default function HomePage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [selectedSeccion])
 
-  const filterArticulos = () => {
+  const filterArticulos = useCallback(() => {
     let filtered = articulos
 
     // Filtrar por sección
@@ -80,20 +84,94 @@ export default function HomePage() {
     }
 
     setFilteredArticulos(filtered)
-  }
+  }, [articulos, selectedSeccion, searchTerm])
 
   useEffect(() => {
     fetchArticulos()
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSeccion])
 
-  const secciones = [
+  const secciones = useMemo(() => [
     { value: 'todas', label: 'Todas las Secciones' },
-    { value: 'portafolios', label: 'Portafolios Estudiantiles' },
+    { value: 'portafolios', label: 'Portafolios Académicos' },
     { value: 'experiencias', label: 'Experiencias Pedagógicas' },
     { value: 'reflexiones', label: 'Reflexiones Críticas' },
-    { value: 'creditos', label: 'Créditos y Agradecimientos' }
-  ]
+    { value: 'creditos', label: 'Créditos y Reconocimientos' }
+  ], [])
+
+  // Memoizar estadísticas calculadas
+  const statsData = useMemo(() => [
+    { icon: '📚', number: filteredArticulos.length, label: 'Artículos' },
+    { icon: '👥', number: new Set(filteredArticulos.map(a => a.autor)).size, label: 'Autores' },
+    { icon: '📅', number: new Set(filteredArticulos.map(a => new Date(a.fecha).getMonth())).size, label: 'Meses' },
+    { icon: '⭐', number: '4.9', label: 'Calificación' }
+  ], [filteredArticulos])
+
+  // Memoizar datos de la galería
+  const galleryData = useMemo(() => [
+    {
+      src: '/hero/hero1.jpg',
+      title: 'Instalaciones Modernas',
+      description: 'Espacios diseñados para fomentar la innovación y el pensamiento crítico',
+      icon: '🏢'
+    },
+    {
+      src: '/hero/hero2.jpg',
+      title: 'Aprendizaje Activo',
+      description: 'Estudiantes comprometidos en experiencias pedagógicas transformadoras',
+      icon: '📚'
+    },
+    {
+      src: '/hero/hero3.jpg',
+      title: 'Creatividad en Acción',
+      description: 'Eventos culturales que celebran el talento artístico de nuestra comunidad',
+      icon: '🎭'
+    }
+  ], [])
+
+  // Memoizar datos de secciones para filtros
+  const sectionFilters = useMemo(() => [
+    {
+      value: 'todas',
+      label: 'Todas las Secciones',
+      icon: '📚',
+      description: 'Acceso completo al contenido académico',
+      gradient: 'from-slate-600 to-slate-800',
+      bgColor: 'bg-gradient-to-br from-slate-50 to-gray-50'
+    },
+    {
+      value: 'portafolios',
+      label: 'Portafolios Académicos',
+      icon: '🎯',
+      description: 'Trabajos y proyectos estudiantiles destacados',
+      gradient: 'from-blue-600 to-blue-800',
+      bgColor: 'bg-gradient-to-br from-blue-50 to-blue-100'
+    },
+    {
+      value: 'experiencias',
+      label: 'Experiencias Pedagógicas',
+      icon: '🔬',
+      description: 'Metodologías y prácticas educativas innovadoras',
+      gradient: 'from-green-600 to-green-800',
+      bgColor: 'bg-gradient-to-br from-green-50 to-green-100'
+    },
+    {
+      value: 'reflexiones',
+      label: 'Reflexiones Críticas',
+      icon: '💡',
+      description: 'Análisis y pensamiento crítico sobre educación',
+      gradient: 'from-amber-600 to-orange-800',
+      bgColor: 'bg-gradient-to-br from-amber-50 to-orange-100'
+    },
+    {
+      value: 'creditos',
+      label: 'Créditos y Reconocimientos',
+      icon: '🏅',
+      description: 'Agradecimientos y reconocimientos institucionales',
+      gradient: 'from-purple-600 to-purple-800',
+      bgColor: 'bg-gradient-to-br from-purple-50 to-purple-100'
+    }
+  ], [])
 
   if (loading) {
     return (
@@ -304,345 +382,87 @@ export default function HomePage() {
 
       <main className="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
         {/* Hero Section con Video de Fondo */}
-        <FadeIn delay={0.2}>
-          <div className="relative h-[85vh] md:h-[95vh] mb-20 rounded-3xl overflow-hidden shadow-2xl">
-            {/* Video de Fondo */}
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="absolute inset-0 w-full h-full object-cover"
-              poster="/hero/hero1.jpg"
-            >
-              <source src="/hero-video.mp4" type="video/mp4" />
-              Tu navegador no soporta el elemento de video.
-            </video>
+        <Suspense fallback={
+          <div className="relative h-[85vh] md:h-[95vh] mb-20 rounded-3xl overflow-hidden shadow-2xl bg-gradient-to-br from-gray-900 via-gray-800 to-black animate-pulse">
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="text-white text-2xl">Cargando...</div>
+            </div>
+          </div>
+        }>
+          <VideoHero />
+        </Suspense>
 
-            {/* Overlay con Gradiente */}
-            <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/50 to-black/70"></div>
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+        {/* Galería Institucional */}
+        <Suspense fallback={
+          <div className="mb-20">
+            <div className="text-center mb-12">
+              <div className="h-12 bg-gray-300 rounded animate-pulse mx-auto w-96 mb-4"></div>
+              <div className="h-6 bg-gray-300 rounded animate-pulse mx-auto w-64"></div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="aspect-[4/3] bg-gray-300 rounded-3xl animate-pulse"></div>
+              ))}
+            </div>
+          </div>
+        }>
+          <GallerySection />
+        </Suspense>
 
-            {/* Elementos Decorativos Animados */}
-            <motion.div
-              className="absolute top-20 left-20 w-32 h-32 border-2 border-red-500/30 rounded-full"
-              animate={{ rotate: 360, scale: [1, 1.1, 1] }}
-              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-            />
-            <motion.div
-              className="absolute bottom-20 right-20 w-24 h-24 border-2 border-white/20 rounded-full"
-              animate={{ rotate: -360, scale: [1, 1.2, 1] }}
-              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-            />
-
-            {/* Contenido del Hero */}
-            <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 h-full flex items-center">
-              <div className="text-center text-white space-y-10 w-full">
-                <motion.div
-                  initial={{ opacity: 0, y: 50 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 1, delay: 0.5 }}
-                  className="space-y-6"
-                >
-                  <motion.h1
-                    className="text-5xl md:text-7xl font-bold font-serif leading-tight"
-                    style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.5)' }}
-                    whileHover={{ scale: 1.02 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    Revista <span style={{ color: 'rgb(122, 134, 208)' }}>Académica</span>
-                  </motion.h1>
-                  <motion.p
-                    className="text-xl md:text-2xl font-medium max-w-3xl mx-auto leading-relaxed"
-                    style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 1, delay: 0.8 }}
-                  >
-                    Donde la creatividad, la innovación y el pensamiento crítico convergen para crear contenido que inspira y educa a las mentes del futuro.
-                  </motion.p>
-                </motion.div>
-
-                {/* Estadísticas Rápidas */}
-                <motion.div
-                  className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto"
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 1, delay: 1.0 }}
-                >
-                  {[
-                    { number: '500+', label: 'Estudiantes' },
-                    { number: '50+', label: 'Artículos' },
-                    { number: '10+', label: 'Categorías' },
-                    { number: '25+', label: 'Profesores' }
-                  ].map((stat, index) => (
-                    <HoverEffect key={index}>
-                      <motion.div
-                        className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/20 hover:bg-white/20 transition-all duration-300"
-                        whileHover={{ scale: 1.05, y: -5 }}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.5, delay: 1.2 + index * 0.1 }}
-                      >
-                        <div className="text-3xl md:text-4xl font-bold text-white mb-2">
-                          {stat.number}
-                        </div>
-                        <div className="text-sm text-gray-200 font-medium">
-                          {stat.label}
-                        </div>
-                      </motion.div>
-                    </HoverEffect>
-                  ))}
-                </motion.div>
-
-                {/* Call to Action */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 1, delay: 1.5 }}
-                  className="pt-8"
-                >
-                  <motion.button
-                    className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-10 py-5 rounded-2xl text-lg font-bold shadow-2xl transition-all duration-300 flex items-center space-x-3 mx-auto"
-                    whileHover={{ scale: 1.05, boxShadow: "0 20px 40px rgba(0,0,0,0.3)" }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <span>Explorar Revista</span>
-                    <motion.span
-                      animate={{ x: [0, 5, 0] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                    >
-                      ↓
-                    </motion.span>
-                  </motion.button>
-                </motion.div>
+        {/* Búsqueda y Filtros */}
+        <Suspense fallback={
+          <div className="mb-12">
+            <div className="text-center mb-8">
+              <div className="max-w-lg mx-auto">
+                <div className="h-16 bg-gray-300 rounded-lg animate-pulse"></div>
+              </div>
+            </div>
+            <div className="text-center mb-12">
+              <div className="h-12 bg-gray-300 rounded animate-pulse mx-auto w-96 mb-4"></div>
+              <div className="h-6 bg-gray-300 rounded animate-pulse mx-auto w-64 mb-8"></div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 max-w-6xl mx-auto">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="h-32 bg-gray-300 rounded-3xl animate-pulse"></div>
+                ))}
               </div>
             </div>
           </div>
-        </FadeIn>
+        }>
+          <SearchSection
+            searchTerm={searchTerm}
+            selectedSeccion={selectedSeccion}
+            onSearchChange={setSearchTerm}
+            onSeccionChange={setSelectedSeccion}
+          />
+        </Suspense>
 
-        {/* Búsqueda y Filtro de secciones con Animaciones */}
-        <FadeIn delay={0.3}>
-          <div className="mb-12">
-            {/* Campo de búsqueda */}
-            <FadeIn delay={0.4}>
-              <div className="text-center mb-8">
-                <div className="max-w-lg mx-auto">
-                  <motion.div
-                    className="relative"
-                    whileHover={{ scale: 1.02 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    <motion.input
-                      type="text"
-                      placeholder="Buscar en la revista..."
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full px-6 py-4 text-lg border-2 border-gray-300 bg-white text-gray-800 placeholder-gray-500 focus:border-red-600 focus:outline-none shadow-lg font-medium rounded-lg"
-                      whileFocus={{ scale: 1.02, boxShadow: "0 0 0 3px rgba(220, 38, 38, 0.1)" }}
-                      transition={{ duration: 0.2 }}
-                    />
-                    <motion.div
-                      className="absolute right-4 top-4"
-                      whileHover={{ scale: 1.1 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                      </svg>
-                    </motion.div>
-                  </motion.div>
+        {/* Artículos */}
+        <Suspense fallback={
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <motion.div
+                key={i}
+                className="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100"
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: i * 0.1 }}
+              >
+                <div className="aspect-[16/10] bg-gray-300 animate-pulse"></div>
+                <div className="p-8 space-y-4">
+                  <div className="h-4 bg-gray-300 rounded animate-pulse"></div>
+                  <div className="h-6 bg-gray-300 rounded animate-pulse"></div>
+                  <div className="h-4 bg-gray-300 rounded animate-pulse w-3/4"></div>
+                  <div className="flex justify-between items-center pt-4">
+                    <div className="w-10 h-10 bg-gray-300 rounded-full animate-pulse"></div>
+                    <div className="h-10 bg-gray-300 rounded-2xl animate-pulse w-24"></div>
+                  </div>
                 </div>
-              </div>
-            </FadeIn>
-
-            {/* Filtro de secciones */}
-            <FadeIn delay={0.5}>
-              <div className="text-center mb-8">
-                <motion.h3
-                  className="text-2xl font-bold text-black mb-6 font-serif"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 0.6 }}
-                >
-                  Secciones de la Revista
-                </motion.h3>
-                <StaggerContainer className="flex flex-wrap justify-center gap-3">
-                  {secciones.map((seccion, index) => (
-                    <HoverEffect key={seccion.value}>
-                      <motion.button
-                        onClick={() => setSelectedSeccion(seccion.value)}
-                        className={`px-6 py-3 text-sm font-bold border-2 transition-all duration-300 rounded-lg ${
-                          selectedSeccion === seccion.value
-                            ? 'bg-red-600 text-white border-red-600 shadow-lg scale-105'
-                            : 'bg-white text-gray-700 border-gray-300 hover:border-red-400 hover:bg-gray-50 hover:shadow-md'
-                        }`}
-                        style={selectedSeccion === seccion.value ? {} : { borderColor: 'rgb(122, 134, 208)', color: 'rgb(122, 134, 208)' }}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        animate={selectedSeccion === seccion.value ? { scale: 1.05 } : { scale: 1 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        {seccion.label}
-                      </motion.button>
-                    </HoverEffect>
-                  ))}
-                </StaggerContainer>
-              </div>
-            </FadeIn>
+              </motion.div>
+            ))}
           </div>
-        </FadeIn>
-
-        {/* Artículos con Animaciones Avanzadas */}
-        <FadeIn delay={0.6}>
-          {loading ? (
-            <ArticleSkeletonGrid />
-          ) : (
-            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredArticulos.map((articulo, index) => (
-                <motion.div
-                  key={articulo.id}
-                  initial={{ opacity: 0, y: 50 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                >
-                  <HoverEffect>
-                    <Link href={`/${articulo.id}`}>
-                      <motion.article
-                        className="group bg-white rounded-xl shadow-md hover:shadow-2xl transform transition-all duration-500 overflow-hidden hover:-translate-y-2"
-                        whileHover={{ scale: 1.02 }}
-                      >
-                        {/* Multimedia con animación mejorada */}
-                        {articulo.multimedia && articulo.multimedia.length > 0 && (
-                          <div className="aspect-video relative overflow-hidden">
-                            {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                              <div className="relative w-full h-full">
-                                <Image
-                                  src={articulo.multimedia[0]}
-                                  alt={articulo.titulo}
-                                  fill
-                                  className="object-cover transform transition-transform duration-700 group-hover:scale-110"
-                                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                  quality={90}
-                                  loading="lazy"
-                                  unoptimized
-                                  onError={(e) => {
-                                    console.error('Error loading image:', articulo.multimedia[0])
-                                    e.currentTarget.style.display = 'none'
-                                  }}
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                              </div>
-                            ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
-                              <div className="relative w-full h-full">
-                                <video
-                                  src={articulo.multimedia[0]}
-                                  className="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-110"
-                                  controls
-                                  onError={(e) => {
-                                    console.error('Error loading video:', articulo.multimedia[0])
-                                    e.currentTarget.style.display = 'none'
-                                  }}
-                                />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                              </div>
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
-                                <motion.div
-                                  whileHover={{ rotate: 180 }}
-                                  transition={{ duration: 0.5 }}
-                                >
-                                  <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                  </svg>
-                                </motion.div>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                    <div className="p-6">
-                      {/* Categoría y Fecha con animación */}
-                      <motion.div
-                        className="flex items-center justify-between mb-4"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.2 + index * 0.1 }}
-                      >
-                        <motion.span
-                          className="text-xs font-bold px-3 py-1 border-2 text-white rounded-full"
-                          style={{ backgroundColor: 'rgb(122, 134, 208)', borderColor: 'rgb(122, 134, 208)' }}
-                          whileHover={{ scale: 1.05 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          {secciones.find(s => s.value === articulo.seccion)?.label}
-                        </motion.span>
-                        <span className="text-xs text-gray-500 font-medium">
-                          {new Date(articulo.fecha).toLocaleDateString('es-ES', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric'
-                          })}
-                        </span>
-                      </motion.div>
-
-                      {/* Título con animación */}
-                      <motion.h2
-                        className="text-xl font-bold text-black mb-3 font-serif leading-tight line-clamp-2 hover:text-red-600 transition-colors cursor-pointer"
-                        whileHover={{ scale: 1.02 }}
-                        transition={{ duration: 0.2 }}
-                      >
-                        {articulo.titulo}
-                      </motion.h2>
-
-                      {/* Contenido con animación */}
-                      <motion.p
-                        className="text-gray-700 mb-4 line-clamp-3 leading-relaxed"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.4 + index * 0.1 }}
-                      >
-                        {articulo.contenido.substring(0, 150)}...
-                      </motion.p>
-
-                      {/* Autor y Leer más con animación */}
-                      <motion.div
-                        className="flex items-center justify-between pt-4 border-t border-gray-200"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.5 + index * 0.1 }}
-                      >
-                        <span className="text-sm text-gray-600 font-medium">
-                          Por: {articulo.autor}
-                        </span>
-                        <motion.div
-                          whileHover={{ x: 5 }}
-                          transition={{ duration: 0.2 }}
-                        >
-                          <Link
-                            href={`/${articulo.id}`}
-                            className="text-red-600 hover:text-red-800 font-bold text-sm transition-colors duration-200 flex items-center group"
-                          >
-                            Leer artículo
-                            <motion.span
-                              className="ml-1"
-                              animate={{ x: [0, 3, 0] }}
-                              transition={{ duration: 1.5, repeat: Infinity }}
-                            >
-                              →
-                            </motion.span>
-                          </Link>
-                        </motion.div>
-                      </motion.div>
-                    </div>
-                  </motion.article>
-                </Link>
-              </HoverEffect>
-            </motion.div>
-          ))}
-        </StaggerContainer>
-          )}
-        </FadeIn>
+        }>
+          <ArticlesGrid articulos={filteredArticulos} loading={loading} />
+        </Suspense>
 
         {error && (
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-8">
@@ -881,7 +701,7 @@ export default function HomePage() {
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.2 }}
                   >
-                    Revista Académica Digital - Programa Talentos
+                    Revista Académica Digital - Programa Talentos Hecho con ❤️ By BRIANN ROMERO
                   </motion.p>
                 </div>
               </motion.div>
@@ -891,4 +711,6 @@ export default function HomePage() {
       </FadeIn>
     </div>
   )
-}
+})
+
+export default HomePage
