@@ -148,39 +148,35 @@ export async function POST(request: NextRequest) {
           try {
             console.log('📤 Enviando notificaciones para artículo:', articulo.id)
 
-            // Usar fetch con ruta relativa para llamadas internas en Vercel
-            const notificationUrl = `${process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'http://localhost:3000'}/api/admin/notificaciones`
-            console.log('📡 URL de notificaciones:', notificationUrl)
+            const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')
+            console.log('📡 URL base:', baseUrl)
 
-            // Crear AbortController para timeout
-            const controller = new AbortController()
-            const timeoutId = setTimeout(() => controller.abort(), 30000) // 30 segundos timeout
-
-            const notificationResponse = await fetch(notificationUrl, {
+            const response = await fetch(`${baseUrl}/api/admin/notificaciones`, {
               method: 'POST',
               headers: {
                 'Content-Type': 'application/json',
               },
               body: JSON.stringify({ articulo_id: articulo.id }),
-              signal: controller.signal
+              signal: AbortSignal.timeout(30000)
             })
 
-            clearTimeout(timeoutId)
-            console.log('📡 Status de respuesta:', notificationResponse.status)
-
-            const notificationResult = await notificationResponse.json()
-            console.log('📨 Resultado de notificaciones:', notificationResult)
-
-            if (!notificationResponse.ok) {
-              console.error('❌ Error en respuesta de notificaciones:', notificationResult)
-            } else {
-              console.log('✅ Notificaciones enviadas exitosamente')
+            console.log('📡 Status de respuesta:', response.status)
+            
+            const responseData = await response.json()
+            if (!response.ok) {
+              throw new Error(`Error en notificaciones: ${responseData.error || response.statusText}`)
             }
-          } catch (notificationError) {
-            if (notificationError instanceof Error && notificationError.name === 'AbortError') {
-              console.error('❌ Timeout enviando notificaciones (30s)')
+
+            console.log('✅ Notificaciones enviadas exitosamente:', responseData)
+          } catch (error) {
+            if (error instanceof Error) {
+              if (error.name === 'TimeoutError') {
+                console.error('❌ Timeout: La solicitud de notificación tardó más de 30 segundos')
+              } else {
+                console.error('❌ Error enviando notificaciones:', error.message)
+              }
             } else {
-              console.error('❌ Error enviando notificaciones:', notificationError)
+              console.error('❌ Error desconocido enviando notificaciones')
             }
             // No fallar la creación del artículo por error en notificaciones
           }
