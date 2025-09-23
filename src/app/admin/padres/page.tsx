@@ -17,7 +17,6 @@ interface Padre {
   id: string
   nombre: string
   email: string
-  whatsapp: string
 }
 
 interface Permiso {
@@ -44,8 +43,7 @@ export default function PadresPage() {
     estudianteGrado: '',
     estudianteCurso: '',
     padreNombre: '',
-    padreEmail: '',
-    padreWhatsapp: ''
+    padreEmail: ''
   })
 
   // Funciones helper para organizar datos
@@ -155,20 +153,6 @@ export default function PadresPage() {
         return
       }
 
-      if (!formData.padreWhatsapp.trim()) {
-        alert('El WhatsApp del padre/madre es obligatorio')
-        setLoading(false)
-        return
-      }
-
-      // Validar formato de WhatsApp (solo números, con o sin prefijo internacional)
-      const whatsappRegex = /^(\+57|57)?[0-9]{10}$/
-      const cleanWhatsapp = formData.padreWhatsapp.replace(/\D/g, '')
-      if (!whatsappRegex.test(cleanWhatsapp)) {
-        alert('Ingrese un número de WhatsApp válido (10 dígitos)')
-        setLoading(false)
-        return
-      }
 
       const response = await fetch('/api/admin/padres', {
         method: 'POST',
@@ -179,8 +163,7 @@ export default function PadresPage() {
           estudianteNombre: formData.estudianteNombre,
           estudianteGrado: `${formData.estudianteGrado}-${formData.estudianteCurso}`,
           padreNombre: formData.padreNombre,
-          padreEmail: formData.padreEmail,
-          padreWhatsapp: cleanWhatsapp
+          padreEmail: formData.padreEmail
         })
       })
 
@@ -209,8 +192,7 @@ export default function PadresPage() {
       estudianteGrado: '',
       estudianteCurso: '',
       padreNombre: '',
-      padreEmail: '',
-      padreWhatsapp: ''
+      padreEmail: ''
     })
     setShowForm(false)
   }
@@ -401,22 +383,6 @@ export default function PadresPage() {
                     required
                   />
                 </div>
-                <div className="md:col-span-2">
-                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
-                    Número de WhatsApp
-                  </label>
-                  <input
-                    type="tel"
-                    value={formData.padreWhatsapp}
-                    onChange={(e) => setFormData({...formData, padreWhatsapp: e.target.value})}
-                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium"
-                    placeholder="300 123 4567"
-                    required
-                  />
-                  <p className="text-xs text-gray-600 mt-1 font-medium">
-                    Ingrese el número sin espacios ni símbolos (10 dígitos)
-                  </p>
-                </div>
               </div>
 
               <div className="flex justify-end space-x-4 pt-4">
@@ -566,8 +532,6 @@ export default function PadresPage() {
                                           <p className="text-gray-600">{padre.email}</p>
                                         </div>
                                         <div>
-                                          <span className="font-semibold text-gray-700">WhatsApp:</span>
-                                          <p className="text-gray-600">{padre.whatsapp}</p>
                                         </div>
                                       </div>
                                     </div>

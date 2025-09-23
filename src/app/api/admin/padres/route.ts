@@ -11,7 +11,7 @@ export async function GET() {
   try {
     const [estudiantesRes, padresRes, permisosRes] = await Promise.all([
       supabaseAdmin.from('estudiantes').select('*'),
-      supabaseAdmin.from('padres').select('*'),
+      supabaseAdmin.from('padres').select('id, nombre, email, created_at, updated_at'),
       supabaseAdmin.from('permisos_padres').select('*')
     ])
 
@@ -51,26 +51,18 @@ export async function POST(request: NextRequest) {
       estudianteNombre,
       estudianteGrado,
       padreNombre,
-      padreEmail,
-      padreWhatsapp
+      padreEmail
     } = body
 
     // Validaciones
     if (!estudianteNombre?.trim() || !estudianteGrado?.trim() || !padreNombre?.trim() ||
-        !padreEmail?.trim() || !padreWhatsapp?.trim()) {
+        !padreEmail?.trim()) {
       return NextResponse.json({ error: 'Todos los campos son obligatorios' }, { status: 400 })
     }
 
     // Validar email
     if (!padreEmail.includes('@')) {
       return NextResponse.json({ error: 'Email inválido' }, { status: 400 })
-    }
-
-    // Validar WhatsApp
-    const cleanWhatsapp = padreWhatsapp.replace(/\D/g, '')
-    const whatsappRegex = /^(\+57|57)?[0-9]{10}$/
-    if (!whatsappRegex.test(cleanWhatsapp)) {
-      return NextResponse.json({ error: 'Número de WhatsApp inválido' }, { status: 400 })
     }
 
     console.log('=== CREATING PADRE ===')
@@ -95,16 +87,14 @@ export async function POST(request: NextRequest) {
       // Crear nuevo padre
       console.log('Creating new padre with data:', {
         nombre: padreNombre.trim(),
-        email: padreEmail.trim().toLowerCase(),
-        whatsapp: cleanWhatsapp
+        email: padreEmail.trim().toLowerCase()
       })
 
       const { data: newPadreData, error: padreError } = await supabaseAdmin
         .from('padres')
         .insert([{
           nombre: padreNombre.trim(),
-          email: padreEmail.trim().toLowerCase(),
-          whatsapp: cleanWhatsapp
+          email: padreEmail.trim().toLowerCase()
         }])
         .select()
         .single()

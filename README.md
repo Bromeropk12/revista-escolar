@@ -197,8 +197,7 @@ revista-escolar/
 │   │   ├── email.ts
 │   │   ├── firebase.ts
 │   │   ├── supabase.ts
-│   │   ├── upload.ts
-│   │   └── whatsapp.ts
+│   │   └── upload.ts
 │   └── types/
 │       └── next-auth.d.ts
 ├── .env.local

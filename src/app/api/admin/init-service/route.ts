@@ -10,7 +10,6 @@ export async function GET(request: NextRequest) {
     // Simular inicialización del servicio
     const serviceStatus = {
       emailService: 'ready',
-      whatsappService: 'ready',
       notificationService: 'active',
       timestamp: new Date().toISOString(),
       environment: process.env.NODE_ENV || 'development'

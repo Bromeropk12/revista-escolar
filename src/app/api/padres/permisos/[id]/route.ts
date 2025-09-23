@@ -73,8 +73,7 @@ export async function GET(
         padre:padres (
           id,
           nombre,
-          email,
-          whatsapp
+          email
         )
       `)
       .eq('articulo_id', articuloId)

@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
       // Obtener datos del padre
       const { data: padre, error: padreError } = await supabaseAdmin
         .from('padres')
-        .select('id, nombre, email, whatsapp')
+        .select('id, nombre, email')
         .eq('id', permiso.padre_id)
         .single()
 
@@ -95,7 +95,6 @@ export async function POST(request: NextRequest) {
       console.log('✅ Datos válidos para notificación:', {
         padre: padre.nombre,
         email: padre.email,
-        whatsapp: padre.whatsapp,
         estudiante: estudiante.nombre
       })
 

@@ -31,7 +31,6 @@ interface PermisoPadre {
     id: string
     nombre: string
     email: string
-    whatsapp: string
   }
 }
 
