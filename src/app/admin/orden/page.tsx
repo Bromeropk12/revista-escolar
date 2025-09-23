@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { NotificationSystem, useNotifications } from '@/components/NotificationSystem'
+import { useNotifications } from '@/components/NotificationProvider'
 
 interface Articulo {
   id: string
@@ -128,9 +128,7 @@ export default function OrdenArticulosPage() {
   }
 
   return (
-    <>
-      <NotificationSystem notifications={notifications} onRemove={removeNotification} />
-      <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
         <header className="bg-white border-b-4 border-black shadow-lg">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
@@ -245,6 +243,5 @@ export default function OrdenArticulosPage() {
         </div>
       </main>
     </div>
-    </>
   )
 }

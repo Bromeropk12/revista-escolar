@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
-import { NotificationSystem, useNotifications } from '@/components/NotificationSystem'
+import { useNotifications } from '@/components/NotificationProvider'
 
 export default function TestNotificacionesPage() {
    const { data: session, status } = useSession()
@@ -115,9 +115,7 @@ export default function TestNotificacionesPage() {
   }
 
   return (
-    <>
-      <NotificationSystem notifications={notifications} onRemove={removeNotification} />
-      <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
         {/* Header */}
         <header className="bg-white border-b-4 border-black shadow-lg">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
@@ -305,6 +303,5 @@ export default function TestNotificacionesPage() {
         </div>
       </main>
     </div>
-    </>
   )
 }

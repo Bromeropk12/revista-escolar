@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { uploadMultipleFiles } from '@/lib/upload'
 import Image from 'next/image'
-import { NotificationSystem, useNotifications, showConfirm } from '@/components/NotificationSystem'
+import { useNotifications, showConfirm } from '@/components/NotificationProvider'
 import {
   DndContext,
   closestCenter,
@@ -384,7 +384,6 @@ export default function ArticulosPage() {
 
   const handleDelete = async (id: string) => {
     const confirmed = await showConfirm(
-      addNotification,
       '¿Estás seguro de eliminar este artículo? Esta acción no se puede deshacer.',
       async () => {
         try {
@@ -456,9 +455,7 @@ export default function ArticulosPage() {
   }
 
   return (
-    <>
-      <NotificationSystem notifications={notifications} onRemove={removeNotification} />
-      <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50">
         <header className="bg-white border-b-4 border-black shadow-lg">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
@@ -893,6 +890,5 @@ export default function ArticulosPage() {
         </div>
       </main>
     </div>
-    </>
   )
 }
