@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { uploadMultipleFiles } from '@/lib/upload'
 import Image from 'next/image'
+import { NotificationSystem, useNotifications, showConfirm } from '@/components/NotificationSystem'
 import {
   DndContext,
   closestCenter,
@@ -107,9 +108,10 @@ function SortableItem({ id, media, index, onRemove }: SortableItemProps) {
 }
 
 export default function ArticulosPage() {
-  const { data: session, status } = useSession()
-  const router = useRouter()
-  const [articulos, setArticulos] = useState<Articulo[]>([])
+   const { data: session, status } = useSession()
+   const router = useRouter()
+   const { notifications, addNotification, removeNotification } = useNotifications()
+   const [articulos, setArticulos] = useState<Articulo[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editingArticulo, setEditingArticulo] = useState<Articulo | null>(null)
@@ -156,22 +158,15 @@ export default function ArticulosPage() {
       const response = await fetch('/api/admin/articulos')
       const data = await response.json()
 
-      console.log('API Response:', response.status, data)
-
       if (response.ok) {
         const articles = data.articles || []
-        console.log('Articles loaded:', articles.length)
-        if (articles.length > 0) {
-          console.log('First article multimedia:', articles[0].multimedia)
-        }
         setArticulos(articles)
       } else {
-        console.error('Error fetching articles:', data.error)
-        console.error('Full error response:', data)
+        addNotification('error', 'Error al Cargar Artículos', data.error || 'No se pudieron cargar los artículos')
         setArticulos([])
       }
     } catch (error) {
-      console.error('Unexpected error:', error)
+      addNotification('error', 'Error de Conexión', 'No se pudo conectar con el servidor')
       setArticulos([])
     } finally {
       setLoading(false)
@@ -186,7 +181,7 @@ export default function ArticulosPage() {
         setGrados(data.grados || [])
       }
     } catch (error) {
-      console.error('Error fetching grados:', error)
+      addNotification('error', 'Error al Cargar Grados', 'No se pudieron cargar los grados disponibles')
     }
   }
 
@@ -198,7 +193,7 @@ export default function ArticulosPage() {
         setCursos(data.cursos || [])
       }
     } catch (error) {
-      console.error('Error fetching cursos:', error)
+      addNotification('error', 'Error al Cargar Cursos', 'No se pudieron cargar los cursos disponibles')
     }
   }
 
@@ -210,7 +205,7 @@ export default function ArticulosPage() {
         setEstudiantesDisponibles(data.estudiantes || [])
       }
     } catch (error) {
-      console.error('Error fetching estudiantes:', error)
+      addNotification('error', 'Error al Cargar Estudiantes', 'No se pudieron cargar los estudiantes disponibles')
     }
   }
 
@@ -272,19 +267,19 @@ export default function ArticulosPage() {
     try {
       // Validaciones
       if (!formData.titulo.trim()) {
-        alert('El título es obligatorio')
+        addNotification('error', 'Campo Obligatorio', 'El título es obligatorio')
         setLoading(false)
         return
       }
 
       if (!formData.contenido.trim()) {
-        alert('El contenido es obligatorio')
+        addNotification('error', 'Campo Obligatorio', 'El contenido es obligatorio')
         setLoading(false)
         return
       }
 
       if (!formData.autor.trim()) {
-        alert('El autor es obligatorio')
+        addNotification('error', 'Campo Obligatorio', 'El autor es obligatorio')
         setLoading(false)
         return
       }
@@ -305,19 +300,19 @@ export default function ArticulosPage() {
       const totalVideos = videosExistentes + videosNuevos
 
       if (totalImagenes > 2) {
-        alert(`No puedes tener más de 2 imágenes. Actualmente tienes ${imagenesExistentes} y estás intentando agregar ${imagenesNuevas}.`)
+        addNotification('warning', 'Límite de Imágenes Excedido', `No puedes tener más de 2 imágenes. Actualmente tienes ${imagenesExistentes} y estás intentando agregar ${imagenesNuevas}.`)
         setLoading(false)
         return
       }
 
       if (totalVideos > 1) {
-        alert(`No puedes tener más de 1 vídeo. Actualmente tienes ${videosExistentes} y estás intentando agregar ${videosNuevos}.`)
+        addNotification('warning', 'Límite de Videos Excedido', `No puedes tener más de 1 vídeo. Actualmente tienes ${videosExistentes} y estás intentando agregar ${videosNuevos}.`)
         setLoading(false)
         return
       }
 
       if (totalImagenes + totalVideos > 3) {
-        alert(`No puedes tener más de 3 archivos multimedia en total (2 imágenes + 1 vídeo máximo).`)
+        addNotification('warning', 'Límite Total Excedido', `No puedes tener más de 3 archivos multimedia en total (2 imágenes + 1 vídeo máximo).`)
         setLoading(false)
         return
       }
@@ -326,7 +321,7 @@ export default function ArticulosPage() {
       const maxFileSize = 10 * 1024 * 1024 // 10MB
       for (const file of formData.multimedia) {
         if (file.size > maxFileSize) {
-          alert(`El archivo ${file.name} es demasiado grande. Máximo 10MB por archivo.`)
+          addNotification('error', 'Archivo Demasiado Grande', `El archivo ${file.name} es demasiado grande. Máximo 10MB por archivo.`)
           setLoading(false)
           return
         }
@@ -338,8 +333,7 @@ export default function ArticulosPage() {
           const nuevasUrls = await uploadMultipleFiles(formData.multimedia, `articulos/${Date.now()}`)
           multimediaFinal = [...multimediaFinal, ...nuevasUrls]
         } catch (uploadError) {
-          console.error('Error uploading files:', uploadError)
-          alert('Error al subir los archivos multimedia. Intente nuevamente.')
+          addNotification('error', 'Error al Subir Archivos', 'Error al subir los archivos multimedia. Intente nuevamente.')
           setLoading(false)
           return
         }
@@ -370,47 +364,47 @@ export default function ArticulosPage() {
       const data = await response.json()
 
       if (response.ok) {
-        alert(editingArticulo ? 'Artículo actualizado exitosamente' : 'Artículo creado exitosamente')
+        addNotification('success', 'Artículo Guardado', editingArticulo ? 'Artículo actualizado exitosamente' : 'Artículo creado exitosamente')
         fetchArticulos()
         resetForm()
       } else {
         // Mostrar error de validación como advertencia, no como error en consola
         if (data.error.includes('estudiante') || data.error.includes('permiso')) {
-          alert('⚠️ ' + data.error)
+          addNotification('warning', 'Advertencia', data.error)
         } else {
-          console.error('Error saving article:', data.error)
-          alert('Error al guardar el artículo: ' + data.error)
+          addNotification('error', 'Error al Guardar', data.error)
         }
       }
     } catch (error) {
-      console.error('Unexpected error:', error)
-      alert('Ocurrió un error inesperado. Intente nuevamente.')
+      addNotification('error', 'Error Inesperado', 'Ocurrió un error inesperado. Intente nuevamente.')
     } finally {
       setLoading(false)
     }
   }
 
   const handleDelete = async (id: string) => {
-    if (confirm('¿Estás seguro de eliminar este artículo?')) {
-      try {
-        const response = await fetch(`/api/admin/articulos/${id}`, {
-          method: 'DELETE'
-        })
+    const confirmed = await showConfirm(
+      addNotification,
+      '¿Estás seguro de eliminar este artículo? Esta acción no se puede deshacer.',
+      async () => {
+        try {
+          const response = await fetch(`/api/admin/articulos/${id}`, {
+            method: 'DELETE'
+          })
 
-        const data = await response.json()
+          const data = await response.json()
 
-        if (response.ok) {
-          alert('Artículo eliminado exitosamente')
-          fetchArticulos()
-        } else {
-          console.error('Error deleting article:', data.error)
-          alert('Error al eliminar el artículo: ' + data.error)
+          if (response.ok) {
+            addNotification('success', 'Artículo Eliminado', 'El artículo ha sido eliminado exitosamente')
+            fetchArticulos()
+          } else {
+            addNotification('error', 'Error al Eliminar', data.error)
+          }
+        } catch (error) {
+          addNotification('error', 'Error Inesperado', 'Error inesperado al eliminar el artículo')
         }
-      } catch (error) {
-        console.error('Unexpected error:', error)
-        alert('Error inesperado al eliminar el artículo')
       }
-    }
+    )
   }
 
   const handleEdit = (articulo: Articulo) => {
@@ -462,8 +456,10 @@ export default function ArticulosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b-4 border-black shadow-lg">
+    <>
+      <NotificationSystem notifications={notifications} onRemove={removeNotification} />
+      <div className="min-h-screen bg-gray-50">
+        <header className="bg-white border-b-4 border-black shadow-lg">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-6">
@@ -897,5 +893,6 @@ export default function ArticulosPage() {
         </div>
       </main>
     </div>
+    </>
   )
 }

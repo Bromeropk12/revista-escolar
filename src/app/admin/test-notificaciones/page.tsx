@@ -4,14 +4,16 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { NotificationSystem, useNotifications } from '@/components/NotificationSystem'
 
 export default function TestNotificacionesPage() {
-  const { data: session, status } = useSession()
-  const router = useRouter()
-  const [loading, setLoading] = useState(false)
-  const [statusInfo, setStatusInfo] = useState<any>(null)
-  const [testResults, setTestResults] = useState<any>(null)
-  const [serviceStatus, setServiceStatus] = useState<any>(null)
+   const { data: session, status } = useSession()
+   const router = useRouter()
+   const { notifications, addNotification, removeNotification } = useNotifications()
+   const [loading, setLoading] = useState(false)
+   const [statusInfo, setStatusInfo] = useState<any>(null)
+   const [testResults, setTestResults] = useState<any>(null)
+   const [serviceStatus, setServiceStatus] = useState<any>(null)
 
   const [formData, setFormData] = useState({
     email: '',
@@ -35,14 +37,12 @@ export default function TestNotificacionesPage() {
       const data = await response.json()
       setServiceStatus(data)
     } catch (error) {
-      console.error('Error fetching service status:', error)
       setServiceStatus({ success: false, error: 'Error de conexión' })
     }
   }
 
   const fetchStatus = async () => {
     try {
-      console.log('🔍 Consultando estado de EmailJS...')
       const controller = new AbortController()
       const timeoutId = setTimeout(() => controller.abort(), 10000) // 10 segundos timeout
 
@@ -60,12 +60,8 @@ export default function TestNotificacionesPage() {
       }
 
       const data = await response.json()
-      console.log('✅ Estado recibido:', data)
-
       setStatusInfo(data)
     } catch (error: any) {
-      console.error('❌ Error fetching status:', error.message)
-
       // Determinar tipo de error
       let errorMessage = 'Error de conexión'
       if (error.name === 'AbortError') {
@@ -101,7 +97,6 @@ export default function TestNotificacionesPage() {
       const data = await response.json()
       setTestResults(data)
     } catch (error) {
-      console.error('Error testing notifications:', error)
       setTestResults({
         error: 'Error de conexión',
         detalles: error instanceof Error ? error.message : 'Error desconocido'
@@ -120,9 +115,11 @@ export default function TestNotificacionesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white border-b-4 border-black shadow-lg">
+    <>
+      <NotificationSystem notifications={notifications} onRemove={removeNotification} />
+      <div className="min-h-screen bg-gray-50">
+        {/* Header */}
+        <header className="bg-white border-b-4 border-black shadow-lg">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-6">
@@ -308,5 +305,6 @@ export default function TestNotificacionesPage() {
         </div>
       </main>
     </div>
+    </>
   )
 }

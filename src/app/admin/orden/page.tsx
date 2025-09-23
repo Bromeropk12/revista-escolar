@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { NotificationSystem, useNotifications } from '@/components/NotificationSystem'
 
 interface Articulo {
   id: string
@@ -15,12 +16,13 @@ interface Articulo {
 }
 
 export default function OrdenArticulosPage() {
-  const { data: session, status } = useSession()
-  const router = useRouter()
-  const [articulos, setArticulos] = useState<Articulo[]>([])
-  const [loading, setLoading] = useState(true)
-  const [saving, setSaving] = useState(false)
-  const [draggedItem, setDraggedItem] = useState<Articulo | null>(null)
+   const { data: session, status } = useSession()
+   const router = useRouter()
+   const { notifications, addNotification, removeNotification } = useNotifications()
+   const [articulos, setArticulos] = useState<Articulo[]>([])
+   const [loading, setLoading] = useState(true)
+   const [saving, setSaving] = useState(false)
+   const [draggedItem, setDraggedItem] = useState<Articulo | null>(null)
 
   useEffect(() => {
     if (status === 'loading') return
@@ -39,10 +41,10 @@ export default function OrdenArticulosPage() {
         const data = await response.json()
         setArticulos(data.articulos || [])
       } else {
-        console.error('Error fetching articles')
+        addNotification('error', 'Error al Cargar Artículos', 'No se pudieron cargar los artículos para ordenar')
       }
     } catch (error) {
-      console.error('Error fetching articles:', error)
+      addNotification('error', 'Error de Conexión', 'No se pudo conectar con el servidor')
     } finally {
       setLoading(false)
     }
@@ -95,14 +97,13 @@ export default function OrdenArticulosPage() {
       })
 
       if (response.ok) {
-        alert('Orden de artículos guardado correctamente')
+        addNotification('success', 'Orden Guardado', 'El orden de artículos se ha guardado correctamente')
         fetchArticulos() // Recargar para obtener el orden actualizado
       } else {
-        alert('Error al guardar el orden')
+        addNotification('error', 'Error al Guardar', 'No se pudo guardar el orden de artículos')
       }
     } catch (error) {
-      console.error('Error saving order:', error)
-      alert('Error al guardar el orden')
+      addNotification('error', 'Error de Conexión', 'Error al guardar el orden de artículos')
     } finally {
       setSaving(false)
     }
@@ -127,8 +128,10 @@ export default function OrdenArticulosPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b-4 border-black shadow-lg">
+    <>
+      <NotificationSystem notifications={notifications} onRemove={removeNotification} />
+      <div className="min-h-screen bg-gray-50">
+        <header className="bg-white border-b-4 border-black shadow-lg">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-6">
@@ -242,5 +245,6 @@ export default function OrdenArticulosPage() {
         </div>
       </main>
     </div>
+    </>
   )
 }
