@@ -84,6 +84,8 @@ export async function POST(request: NextRequest) {
 
     // Si requiere permiso y hay estudiantes, crear relaciones y permisos
     if (permiso_padre && estudiantes && estudiantes.length > 0) {
+      console.log('🔐 Artículo requiere permisos, procesando estudiantes:', estudiantes.length)
+
       // Crear relaciones articulo-estudiante
       const articulosEstudiantesData = estudiantes.map((estudianteId: string) => ({
         articulo_id: articulo.id,
@@ -95,21 +97,190 @@ export async function POST(request: NextRequest) {
         .insert(articulosEstudiantesData)
 
       if (relacionError) {
-        console.error('Error creating articulos_estudiantes:', relacionError)
+        console.error('❌ Error creating articulos_estudiantes:', relacionError)
         // No fallar completamente, pero loggear el error
+      } else {
+        console.log('✅ Relaciones artículo-estudiante creadas')
       }
 
       // Crear permisos para padres
       const permisosData = []
       for (const estudianteId of estudiantes) {
         // Obtener padre del estudiante
-        const { data: estudiante } = await supabaseAdmin
+        const { data: estudiante, error: estudianteError } = await supabaseAdmin
           .from('estudiantes')
-          .select('padre_id')
+          .select('padre_id, nombre')
           .eq('id', estudianteId)
           .single()
 
+        if (estudianteError) {
+          console.error('❌ Error obteniendo estudiante:', estudianteId, estudianteError)
+          continue
+        }
+
         if (estudiante?.padre_id) {
+          console.log('👨‍👩‍👧‍👦 Creando permiso para estudiante:', estudiante.nombre, 'padre_id:', estudiante.padre_id)
+          permisosData.push({
+            articulo_id: articulo.id,
+            estudiante_id: estudianteId,
+            padre_id: estudiante.padre_id,
+            estado: 'pendiente',
+            fecha_solicitud: new Date().toISOString()
+          })
+        } else {
+          console.warn('⚠️ Estudiante sin padre asignado:', estudiante.nombre)
+        }
+      }
+
+      console.log('📝 Permisos a crear:', permisosData.length)
+
+      if (permisosData.length > 0) {
+        const { error: permisosError } = await supabaseAdmin
+          .from('permisos_padres')
+          .insert(permisosData)
+
+        if (permisosError) {
+          console.error('❌ Error creating permisos_padres:', permisosError)
+        } else {
+          console.log('✅ Permisos de padres creados, enviando notificaciones...')
+
+          // Enviar notificaciones automáticamente
+          try {
+            console.log('📤 Enviando notificaciones para artículo:', articulo.id)
+
+            // En Vercel, usar URL completa para llamadas internas
+            const baseUrl = process.env.VERCEL_URL
+              ? `https://${process.env.VERCEL_URL}`
+              : process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
+
+            const notificationUrl = `${baseUrl}/api/admin/notificaciones`
+            console.log('📡 URL de notificaciones:', notificationUrl)
+
+            const notificationResponse = await fetch(notificationUrl, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ articulo_id: articulo.id })
+            })
+
+            console.log('📡 Status de respuesta:', notificationResponse.status)
+
+            const notificationResult = await notificationResponse.json()
+            console.log('📨 Resultado de notificaciones:', notificationResult)
+
+            if (!notificationResponse.ok) {
+              console.error('❌ Error en respuesta de notificaciones:', notificationResult)
+            } else {
+              console.log('✅ Notificaciones enviadas exitosamente')
+            }
+          } catch (notificationError) {
+            console.error('❌ Error enviando notificaciones:', notificationError)
+            // No fallar la creación del artículo por error en notificaciones
+          }
+        }
+      } else {
+        console.warn('⚠️ No se crearon permisos (no hay estudiantes con padres asignados)')
+      }
+    } else {
+      console.log('📄 Artículo no requiere permisos o no tiene estudiantes asignados')
+    }
+
+    return NextResponse.json({ article: articulo })
+  } catch (error) {
+    console.error('Unexpected error:', error)
+    return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 })
+  }
+}
+
+// PUT - Actualizar artículo existente
+export async function PUT(request: NextRequest) {
+  try {
+    const body = await request.json()
+    const { id, titulo, contenido, seccion, multimedia, autor, permiso_padre, estudiantes } = body
+
+    if (!id) {
+      return NextResponse.json({ error: 'ID del artículo requerido' }, { status: 400 })
+    }
+
+    // Validaciones
+    if (!titulo?.trim() || !contenido?.trim() || !autor?.trim()) {
+      return NextResponse.json({ error: 'Datos incompletos' }, { status: 400 })
+    }
+
+    // Validar estudiantes si permiso_padre es true
+    if (permiso_padre && (!estudiantes || estudiantes.length === 0)) {
+      return NextResponse.json({ error: 'Debe seleccionar al menos un estudiante cuando requiere permiso de padres' }, { status: 400 })
+    }
+
+    const articuloData = {
+      titulo: titulo.trim(),
+      contenido: contenido.trim(),
+      seccion: seccion || 'portafolios',
+      multimedia: multimedia || [],
+      autor: autor.trim(),
+      permiso_padre: permiso_padre || false
+    }
+
+    const { data: articulo, error: articuloError } = await supabaseAdmin
+      .from('articulos')
+      .update(articuloData)
+      .eq('id', id)
+      .select()
+      .single()
+
+    if (articuloError) {
+      console.error('Error updating article:', articuloError)
+      return NextResponse.json({ error: 'Error al actualizar artículo' }, { status: 500 })
+    }
+
+    // Si requiere permiso y hay estudiantes, actualizar relaciones y permisos
+    if (permiso_padre && estudiantes && estudiantes.length > 0) {
+      console.log('🔄 Actualizando permisos para artículo editado:', articulo.id)
+
+      // Eliminar relaciones y permisos existentes
+      await supabaseAdmin
+        .from('articulos_estudiantes')
+        .delete()
+        .eq('articulo_id', id)
+
+      await supabaseAdmin
+        .from('permisos_padres')
+        .delete()
+        .eq('articulo_id', id)
+
+      // Crear nuevas relaciones articulo-estudiante
+      const articulosEstudiantesData = estudiantes.map((estudianteId: string) => ({
+        articulo_id: articulo.id,
+        estudiante_id: estudianteId
+      }))
+
+      const { error: relacionError } = await supabaseAdmin
+        .from('articulos_estudiantes')
+        .insert(articulosEstudiantesData)
+
+      if (relacionError) {
+        console.error('❌ Error updating articulos_estudiantes:', relacionError)
+      } else {
+        console.log('✅ Relaciones artículo-estudiante actualizadas')
+      }
+
+      // Crear nuevos permisos para padres
+      const permisosData = []
+      for (const estudianteId of estudiantes) {
+        const { data: estudiante, error: estudianteError } = await supabaseAdmin
+          .from('estudiantes')
+          .select('padre_id, nombre')
+          .eq('id', estudianteId)
+          .single()
+
+        if (estudianteError) {
+          console.error('❌ Error obteniendo estudiante:', estudianteId, estudianteError)
+          continue
+        }
+
+        if (estudiante?.padre_id) {
+          console.log('👨‍👩‍👧‍👦 Creando permiso para estudiante:', estudiante.nombre)
           permisosData.push({
             articulo_id: articulo.id,
             estudiante_id: estudianteId,
@@ -126,13 +297,18 @@ export async function POST(request: NextRequest) {
           .insert(permisosData)
 
         if (permisosError) {
-          console.error('Error creating permisos_padres:', permisosError)
+          console.error('❌ Error creating permisos_padres:', permisosError)
         } else {
+          console.log('✅ Permisos de padres creados para artículo editado, enviando notificaciones...')
+
           // Enviar notificaciones automáticamente
           try {
-            console.log('📤 Enviando notificaciones para artículo:', articulo.id)
-            const notificationUrl = `/api/admin/notificaciones`
-            console.log('📡 URL de notificaciones:', notificationUrl)
+            const baseUrl = process.env.VERCEL_URL
+              ? `https://${process.env.VERCEL_URL}`
+              : process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
+
+            const notificationUrl = `${baseUrl}/api/admin/notificaciones`
+            console.log('📡 Enviando notificaciones a:', notificationUrl)
 
             const notificationResponse = await fetch(notificationUrl, {
               method: 'POST',
@@ -143,19 +319,29 @@ export async function POST(request: NextRequest) {
             })
 
             const notificationResult = await notificationResponse.json()
-            console.log('📨 Resultado de notificaciones:', notificationResult)
+            console.log('📨 Notificaciones enviadas:', notificationResult)
 
             if (!notificationResponse.ok) {
-              console.error('❌ Error en respuesta de notificaciones:', notificationResult)
-            } else {
-              console.log('✅ Notificaciones enviadas exitosamente')
+              console.error('❌ Error en notificaciones:', notificationResult)
             }
           } catch (notificationError) {
             console.error('❌ Error enviando notificaciones:', notificationError)
-            // No fallar la creación del artículo por error en notificaciones
           }
         }
       }
+    } else {
+      // Si ya no requiere permisos, eliminar relaciones y permisos existentes
+      await supabaseAdmin
+        .from('articulos_estudiantes')
+        .delete()
+        .eq('articulo_id', id)
+
+      await supabaseAdmin
+        .from('permisos_padres')
+        .delete()
+        .eq('articulo_id', id)
+
+      console.log('🗑️ Permisos eliminados (artículo ya no requiere permisos)')
     }
 
     return NextResponse.json({ article: articulo })
