@@ -82,6 +82,17 @@ CREATE TABLE IF NOT EXISTS permisos_padres (
     UNIQUE(articulo_id, estudiante_id, padre_id)
 );
 
+-- Historial de recordatorios enviados
+CREATE TABLE IF NOT EXISTS recordatorios_enviados (
+    id SERIAL PRIMARY KEY,
+    permiso_id INTEGER NOT NULL REFERENCES permisos_padres(id) ON DELETE CASCADE,
+    tipo VARCHAR(50) NOT NULL DEFAULT 'recordatorio' CHECK (tipo IN ('recordatorio', 'notificacion_inicial')),
+    fecha_envio TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    exito BOOLEAN NOT NULL DEFAULT true,
+    error_mensaje TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 -- =====================================================
 -- PASO 3: ÍNDICES PARA OPTIMIZACIÓN
 -- =====================================================
@@ -97,6 +108,9 @@ CREATE INDEX IF NOT EXISTS idx_permisos_padres_articulo ON permisos_padres(artic
 CREATE INDEX IF NOT EXISTS idx_permisos_padres_estudiante ON permisos_padres(estudiante_id);
 CREATE INDEX IF NOT EXISTS idx_permisos_padres_padre ON permisos_padres(padre_id);
 CREATE INDEX IF NOT EXISTS idx_permisos_padres_estado ON permisos_padres(estado);
+CREATE INDEX IF NOT EXISTS idx_recordatorios_permiso ON recordatorios_enviados(permiso_id);
+CREATE INDEX IF NOT EXISTS idx_recordatorios_fecha ON recordatorios_enviados(fecha_envio);
+CREATE INDEX IF NOT EXISTS idx_recordatorios_tipo ON recordatorios_enviados(tipo);
 
 -- =====================================================
 -- PASO 4: HABILITAR RLS (Row Level Security)
@@ -109,6 +123,7 @@ ALTER TABLE estudiantes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE articulos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE articulos_estudiantes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE permisos_padres ENABLE ROW LEVEL SECURITY;
+ALTER TABLE recordatorios_enviados ENABLE ROW LEVEL SECURITY;
 
 -- Políticas básicas para desarrollo (permitir todo para usuarios autenticados)
 -- Nota: En producción, crear políticas más restrictivas
@@ -152,6 +167,10 @@ FOR ALL USING (auth.role() = 'authenticated');
 CREATE POLICY "Enable all operations for authenticated users on permisos_padres" ON permisos_padres
 FOR ALL USING (auth.role() = 'authenticated');
 
+-- Políticas para recordatorios enviados
+CREATE POLICY "Enable all operations for authenticated users on recordatorios_enviados" ON recordatorios_enviados
+FOR ALL USING (auth.role() = 'authenticated');
+
 -- =====================================================
 -- PASO 6: FUNCIONES Y TRIGGERS
 -- =====================================================
@@ -184,6 +203,10 @@ CREATE TRIGGER update_articulos_updated_at
 
 CREATE TRIGGER update_permisos_padres_updated_at
     BEFORE UPDATE ON permisos_padres
+    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+CREATE TRIGGER update_recordatorios_enviados_created_at
+    BEFORE INSERT ON recordatorios_enviados
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
 -- =====================================================
@@ -253,7 +276,8 @@ SELECT
     (SELECT COUNT(*) FROM estudiantes) as total_estudiantes,
     (SELECT COUNT(*) FROM articulos) as total_articulos,
     (SELECT COUNT(*) FROM articulos_estudiantes) as total_articulos_estudiantes,
-    (SELECT COUNT(*) FROM permisos_padres) as total_permisos;
+    (SELECT COUNT(*) FROM permisos_padres) as total_permisos,
+    (SELECT COUNT(*) FROM recordatorios_enviados) as total_recordatorios;
 
 SELECT
     'Permisos por estado' as info,

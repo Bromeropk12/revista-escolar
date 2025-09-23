@@ -69,16 +69,23 @@ NEXT_PUBLIC_BASE_URL=http://localhost:3000
 
 ### 4. Configurar Base de Datos
 
-#### Esquema principal
-Ejecutar el archivo `database-schema.sql` en el SQL Editor de Supabase:
+#### Esquema completo
+Ejecutar el archivo `script_completo_postgres.sql` en el SQL Editor de Supabase:
 
 1. Ir al dashboard de Supabase
 2. Seleccionar el proyecto
 3. Ir a "SQL Editor"
-4. Copiar y pegar el contenido del archivo `database-schema.sql`
+4. Copiar y pegar el contenido del archivo `script_completo_postgres.sql`
 5. Ejecutar la consulta
 
-Esto creará todas las tablas necesarias, índices, políticas RLS y un usuario administrador por defecto.
+Esto creará todas las tablas necesarias, índices, políticas RLS, triggers y datos de prueba:
+- `usuarios`: Autenticación de administradores
+- `padres`: Información de acudientes
+- `estudiantes`: Datos de estudiantes
+- `articulos`: Contenido de la revista
+- `articulos_estudiantes`: Relaciones artículo-estudiante
+- `permisos_padres`: Sistema de permisos
+- `recordatorios_enviados`: Historial de recordatorios
 
 #### Datos de prueba (opcional)
 Para poblar la base de datos con datos de ejemplo, ejecutar `test-data.sql` de la misma manera.
@@ -138,7 +145,10 @@ git push -u origin main
 - Gestión de artículos (crear, editar, eliminar)
 - Carga de multimedia (imágenes y videos)
 - Gestión de estudiantes y padres
+- **Edición de información de estudiantes con datos precargados**
 - **Sistema de permisos automatizados con notificaciones**
+- **Historial completo de recordatorios enviados**
+- **Animaciones y mensajes flotantes para feedback de usuario**
 - Generación de PDF profesional
 - **Prueba de configuraciones de notificaciones**
 
@@ -171,9 +181,44 @@ Para Gmail, crear una "contraseña de aplicación":
 - Enviar mensajes de prueba
 
 #### Base de Datos
-Ejecutar `database_permissions_migration.sql` en Supabase para crear:
+Ejecutar `script_completo_postgres.sql` en Supabase para crear todas las tablas:
 - `articulos_estudiantes`: Relaciona artículos con estudiantes
 - `permisos_padres`: Registra solicitudes y respuestas de permisos
+- `recordatorios_enviados`: Historial completo de recordatorios enviados
+
+### Gestión Avanzada de Estudiantes y Padres
+
+#### Edición de Información de Estudiantes
+- **Acceso**: Panel Admin → "Gestión de Padres y Permisos"
+- **Funcionalidad**: Botón "Editar" en cada estudiante para modificar información
+- **Datos Precargados**: Formulario se llena automáticamente con información existente
+- **Validaciones**: Control de unicidad de emails y formatos correctos
+- **Feedback Visual**: Mensajes flotantes de éxito/error con animaciones
+
+#### Historial de Recordatorios Enviados
+- **Seguimiento Completo**: Registro automático de cada envío de recordatorio
+- **Información Registrada**:
+  - Fecha y hora exacta del envío
+  - Tipo de recordatorio (inicial/recordatorio)
+  - Estado de envío (exitoso/error)
+  - Mensaje de error si aplica
+- **Visualización**: Mostrado en "Permisos Pendientes" con indicador de último envío
+- **Beneficios**: Evita envíos duplicados y permite seguimiento administrativo
+
+#### Animaciones y Feedback de Usuario
+- **Mensajes Flotantes**: Notificaciones en colores diferenciados (verde/amarillo/rojo)
+- **Animaciones de Carga**: Spinners en botones durante operaciones
+- **Estados Visuales**: Indicadores de carga, éxito y error
+- **Auto-cierre**: Notificaciones desaparecen automáticamente después de 5 segundos
+- **Cierre Manual**: Opción de cerrar notificaciones antes del tiempo límite
+
+#### Funcionalidades de la Página de Padres
+1. **Vista Jerárquica**: Grados → Cursos → Estudiantes
+2. **Búsqueda por Filtros**: Seleccionar grado y curso para ver estudiantes específicos
+3. **Edición en Línea**: Modificar información sin cambiar de página
+4. **Gestión de Permisos**: Ver estado de todos los permisos pendientes
+5. **Envío de Recordatorios**: Con animación y confirmación visual
+6. **Historial de Comunicación**: Ver cuándo se envió el último recordatorio
 
 ## Estructura del Proyecto
 
@@ -185,24 +230,37 @@ revista-escolar/
 │   │   │   ├── articulos/
 │   │   │   ├── dashboard/
 │   │   │   ├── login/
-│   │   │   └── padres/
+│   │   │   ├── padres/           # Gestión avanzada de estudiantes y padres
+│   │   │   └── test-notificaciones/
 │   │   ├── api/
+│   │   │   ├── admin/
+│   │   │   │   ├── articulos/
+│   │   │   │   ├── padres/       # API para gestión de estudiantes (GET, POST, PUT)
+│   │   │   │   ├── send-email/   # API para envío de recordatorios con historial
+│   │   │   │   └── upload/
 │   │   │   ├── auth/
-│   │   │   └── generate-pdf/
+│   │   │   ├── generate-pdf/
+│   │   │   └── padres/
 │   │   ├── layout.tsx
 │   │   └── page.tsx
 │   ├── components/
-│   │   └── providers.tsx
+│   │   ├── HeroCarousel.tsx
+│   │   ├── providers.tsx
+│   │   └── animations/
 │   ├── lib/
 │   │   ├── email.ts
-│   │   ├── firebase.ts
 │   │   ├── supabase.ts
 │   │   └── upload.ts
 │   └── types/
+│       ├── articulos.ts
 │       └── next-auth.d.ts
+├── database/
+│   ├── script_completo_postgres.sql    # Script completo con todas las tablas
+│   └── recordatorios_migration.sql      # Migración específica para recordatorios
 ├── .env.local
 ├── package.json
-└── README.md
+├── README.md
+└── vercel.json
 ```
 
 ## Optimizaciones de Rendimiento
@@ -223,7 +281,10 @@ revista-escolar/
 - Asegurarse de configurar correctamente las variables de entorno
 - **Sistema de Permisos**: Los artículos marcados como "requiere permiso" no se publicarán hasta obtener aprobación de todos los padres
 - **Notificaciones**: Configurar SMTP para envío automático de emails
-- **Base de Datos**: Ejecutar `script_completo_postgres.sql` para crear todas las tablas
+- **Base de Datos**: Ejecutar `script_completo_postgres.sql` para crear todas las tablas incluyendo `recordatorios_enviados`
+- **Edición de Estudiantes**: En Panel Admin → Padres, usar el botón "Editar" para modificar información con datos precargados
+- **Historial de Recordatorios**: Sistema registra automáticamente cada envío de recordatorio con fecha, hora y estado
+- **Animaciones y Feedback**: Mensajes flotantes proporcionan feedback visual inmediato para todas las operaciones
 - **Pruebas**: Usar "Probar Notificaciones" en el panel admin para verificar configuración SMTP
 - La generación de PDF incluye todos los artículos publicados (con permisos aprobados)
 - **Rendimiento**: El proyecto está optimizado para el plan gratuito de Vercel (2048 MB límite)

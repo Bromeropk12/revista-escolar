@@ -98,37 +98,36 @@ export default function ArticuloDetallePage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Header - Estilo Periódico */}
-      <header className="bg-white border-b-4 border-black shadow-lg">
-        <div className="max-w-4xl mx-auto px-4 py-4">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
+      {/* Header Moderno */}
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-gray-200">
+        <div className="max-w-5xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link
               href="/"
-              className="inline-flex items-center text-gray-600 hover:text-gray-800 font-medium"
+              className="group inline-flex items-center px-4 py-2 text-gray-700 hover:text-red-600 font-medium rounded-full transition-all duration-200 hover:bg-red-50"
             >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 mr-2 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
               Volver a la Revista
             </Link>
-            <div className="text-sm text-gray-500">
+            <div className="text-sm font-semibold bg-gradient-to-r from-red-600 to-red-500 text-white px-4 py-2 rounded-full">
               Revista Académica Digital
             </div>
           </div>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto py-8 px-4">
-        <StaggerContainer className="bg-white border-2 border-gray-300 shadow-lg overflow-hidden">
+      <main className="max-w-5xl mx-auto py-12 px-4 sm:px-6">
+        <StaggerContainer className="bg-white rounded-2xl shadow-xl overflow-hidden ring-1 ring-gray-100">
           <FadeIn>
             <article className="bg-white">
-              <div className="p-8">
+              <div className="p-8 sm:p-12">
             {/* Categoría y Fecha */}
-            <div className="flex flex-wrap items-center justify-between mb-6 pb-4 border-b-2 border-gray-200">
+            <div className="flex flex-wrap items-center justify-between mb-8 pb-6 border-b border-gray-100">
               <span
-                className="text-sm font-bold px-4 py-2 border-2 text-white uppercase tracking-wide"
-                style={{ backgroundColor: 'rgb(122, 134, 208)', borderColor: 'rgb(122, 134, 208)' }}
+                className="text-sm font-bold px-4 py-2 bg-gradient-to-r from-indigo-500 to-indigo-600 text-white uppercase tracking-wide rounded-full shadow-sm"
               >
                 {secciones[articulo.seccion as keyof typeof secciones] || articulo.seccion}
               </span>
@@ -143,7 +142,7 @@ export default function ArticuloDetallePage() {
             </div>
 
             {/* Título */}
-            <h1 className="text-4xl font-bold text-black mb-6 leading-tight font-serif">
+            <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-8 leading-tight font-serif tracking-tight">
               {articulo.titulo}
             </h1>
 
@@ -162,93 +161,55 @@ export default function ArticuloDetallePage() {
               </div>
             </div>
 
-            {/* Multimedia principal */}
-            {articulo.multimedia && articulo.multimedia.length > 0 && (
-              <FadeIn className="mt-8 mb-12 aspect-video bg-gray-200 relative">
-                {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                  <div className="relative">
-                    <Image
-                      src={articulo.multimedia[0]}
-                      alt={articulo.titulo}
-                      width={1200}
-                      height={675}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 75vw, 1200px"
-                      className="w-full h-auto object-contain rounded-lg shadow-lg"
-                      priority
-                      quality={85}
-                      placeholder="blur"
-                      blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4dHRwdHx4dHR0dHR0dHRwdHR0dHR0dHR4dHR0dHR0dHSUlHR0tLS0dHR0tLS0tLS3/2wBDAR0XFyAeIBsgHB8gIi0lHSUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS3/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
-                      onError={(e) => {
-                        console.error('Error loading image:', articulo.multimedia?.[0])
-                        e.currentTarget.style.display = 'none'
-                      }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none rounded-lg" />
-                  </div>
-                ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
-                  <video
-                    src={articulo.multimedia[0]}
-                    className="w-full h-full object-contain"
-                    controls
-                    onError={(e) => {
-                      console.error('Error loading video:', articulo.multimedia?.[0])
-                      e.currentTarget.style.display = 'none'
-                    }}
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gray-300">
-                    <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                  </div>
-                )}
-              </FadeIn>
-            )}
-
             {/* Contenido */}
-            <div className="text-gray-800 leading-relaxed text-lg">
+            <div className="prose prose-lg max-w-none text-gray-700">
               {articulo.contenido.split('\n').map((paragraph, index) => (
                 paragraph.trim() ? (
-                  <p key={index} className="mb-6 text-justify">
+                  <p key={index} className="mb-6 leading-relaxed">
                     {paragraph}
                   </p>
                 ) : null
               ))}
             </div>
 
-            {/* Galería multimedia adicional */}
-            {articulo.multimedia && articulo.multimedia.length > 1 && (
+            {/* Galería multimedia completa */}
+            {articulo.multimedia && articulo.multimedia.length > 0 && (
               <motion.div 
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6 }}
-                className="mt-12 pt-8 border-t-2 border-gray-200"
+                className="mt-16 pt-12 border-t border-gray-100"
               >
-                <h3 className="text-2xl font-bold text-black mb-6 font-serif">Galería de Imágenes</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {articulo.multimedia.slice(1).map((media, index) => (
+                <h3 className="text-2xl font-bold text-gray-900 mb-8 font-serif">Galería Multimedia</h3>
+                <div className="grid grid-cols-1 gap-8">
+                  {articulo.multimedia.map((media, index) => (
                     <motion.div 
                       key={index}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      className="group relative aspect-[4/3] overflow-hidden rounded-lg shadow-md bg-gray-100"
+                      whileHover={{ scale: 1.01 }}
+                      whileTap={{ scale: 0.99 }}
+                      className="group relative aspect-video w-full overflow-hidden rounded-2xl shadow-lg bg-gray-100"
                     >
                       {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                         <div className="relative w-full h-full">
                           <Image
                             src={media}
-                            alt={`Imagen adicional ${index + 2} del artículo`}
+                            alt={`Imagen ${index + 1} del artículo`}
                             fill
-                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            className="object-cover transition-transform duration-300 group-hover:scale-105"
-                            quality={75}
-                            loading="lazy"
+                            sizes="(max-width: 1024px) 100vw, 1024px"
+                            className="object-contain transition-transform duration-300"
+                            quality={90}
+                            loading={index === 0 ? "eager" : "lazy"}
                             onError={(e) => {
-                              console.error('Error loading additional image:', media)
+                              console.error('Error loading image:', media)
                               e.currentTarget.style.display = 'none'
                             }}
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                          <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/60 to-transparent">
+                            <p className="text-white text-sm font-medium">
+                              {`Imagen ${index + 1} de ${articulo.multimedia?.length || 0}`}
+                            </p>
+                          </div>
                         </div>
                       ) : media.match(/\.(mp4|webm|ogg)$/i) ? (
                         <div className="relative w-full h-full">
