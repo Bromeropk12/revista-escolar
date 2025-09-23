@@ -65,8 +65,7 @@ export async function GET(request: NextRequest) {
         padres (
           id,
           nombre,
-          email,
-          whatsapp
+          email
         )
       `)
       .order('nombre')
