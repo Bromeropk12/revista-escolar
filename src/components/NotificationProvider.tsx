@@ -29,6 +29,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     message: string,
     duration = 5000
   ) => {
+    // Solo mostrar notificaciones de error y warning, no de éxito
+    if (type === 'success' || type === 'info') {
+      return // No mostrar notificaciones de éxito
+    }
+
     const id = Date.now().toString() + Math.random().toString(36).substr(2, 9)
     const notification: Notification = { id, type, title, message, duration }
 

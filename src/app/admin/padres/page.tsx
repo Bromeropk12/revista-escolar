@@ -239,6 +239,17 @@ export default function PadresPage() {
         padreEmail: padre.email
       })
       setShowForm(true)
+
+      // Scroll automático al formulario después de un pequeño delay para asegurar que se renderice
+      setTimeout(() => {
+        const formElement = document.querySelector('.bg-white.border-2.border-gray-300.shadow-lg.p-8.mb-8')
+        if (formElement) {
+          formElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          })
+        }
+      }, 100)
     }
   }
 

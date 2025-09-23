@@ -7,10 +7,10 @@ import Image from 'next/image'
 import { Articulo } from '@/types/articulos'
 import { FadeIn, StaggerContainer, HoverEffect, ArticleSkeletonGrid } from '@/components/animations'
 import { HeroCarousel } from '@/components/HeroCarousel'
-import { motion } from 'framer-motion'
+import { StatsCarousel } from '@/components/StatsCarousel'
+import { motion, AnimatePresence } from 'framer-motion'
 import { AiOutlineInstagram, AiOutlineTwitter } from 'react-icons/ai'
 import { SiTiktok } from 'react-icons/si'
-import { StatsCarousel } from '@/components/StatsCarousel'
 
 export default function HomePage() {
    const [articulos, setArticulos] = useState<Articulo[]>([])
@@ -597,61 +597,66 @@ export default function HomePage() {
           ) : (
             <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {filteredArticulos.map((articulo, index) => (
-                <HoverEffect key={articulo.id}>
-                  <motion.article
-                    className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden rounded-lg"
-                    whileHover={{
-                      y: -8,
-                      boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)"
-                    }}
-                    initial={{ opacity: 0, y: 50 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: index * 0.1 }}
-                  >
-                    {/* Multimedia con animación */}
-                    {articulo.multimedia && articulo.multimedia.length > 0 && (
-                      <motion.div
-                        className="aspect-video bg-gray-100 relative overflow-hidden border-b border-gray-300"
+                <motion.div
+                  key={articulo.id}
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                >
+                  <HoverEffect>
+                    <Link href={`/${articulo.id}`}>
+                      <motion.article
+                        className="group bg-white rounded-xl shadow-md hover:shadow-2xl transform transition-all duration-500 overflow-hidden hover:-translate-y-2"
                         whileHover={{ scale: 1.02 }}
-                        transition={{ duration: 0.3 }}
                       >
-                        {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                          <motion.div
-                            whileHover={{ scale: 1.1 }}
-                            transition={{ duration: 0.3 }}
-                          >
-                            <Image
-                              src={articulo.multimedia[0]}
-                              alt={articulo.titulo}
-                              fill
-                              className="object-cover"
-                              loading="lazy"
-                              unoptimized
-                              onError={(e) => {
-                                console.error('Error loading image:', articulo.multimedia[0])
-                                e.currentTarget.style.display = 'none'
-                              }}
-                            />
-                          </motion.div>
-                        ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
-                          <video
-                            src={articulo.multimedia[0]}
-                            className="w-full h-full object-cover"
-                            controls
-                            onError={(e) => {
-                              console.error('Error loading video:', articulo.multimedia[0])
-                              e.currentTarget.style.display = 'none'
-                            }}
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gray-200">
-                            <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
+                        {/* Multimedia con animación mejorada */}
+                        {articulo.multimedia && articulo.multimedia.length > 0 && (
+                          <div className="aspect-video relative overflow-hidden">
+                            {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                              <div className="relative w-full h-full">
+                                <Image
+                                  src={articulo.multimedia[0]}
+                                  alt={articulo.titulo}
+                                  fill
+                                  className="object-cover transform transition-transform duration-700 group-hover:scale-110"
+                                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                  quality={90}
+                                  loading="lazy"
+                                  unoptimized
+                                  onError={(e) => {
+                                    console.error('Error loading image:', articulo.multimedia[0])
+                                    e.currentTarget.style.display = 'none'
+                                  }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                              </div>
+                            ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
+                              <div className="relative w-full h-full">
+                                <video
+                                  src={articulo.multimedia[0]}
+                                  className="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-110"
+                                  controls
+                                  onError={(e) => {
+                                    console.error('Error loading video:', articulo.multimedia[0])
+                                    e.currentTarget.style.display = 'none'
+                                  }}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                              </div>
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-200">
+                                <motion.div
+                                  whileHover={{ rotate: 180 }}
+                                  transition={{ duration: 0.5 }}
+                                >
+                                  <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                  </svg>
+                                </motion.div>
+                              </div>
+                            )}
                           </div>
                         )}
-                      </motion.div>
-                    )}
 
                     <div className="p-6">
                       {/* Categoría y Fecha con animación */}
@@ -728,9 +733,11 @@ export default function HomePage() {
                       </motion.div>
                     </div>
                   </motion.article>
-                </HoverEffect>
-              ))}
-            </StaggerContainer>
+                </Link>
+              </HoverEffect>
+            </motion.div>
+          ))}
+        </StaggerContainer>
           )}
         </FadeIn>
 

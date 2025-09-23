@@ -1,0 +1,150 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { supabase } from '@/lib/supabase'
+import Link from 'next/link'
+import Image from 'next/image'
+import { Articulo } from '@/types/articulos'
+import { FadeIn, StaggerContainer, HoverEffect, ArticleSkeletonGrid } from '@/components/animations'
+import { HeroCarousel } from '@/components/HeroCarousel'
+import { StatsCarousel } from '@/components/StatsCarousel'
+import { motion, AnimatePresence } from 'framer-motion'
+import { AiOutlineInstagram, AiOutlineTwitter } from 'react-icons/ai'
+import { SiTiktok } from 'react-icons/si'
+
+export default function HomePage() {
+  const [articulos, setArticulos] = useState<Articulo[]>([])
+  const [filteredArticulos, setFilteredArticulos] = useState<Articulo[]>([])
+  const [loading, setLoading] = useState(true)
+  const [selectedSeccion, setSelectedSeccion] = useState('todas')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+
+  useEffect(() => {
+    fetchArticulos()
+  }, [])
+
+  useEffect(() => {
+    filterArticulos()
+  }, [articulos, selectedSeccion, searchTerm])
+
+  const fetchArticulos = async () => {
+    try {
+      let query = supabase
+        .from('articulos')
+        .select('*')
+        .eq('permiso_padre', false)
+        .order('fecha', { ascending: false })
+
+      if (selectedSeccion !== 'todas') {
+        query = query.eq('seccion', selectedSeccion)
+      }
+
+      const { data, error } = await query
+
+      if (error) {
+        console.error('Error fetching articulos:', error)
+        setError('Error al cargar los artículos. Intente recargar la página.')
+        setArticulos([])
+      } else {
+        setArticulos(data || [])
+        setError(null)
+      }
+    } catch (error) {
+      console.error('Unexpected error fetching articles:', error)
+      setArticulos([])
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const filterArticulos = () => {
+    let filtered = articulos
+
+    if (selectedSeccion !== 'todas') {
+      filtered = filtered.filter(articulo => articulo.seccion === selectedSeccion)
+    }
+
+    if (searchTerm.trim()) {
+      const term = searchTerm.toLowerCase()
+      filtered = filtered.filter(articulo =>
+        articulo.titulo.toLowerCase().includes(term) ||
+        articulo.contenido.toLowerCase().includes(term) ||
+        articulo.autor.toLowerCase().includes(term)
+      )
+    }
+
+    setFilteredArticulos(filtered)
+  }
+
+  const secciones = [
+    { value: 'todas', label: 'Todas las Secciones' },
+    { value: 'portafolios', label: 'Portafolios Estudiantiles' },
+    { value: 'experiencias', label: 'Experiencias Pedagógicas' },
+    { value: 'reflexiones', label: 'Reflexiones Críticas' },
+    { value: 'creditos', label: 'Créditos y Agradecimientos' }
+  ]
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-white">
+        {/* Aquí va el esqueleto de carga */}
+        <ArticleSkeletonGrid />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-white">
+      {/* Header y otros componentes existentes */}
+      <main className="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
+        {/* Contenido principal */}
+        <FadeIn delay={0.6}>
+          {loading ? (
+            <ArticleSkeletonGrid />
+          ) : (
+            <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              <AnimatePresence>
+                {filteredArticulos.map((articulo, index) => (
+                  <motion.div
+                    key={articulo.id}
+                    initial={{ opacity: 0, y: 50 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -50 }}
+                    transition={{ duration: 0.6, delay: index * 0.1 }}
+                  >
+                    <HoverEffect>
+                      <Link href={`/${articulo.id}`}>
+                        <article className="group bg-white rounded-xl shadow-md hover:shadow-2xl transform transition-all duration-500 overflow-hidden hover:-translate-y-2">
+                          {/* Contenido del artículo */}
+                        </article>
+                      </Link>
+                    </HoverEffect>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </StaggerContainer>
+          )}
+        </FadeIn>
+
+        {error && (
+          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-8">
+            <p className="font-bold">Error</p>
+            <p>{error}</p>
+          </div>
+        )}
+
+        {filteredArticulos.length === 0 && !error && (
+          <div className="text-center py-12">
+            <div className="bg-gray-100 border-2 border-gray-300 p-8 max-w-md mx-auto">
+              <p className="text-gray-700 text-lg font-medium">
+                {searchTerm ? 'No se encontraron artículos que coincidan con tu búsqueda.' : 'No hay artículos disponibles en esta sección.'}
+              </p>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}

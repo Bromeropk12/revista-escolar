@@ -52,7 +52,7 @@ export default function DashboardPage() {
             e.preventDefault()
             router.push('/admin/orden')
             break
-          case 't':
+          case 'e':
             e.preventDefault()
             router.push('/admin/test-notificaciones')
             break
@@ -141,7 +141,7 @@ export default function DashboardPage() {
                 <span className="ml-2">Ordenar Artículos</span>
               </span>
               <span className="flex items-center">
-                <kbd className="px-2 py-1 bg-gray-100 border rounded text-xs">Ctrl+T</kbd>
+                <kbd className="px-2 py-1 bg-gray-100 border rounded text-xs">Ctrl+E</kbd>
                 <span className="ml-2">Test Notificaciones</span>
               </span>
             </div>
