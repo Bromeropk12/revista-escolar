@@ -303,217 +303,120 @@ export default function HomePage() {
       </FadeIn>
 
       <main className="max-w-7xl mx-auto py-8 sm:px-6 lg:px-8">
-        {/* Hero Section con Carrusel Visual */}
+        {/* Hero Section con Video de Fondo */}
         <FadeIn delay={0.2}>
-          <div className="mb-16">
-            {/* Carrusel Principal */}
-            <div className="relative h-[70vh] md:h-[80vh] mb-12 rounded-3xl overflow-hidden shadow-2xl">
-              <HeroCarousel
-                items={[
-                  {
-                    type: 'image' as const,
-                    src: '/hero/hero1.jpg',
-                    alt: 'Instalaciones modernas del colegio',
-                    title: 'Excelencia Educativa',
-                    description: 'Instalaciones de vanguardia que inspiran el aprendizaje y la innovación'
-                  },
-                  {
-                    type: 'image' as const,
-                    src: '/hero/hero2.jpg',
-                    alt: 'Estudiantes en actividades académicas',
-                    title: 'Programa Talentos',
-                    description: 'Desarrollando mentes brillantes y creativas para el futuro'
-                  },
-                  {
-                    type: 'image' as const,
-                    src: '/hero/hero3.jpg',
-                    alt: 'Eventos culturales y artísticos',
-                    title: 'Creatividad Sin Límites',
-                    description: 'Fomentando el arte, la música y la expresión cultural en todos nuestros estudiantes'
-                  }
-                ]}
-              />
-            </div>
+          <div className="relative h-[85vh] md:h-[95vh] mb-20 rounded-3xl overflow-hidden shadow-2xl">
+            {/* Video de Fondo */}
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="absolute inset-0 w-full h-full object-cover"
+              poster="/hero/hero1.jpg"
+            >
+              <source src="/hero-video.mp4" type="video/mp4" />
+              Tu navegador no soporta el elemento de video.
+            </video>
 
-            {/* Información Adicional - Más Contenido Visible */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              {/* Columna Izquierda - Información Principal */}
-              <FadeIn delay={0.4} direction="left">
-                <div className="space-y-8">
-                  <motion.div
-                    initial={{ opacity: 0, x: -50 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8, delay: 0.6 }}
+            {/* Overlay con Gradiente */}
+            <div className="absolute inset-0 bg-gradient-to-br from-black/70 via-black/50 to-black/70"></div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+
+            {/* Elementos Decorativos Animados */}
+            <motion.div
+              className="absolute top-20 left-20 w-32 h-32 border-2 border-red-500/30 rounded-full"
+              animate={{ rotate: 360, scale: [1, 1.1, 1] }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            />
+            <motion.div
+              className="absolute bottom-20 right-20 w-24 h-24 border-2 border-white/20 rounded-full"
+              animate={{ rotate: -360, scale: [1, 1.2, 1] }}
+              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+            />
+
+            {/* Contenido del Hero */}
+            <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 h-full flex items-center">
+              <div className="text-center text-white space-y-10 w-full">
+                <motion.div
+                  initial={{ opacity: 0, y: 50 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1, delay: 0.5 }}
+                  className="space-y-6"
+                >
+                  <motion.h1
+                    className="text-5xl md:text-7xl font-bold font-serif leading-tight"
+                    style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.5)' }}
+                    whileHover={{ scale: 1.02 }}
+                    transition={{ duration: 0.3 }}
                   >
-                    <h2 className="text-4xl md:text-5xl font-bold text-black font-serif mb-6 leading-tight">
-                      Revista <span style={{ color: 'rgb(122, 134, 208)' }}>Académica</span>
-                    </h2>
-                    <div className="w-24 h-1 bg-red-600 mb-6"></div>
-                  </motion.div>
-
-                  <motion.div
-                    className="space-y-6 text-lg text-gray-700 leading-relaxed"
+                    Revista <span style={{ color: 'rgb(122, 134, 208)' }}>Académica</span>
+                  </motion.h1>
+                  <motion.p
+                    className="text-xl md:text-2xl font-medium max-w-3xl mx-auto leading-relaxed"
+                    style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    transition={{ duration: 0.8, delay: 0.8 }}
+                    transition={{ duration: 1, delay: 0.8 }}
                   >
-                    <p>
-                      La <strong>Revista Académica Digital</strong> del <strong>Programa Talentos</strong> es la voz
-                      de nuestros estudiantes más destacados. Un espacio donde la creatividad, la innovación
-                      y el pensamiento crítico convergen para crear contenido que inspira y educa.
-                    </p>
+                    Donde la creatividad, la innovación y el pensamiento crítico convergen para crear contenido que inspira y educa a las mentes del futuro.
+                  </motion.p>
+                </motion.div>
 
-                    <p>
-                      Cada edición presenta <strong>portafolios estudiantiles</strong> excepcionales,
-                      <strong>experiencias pedagógicas</strong> transformadoras y <strong>reflexiones críticas</strong>
-                      que desafían el statu quo educativo.
-                    </p>
-
-                    <p>
-                      Nuestro compromiso es <strong>visibilizar el talento</strong> de cada estudiante,
-                      celebrando no solo los logros académicos, sino también el crecimiento personal
-                      y el desarrollo de habilidades que marcarán el futuro.
-                    </p>
-                  </motion.div>
-
-                  {/* Estadísticas Destacadas */}
-                  <motion.div
-                    className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8"
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 1.0 }}
-                  >
-                    {[
-                      { number: '500+', label: 'Estudiantes' },
-                      { number: '50+', label: 'Artículos' },
-                      { number: '10+', label: 'Categorías' },
-                      { number: '25+', label: 'Profesores' }
-                    ].map((stat, index) => (
-                      <HoverEffect key={index}>
-                        <motion.div
-                          className="text-center p-4 bg-gradient-to-br from-gray-50 to-white rounded-xl border border-gray-200 hover:shadow-lg transition-all duration-300"
-                          whileHover={{ scale: 1.05 }}
-                        >
-                          <div className="text-2xl md:text-3xl font-bold text-red-600 mb-1">
-                            {stat.number}
-                          </div>
-                          <div className="text-sm text-gray-600 font-medium">
-                            {stat.label}
-                          </div>
-                        </motion.div>
-                      </HoverEffect>
-                    ))}
-                  </motion.div>
-                </div>
-              </FadeIn>
-
-              {/* Carrusel de Estadísticas e Impacto */}
-              <StatsCarousel />
-
-              {/* Columna Derecha - Valores y Última Edición */}
-              <FadeIn delay={0.6} direction="right">
-                <div className="space-y-8">
-                  {/* Valores Institucionales */}
-                  <motion.div
-                    className="bg-gradient-to-br from-gray-900 to-gray-800 text-white p-8 rounded-2xl shadow-xl"
-                    initial={{ opacity: 0, x: 50 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.8, delay: 0.8 }}
-                  >
-                    <h3 className="text-2xl font-bold mb-6 font-serif">Nuestros Valores</h3>
-                    <div className="space-y-6">
-                      {[
-                        {
-                          icon: '🎨',
-                          title: 'Creatividad',
-                          desc: 'Fomentamos la expresión artística y el pensamiento innovador'
-                        },
-                        {
-                          icon: '🚀',
-                          title: 'Innovación',
-                          desc: 'Desarrollamos soluciones disruptivas para problemas complejos'
-                        },
-                        {
-                          icon: '🏆',
-                          title: 'Excelencia',
-                          desc: 'Buscamos la perfección en cada proyecto y actividad'
-                        },
-                        {
-                          icon: '🤝',
-                          title: 'Colaboración',
-                          desc: 'Construimos comunidad a través del trabajo en equipo'
-                        }
-                      ].map((valor, index) => (
-                        <motion.div
-                          key={valor.title}
-                          className="flex items-start space-x-4 group"
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.5, delay: 1.0 + index * 0.1 }}
-                        >
-                          <motion.div
-                            className="text-3xl group-hover:scale-110 transition-transform duration-300"
-                            whileHover={{ rotate: [0, -10, 10, 0] }}
-                            transition={{ duration: 0.5 }}
-                          >
-                            {valor.icon}
-                          </motion.div>
-                          <div>
-                            <h4 className="font-bold text-lg mb-1 text-white">{valor.title}</h4>
-                            <p className="text-gray-300 text-sm leading-relaxed">{valor.desc}</p>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </motion.div>
-
-                  {/* Última Edición */}
-                  <motion.div
-                    className="bg-gradient-to-r from-red-600 to-red-700 text-white p-8 rounded-2xl shadow-xl"
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.8, delay: 1.2 }}
-                    whileHover={{ scale: 1.02 }}
-                  >
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="text-2xl font-bold font-serif">Última Edición</h3>
+                {/* Estadísticas Rápidas */}
+                <motion.div
+                  className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto"
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1, delay: 1.0 }}
+                >
+                  {[
+                    { number: '500+', label: 'Estudiantes' },
+                    { number: '50+', label: 'Artículos' },
+                    { number: '10+', label: 'Categorías' },
+                    { number: '25+', label: 'Profesores' }
+                  ].map((stat, index) => (
+                    <HoverEffect key={index}>
                       <motion.div
-                        className="text-4xl"
-                        animate={{ rotate: [0, 10, -10, 0] }}
-                        transition={{ duration: 3, repeat: Infinity }}
+                        className="bg-white/10 backdrop-blur-sm p-6 rounded-2xl border border-white/20 hover:bg-white/20 transition-all duration-300"
+                        whileHover={{ scale: 1.05, y: -5 }}
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.5, delay: 1.2 + index * 0.1 }}
                       >
-                        📖
+                        <div className="text-3xl md:text-4xl font-bold text-white mb-2">
+                          {stat.number}
+                        </div>
+                        <div className="text-sm text-gray-200 font-medium">
+                          {stat.label}
+                        </div>
                       </motion.div>
-                    </div>
+                    </HoverEffect>
+                  ))}
+                </motion.div>
 
-                    <div className="space-y-2">
-                      <p className="text-xl font-bold">
-                        Edición {new Date().getFullYear()}
-                      </p>
-                      <p className="text-red-100">
-                        {new Date().toLocaleDateString('es-ES', {
-                          month: 'long',
-                          day: 'numeric'
-                        })}
-                      </p>
-                    </div>
-
-                    <motion.button
-                      className="mt-6 bg-white text-red-600 px-6 py-3 rounded-lg font-bold hover:bg-gray-100 transition-colors duration-300 flex items-center space-x-2"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
+                {/* Call to Action */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 1, delay: 1.5 }}
+                  className="pt-8"
+                >
+                  <motion.button
+                    className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-10 py-5 rounded-2xl text-lg font-bold shadow-2xl transition-all duration-300 flex items-center space-x-3 mx-auto"
+                    whileHover={{ scale: 1.05, boxShadow: "0 20px 40px rgba(0,0,0,0.3)" }}
+                    whileTap={{ scale: 0.95 }}
+                  >
+                    <span>Explorar Revista</span>
+                    <motion.span
+                      animate={{ x: [0, 5, 0] }}
+                      transition={{ duration: 1.5, repeat: Infinity }}
                     >
-                      <span>Ver Edición Completa</span>
-                      <motion.span
-                        animate={{ x: [0, 5, 0] }}
-                        transition={{ duration: 1.5, repeat: Infinity }}
-                      >
-                        →
-                      </motion.span>
-                    </motion.button>
-                  </motion.div>
-                </div>
-              </FadeIn>
+                      ↓
+                    </motion.span>
+                  </motion.button>
+                </motion.div>
+              </div>
             </div>
           </div>
         </FadeIn>
@@ -749,40 +652,62 @@ export default function HomePage() {
         )}
 
         {filteredArticulos.length === 0 && !error && (
-          <div className="text-center py-12">
-            <div className="bg-gray-100 border-2 border-gray-300 p-8 max-w-md mx-auto">
-              <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <p className="text-gray-700 text-lg font-medium">
+          <motion.div
+            className="text-center py-16"
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+          >
+            <div className="bg-gradient-to-br from-gray-50 to-white border-2 border-gray-200 p-12 max-w-lg mx-auto rounded-3xl shadow-xl">
+              <motion.div
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                <svg className="w-20 h-20 text-gray-400 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </motion.div>
+              <p className="text-gray-700 text-xl font-medium">
                 {searchTerm ? 'No se encontraron artículos que coincidan con tu búsqueda.' : 'No hay artículos disponibles en esta sección.'}
               </p>
+              <motion.p
+                className="text-gray-500 mt-4"
+                animate={{ opacity: [0.5, 1, 0.5] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              >
+                ¡Explora otras secciones para descubrir más contenido!
+              </motion.p>
             </div>
-          </div>
+          </motion.div>
         )}
       </main>
 
       {/* Footer Moderno con Animaciones */}
-      <FadeIn delay={0.8}>
-        <footer className="bg-black text-white mt-16 border-t-4 border-red-600 relative overflow-hidden">
+      <FadeIn delay={1.0}>
+        <footer className="bg-gradient-to-br from-black via-gray-900 to-black text-white mt-20 border-t-4 border-red-600 relative overflow-hidden">
           {/* Elementos decorativos animados */}
-          <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0 opacity-10">
             <motion.div
-              className="absolute top-10 left-10 w-20 h-20 border border-red-600 rounded-full"
+              className="absolute top-20 left-20 w-40 h-40 border-2 border-red-500/30 rounded-full"
               animate={{ rotate: 360, scale: [1, 1.2, 1] }}
+              transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
+            />
+            <motion.div
+              className="absolute bottom-20 right-20 w-32 h-32 border-2 border-white/20 rounded-full"
+              animate={{ rotate: -360, scale: [1, 1.3, 1] }}
               transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
             />
             <motion.div
-              className="absolute bottom-10 right-10 w-16 h-16 border border-red-600 rounded-full"
-              animate={{ rotate: -360, scale: [1, 1.3, 1] }}
-              transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+              className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-24 h-24 border border-red-400/20 rounded-full"
+              animate={{ rotate: 360, scale: [1, 1.5, 1] }}
+              transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
             />
           </div>
 
-          <div className="relative max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
+          <div className="relative max-w-7xl mx-auto py-20 px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
               {/* Logo y Nombre con animación */}
-              <FadeIn delay={0.9}>
+              <FadeIn delay={1.1}>
                 <motion.div
                   className="text-center md:text-left"
                   whileHover={{ scale: 1.02 }}
@@ -792,66 +717,77 @@ export default function HomePage() {
                     <Image
                       src="/logo.jpeg"
                       alt="Logo Colegio San Francisco IED"
-                      width={64}
-                      height={64}
-                      className="h-16 w-auto mx-auto md:mx-0 mb-6 object-contain filter brightness-0 invert"
+                      width={80}
+                      height={80}
+                      className="h-20 w-auto mx-auto md:mx-0 mb-6 object-contain filter brightness-0 invert"
                     />
                   </HoverEffect>
                   <motion.h3
-                    className="text-2xl font-bold font-serif mb-2"
+                    className="text-3xl font-bold font-serif mb-3"
                     style={{ color: 'rgb(122, 134, 208)' }}
                     whileHover={{ scale: 1.05 }}
                     transition={{ duration: 0.2 }}
                   >
                     Programa Talentos
                   </motion.h3>
-                  <p className="text-gray-300 text-lg">Colegio San Francisco IED</p>
+                  <p className="text-gray-300 text-xl">Colegio San Francisco IED</p>
+                  <p className="text-gray-400 text-sm mt-2">Formando líderes del mañana</p>
                 </motion.div>
               </FadeIn>
 
               {/* Descripción con animación */}
-              <FadeIn delay={1.0}>
+              <FadeIn delay={1.2}>
                 <motion.div
                   className="text-center"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 1.0 }}
+                  transition={{ duration: 0.6, delay: 1.2 }}
                 >
-                  <h4 className="text-xl font-bold mb-6 font-serif">Revista Académica Digital</h4>
-                  <p className="text-gray-300 leading-relaxed text-lg">
+                  <h4 className="text-2xl font-bold mb-6 font-serif">Revista Académica Digital</h4>
+                  <p className="text-gray-300 leading-relaxed text-lg mb-6">
                     Plataforma dedicada a visibilizar los logros y experiencias pedagógicas
                     de estudiantes con talentos excepcionales.
                   </p>
+                  <motion.div
+                    className="flex justify-center"
+                    whileHover={{ scale: 1.05 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="bg-gradient-to-r from-red-600 to-red-700 px-6 py-3 rounded-2xl">
+                      <span className="text-white font-bold">✨ Innovación Educativa</span>
+                    </div>
+                  </motion.div>
                 </motion.div>
               </FadeIn>
 
               {/* Valores con animación */}
-              <FadeIn delay={1.1}>
+              <FadeIn delay={1.3}>
                 <motion.div
                   className="text-center md:text-right"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 1.1 }}
+                  transition={{ duration: 0.6, delay: 1.3 }}
                 >
-                  <h4 className="text-xl font-bold mb-6 font-serif">Nuestros Valores</h4>
+                  <h4 className="text-2xl font-bold mb-6 font-serif">Nuestros Valores</h4>
                   <div className="space-y-4">
                     {[
-                      { icon: "🎨", text: "Creatividad" },
-                      { icon: "🚀", text: "Innovación" },
-                      { icon: "🏆", text: "Excelencia" }
+                      { icon: "🎨", text: "Creatividad", color: "text-pink-400" },
+                      { icon: "🚀", text: "Innovación", color: "text-blue-400" },
+                      { icon: "🏆", text: "Excelencia", color: "text-yellow-400" },
+                      { icon: "🤝", text: "Colaboración", color: "text-green-400" }
                     ].map((valor, index) => (
                       <motion.div
                         key={valor.text}
                         className="flex items-center justify-center md:justify-end group"
                         initial={{ opacity: 0, x: 20 }}
                         animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.5, delay: 1.2 + index * 0.1 }}
+                        transition={{ duration: 0.5, delay: 1.4 + index * 0.1 }}
                         whileHover={{ scale: 1.05, x: -5 }}
                       >
                         <motion.div
-                          className="w-3 h-3 bg-red-600 rounded-full mr-3 group-hover:bg-red-400"
+                          className={`w-4 h-4 bg-red-600 rounded-full mr-3 group-hover:scale-125 ${valor.color}`}
                           animate={{ scale: [1, 1.2, 1] }}
-                          transition={{ duration: 2, repeat: Infinity }}
+                          transition={{ duration: 2, repeat: Infinity, delay: index * 0.5 }}
                         />
                         <span className="text-gray-300 text-lg group-hover:text-white transition-colors">
                           {valor.text}
@@ -863,33 +799,36 @@ export default function HomePage() {
               </FadeIn>
 
               {/* Redes Sociales con animación */}
-              <FadeIn delay={1.2}>
+              <FadeIn delay={1.4}>
                 <motion.div
                   className="text-center"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: 1.2 }}
+                  transition={{ duration: 0.6, delay: 1.4 }}
                 >
-                  <h4 className="text-xl font-bold mb-6 font-serif">Síguenos</h4>
-                  <div className="flex justify-center space-x-6">
+                  <h4 className="text-2xl font-bold mb-6 font-serif">Síguenos</h4>
+                  <div className="flex justify-center space-x-4">
                     {[
                       {
                         icon: AiOutlineInstagram,
                         label: 'Instagram',
                         href: 'https://instagram.com/colegio_san_francisco_ied',
-                        color: 'hover:text-pink-400'
+                        color: 'hover:text-pink-400',
+                        bgColor: 'bg-pink-500/20'
                       },
                       {
                         icon: AiOutlineTwitter,
                         label: 'X (Twitter)',
                         href: 'https://twitter.com/colegio_sf_ied',
-                        color: 'hover:text-blue-400'
+                        color: 'hover:text-blue-400',
+                        bgColor: 'bg-blue-500/20'
                       },
                       {
                         icon: SiTiktok,
                         label: 'TikTok',
                         href: 'https://tiktok.com/@colegio_san_francisco_ied',
-                        color: 'hover:text-black'
+                        color: 'hover:text-black',
+                        bgColor: 'bg-gray-500/20'
                       }
                     ].map((social, index) => (
                       <HoverEffect key={social.label}>
@@ -897,30 +836,37 @@ export default function HomePage() {
                           href={social.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`text-gray-300 ${social.color} transition-colors duration-300 p-3 rounded-full bg-gray-800 hover:bg-gray-700`}
-                          whileHover={{ scale: 1.1, y: -2 }}
+                          className={`text-gray-300 ${social.color} transition-all duration-300 p-4 rounded-2xl ${social.bgColor} hover:bg-white/10 backdrop-blur-sm border border-white/10 hover:border-white/30`}
+                          whileHover={{ scale: 1.1, y: -3, rotate: [0, -5, 5, 0] }}
                           whileTap={{ scale: 0.95 }}
                           initial={{ opacity: 0, scale: 0 }}
                           animate={{ opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.5, delay: 1.3 + index * 0.1 }}
+                          transition={{ duration: 0.5, delay: 1.5 + index * 0.1 }}
                           aria-label={social.label}
                         >
-                          <social.icon className="w-6 h-6" />
+                          <social.icon className="w-7 h-7" />
                         </motion.a>
                       </HoverEffect>
                     ))}
                   </div>
+                  <motion.p
+                    className="text-gray-400 text-sm mt-6"
+                    animate={{ opacity: [0.7, 1, 0.7] }}
+                    transition={{ duration: 3, repeat: Infinity }}
+                  >
+                    Conecta con nuestra comunidad
+                  </motion.p>
                 </motion.div>
               </FadeIn>
             </div>
 
             {/* Línea divisoria con animación */}
-            <FadeIn delay={1.3}>
+            <FadeIn delay={1.5}>
               <motion.div
-                className="border-t border-gray-700 mt-12 pt-8"
+                className="border-t border-gray-700 mt-16 pt-8"
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: 0.8, delay: 1.3 }}
+                transition={{ duration: 0.8, delay: 1.5 }}
               >
                 <div className="flex flex-col md:flex-row justify-between items-center">
                   <motion.p
