@@ -5,6 +5,25 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { uploadMultipleFiles } from '@/lib/upload'
 import Image from 'next/image'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import {
+  useSortable,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 
 interface Articulo {
   id: string
@@ -16,6 +35,75 @@ interface Articulo {
   fecha: string
   permiso_padre: boolean
   estudiantes?: any[]
+}
+
+interface SortableItemProps {
+  id: string
+  media: string
+  index: number
+  onRemove: (index: number) => void
+}
+
+function SortableItem({ id, media, index, onRemove }: SortableItemProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+  } = useSortable({ id })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  }
+
+  const isImage = media.match(/\.(jpg|jpeg|png|gif|webp)$/i)
+  const isVideo = media.match(/\.(mp4|webm|ogg|avi|mov)$/i)
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className="relative border-2 border-gray-200 p-2 bg-white rounded-lg cursor-move hover:border-blue-300 transition-colors"
+    >
+      {isImage ? (
+        <Image
+          src={media}
+          alt={`Media ${index + 1}`}
+          width={100}
+          height={100}
+          className="w-full h-20 object-cover rounded"
+          unoptimized
+        />
+      ) : isVideo ? (
+        <div className="w-full h-20 bg-gray-200 flex items-center justify-center rounded">
+          <svg className="w-8 h-8 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </div>
+      ) : (
+        <div className="w-full h-20 bg-gray-200 flex items-center justify-center rounded">
+          <span className="text-xs text-gray-600">Archivo</span>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          onRemove(index)
+        }}
+        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-700"
+      >
+        ×
+      </button>
+      <div className="absolute bottom-1 left-1 bg-black bg-opacity-50 text-white text-xs px-1 py-0.5 rounded">
+        {index + 1}
+      </div>
+    </div>
+  )
 }
 
 export default function ArticulosPage() {
@@ -43,6 +131,14 @@ export default function ArticulosPage() {
   const [gradoSeleccionado, setGradoSeleccionado] = useState<number | null>(null)
   const [cursoSeleccionado, setCursoSeleccionado] = useState<number | null>(null)
   const [estudiantesSeleccionados, setEstudiantesSeleccionados] = useState<any[]>([])
+
+  // Sensores para drag and drop
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
 
   useEffect(() => {
     if (status === 'loading') return
@@ -152,6 +248,23 @@ export default function ArticulosPage() {
     })
   }
 
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+
+    if (over && active.id !== over.id) {
+      const oldIndex = formData.multimediaExistentes.findIndex((_, index) => `media-${index}` === active.id)
+      const newIndex = formData.multimediaExistentes.findIndex((_, index) => `media-${index}` === over.id)
+
+      if (oldIndex !== -1 && newIndex !== -1) {
+        const newMultimediaExistentes = arrayMove(formData.multimediaExistentes, oldIndex, newIndex)
+        setFormData({
+          ...formData,
+          multimediaExistentes: newMultimediaExistentes
+        })
+      }
+    }
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
@@ -179,10 +292,32 @@ export default function ArticulosPage() {
       // Combinar multimedia existente con nuevos archivos
       let multimediaFinal: string[] = [...formData.multimediaExistentes]
 
-      // Validar límite total de archivos (máximo 3)
-      const totalArchivos = multimediaFinal.length + formData.multimedia.length
-      if (totalArchivos > 3) {
-        alert(`No puedes tener más de 3 archivos multimedia. Actualmente tienes ${multimediaFinal.length} y estás intentando agregar ${formData.multimedia.length}.`)
+      // Contar imágenes y vídeos existentes
+      const imagenesExistentes = multimediaFinal.filter(url => url.match(/\.(jpg|jpeg|png|gif|webp)$/i)).length
+      const videosExistentes = multimediaFinal.filter(url => url.match(/\.(mp4|webm|ogg|avi|mov)$/i)).length
+
+      // Contar imágenes y vídeos nuevos
+      const imagenesNuevas = formData.multimedia.filter(file => file.type.startsWith('image/')).length
+      const videosNuevos = formData.multimedia.filter(file => file.type.startsWith('video/')).length
+
+      // Validar límites: máximo 2 imágenes + 1 vídeo
+      const totalImagenes = imagenesExistentes + imagenesNuevas
+      const totalVideos = videosExistentes + videosNuevos
+
+      if (totalImagenes > 2) {
+        alert(`No puedes tener más de 2 imágenes. Actualmente tienes ${imagenesExistentes} y estás intentando agregar ${imagenesNuevas}.`)
+        setLoading(false)
+        return
+      }
+
+      if (totalVideos > 1) {
+        alert(`No puedes tener más de 1 vídeo. Actualmente tienes ${videosExistentes} y estás intentando agregar ${videosNuevos}.`)
+        setLoading(false)
+        return
+      }
+
+      if (totalImagenes + totalVideos > 3) {
+        alert(`No puedes tener más de 3 archivos multimedia en total (2 imágenes + 1 vídeo máximo).`)
         setLoading(false)
         return
       }
@@ -441,38 +576,33 @@ export default function ArticulosPage() {
               {editingArticulo && formData.multimediaExistentes.length > 0 && (
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
-                    Multimedia Existente
+                    Multimedia Existente (arrastra para reordenar)
                   </label>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
-                    {formData.multimediaExistentes.map((media, index) => (
-                      <div key={index} className="relative border-2 border-gray-200 p-2">
-                        {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                          <Image
-                            src={media}
-                            alt={`Media existente ${index + 1}`}
-                            width={100}
-                            height={100}
-                            className="w-full h-20 object-cover"
-                            unoptimized
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEnd}
+                  >
+                    <SortableContext
+                      items={formData.multimediaExistentes.map((_, index) => `media-${index}`)}
+                      strategy={verticalListSortingStrategy}
+                    >
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                        {formData.multimediaExistentes.map((media, index) => (
+                          <SortableItem
+                            key={`media-${index}`}
+                            id={`media-${index}`}
+                            media={media}
+                            index={index}
+                            onRemove={(indexToRemove) => {
+                              const nuevasExistentes = formData.multimediaExistentes.filter((_, i) => i !== indexToRemove)
+                              setFormData({...formData, multimediaExistentes: nuevasExistentes})
+                            }}
                           />
-                        ) : (
-                          <div className="w-full h-20 bg-gray-200 flex items-center justify-center">
-                            <span className="text-xs">Video</span>
-                          </div>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const nuevasExistentes = formData.multimediaExistentes.filter((_, i) => i !== index)
-                            setFormData({...formData, multimediaExistentes: nuevasExistentes})
-                          }}
-                          className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-700"
-                        >
-                          ×
-                        </button>
+                        ))}
                       </div>
-                    ))}
-                  </div>
+                    </SortableContext>
+                  </DndContext>
                 </div>
               )}
 
@@ -488,10 +618,10 @@ export default function ArticulosPage() {
                   className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 file:mr-4 file:py-2 file:px-4 file:border-0 file:bg-gray-100 file:text-gray-700 file:font-medium hover:file:bg-gray-200"
                 />
                 <p className="text-xs text-gray-600 mt-1">
-                  Formatos permitidos: JPG, PNG, GIF, MP4, WebM. Máximo 10MB por archivo. Total máximo: 3 archivos.
+                  Formatos permitidos: JPG, PNG, GIF, MP4, WebM. Máximo 10MB por archivo. Límite: 2 imágenes + 1 vídeo máximo.
                 </p>
                 <p className="text-xs text-blue-600 mt-1">
-                  Archivos actuales: {formData.multimediaExistentes.length + formData.multimedia.length}/3
+                  Archivos actuales: {formData.multimediaExistentes.length + formData.multimedia.length}/3 (máx 2 imágenes + 1 vídeo)
                 </p>
               </div>
 

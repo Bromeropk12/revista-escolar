@@ -255,7 +255,7 @@ export async function POST(request: NextRequest) {
       </div>
 
       <div class="button-container">
-        <a href="${process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')}/padres/permisos" class="button">
+        <a href="${process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000')}/padres/permisos/${articulo.id}?padre_id=${padre.id}" class="button">
           🔓 Revisar y Autorizar Publicación
         </a>
       </div>

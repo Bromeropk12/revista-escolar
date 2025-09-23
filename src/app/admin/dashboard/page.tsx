@@ -187,17 +187,17 @@ export default function DashboardPage() {
                     </svg>
                   </div>
                   <h3 className="text-xl font-bold text-black mb-2 font-serif">
-                    Generar Revista PDF
+                    Generar Revista HTML
                   </h3>
                   <p className="text-gray-600 text-sm leading-relaxed">
-                    Crear versión imprimible de la revista académica completa
+                    Crear versión web imprimible de la revista académica completa
                   </p>
                 </div>
                 <button
-                  onClick={() => window.open('/api/generate-pdf', '_blank')}
+                  onClick={() => window.open('/api/generate-html', '_blank')}
                   className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
                 >
-                  Generar PDF
+                  Generar HTML
                 </button>
               </div>
             </div>
