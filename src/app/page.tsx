@@ -8,6 +8,9 @@ import { Articulo } from '@/types/articulos'
 import { FadeIn, StaggerContainer, HoverEffect, ArticleSkeletonGrid } from '@/components/animations'
 import { HeroCarousel } from '@/components/HeroCarousel'
 import { motion } from 'framer-motion'
+import { AiOutlineInstagram, AiOutlineTwitter } from 'react-icons/ai'
+import { SiTiktok } from 'react-icons/si'
+import { StatsCarousel } from '@/components/StatsCarousel'
 
 export default function HomePage() {
    const [articulos, setArticulos] = useState<Articulo[]>([])
@@ -176,8 +179,9 @@ export default function HomePage() {
                       <Image
                         src="/logo.jpeg"
                         alt="Logo Colegio San Francisco IED"
-                        width={64}
-                        height={64}
+                        width={128}
+                        height={128}
+                        priority
                         className="h-16 w-auto md:h-24 object-contain"
                       />
                     </div>
@@ -402,6 +406,9 @@ export default function HomePage() {
                   </motion.div>
                 </div>
               </FadeIn>
+
+              {/* Carrusel de Estadísticas e Impacto */}
+              <StatsCarousel />
 
               {/* Columna Derecha - Valores y Última Edición */}
               <FadeIn delay={0.6} direction="right">
@@ -766,7 +773,7 @@ export default function HomePage() {
           </div>
 
           <div className="relative max-w-7xl mx-auto py-16 px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
               {/* Logo y Nombre con animación */}
               <FadeIn delay={0.9}>
                 <motion.div
@@ -843,6 +850,57 @@ export default function HomePage() {
                           {valor.text}
                         </span>
                       </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              </FadeIn>
+
+              {/* Redes Sociales con animación */}
+              <FadeIn delay={1.2}>
+                <motion.div
+                  className="text-center"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 1.2 }}
+                >
+                  <h4 className="text-xl font-bold mb-6 font-serif">Síguenos</h4>
+                  <div className="flex justify-center space-x-6">
+                    {[
+                      {
+                        icon: AiOutlineInstagram,
+                        label: 'Instagram',
+                        href: 'https://instagram.com/colegio_san_francisco_ied',
+                        color: 'hover:text-pink-400'
+                      },
+                      {
+                        icon: AiOutlineTwitter,
+                        label: 'X (Twitter)',
+                        href: 'https://twitter.com/colegio_sf_ied',
+                        color: 'hover:text-blue-400'
+                      },
+                      {
+                        icon: SiTiktok,
+                        label: 'TikTok',
+                        href: 'https://tiktok.com/@colegio_san_francisco_ied',
+                        color: 'hover:text-black'
+                      }
+                    ].map((social, index) => (
+                      <HoverEffect key={social.label}>
+                        <motion.a
+                          href={social.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`text-gray-300 ${social.color} transition-colors duration-300 p-3 rounded-full bg-gray-800 hover:bg-gray-700`}
+                          whileHover={{ scale: 1.1, y: -2 }}
+                          whileTap={{ scale: 0.95 }}
+                          initial={{ opacity: 0, scale: 0 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ duration: 0.5, delay: 1.3 + index * 0.1 }}
+                          aria-label={social.label}
+                        >
+                          <social.icon className="w-6 h-6" />
+                        </motion.a>
+                      </HoverEffect>
                     ))}
                   </div>
                 </motion.div>
