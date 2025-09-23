@@ -102,9 +102,23 @@ export default function PermisoArticuloPage() {
       const data = await response.json()
 
       if (response.ok) {
-        alert(`Permiso ${estado === 'aprobado' ? 'aprobado' : 'rechazado'} exitosamente`)
-        // Redirigir al inicio para que puedan ver la revista
-        router.push(process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'))
+        const mensaje = estado === 'aprobado' 
+          ? (data.publicado 
+              ? '✅ Permiso aprobado. ¡El artículo ha sido publicado automáticamente!' 
+              : '✅ Permiso aprobado. El artículo se publicará cuando todos los padres lo aprueben.')
+          : '❌ Permiso rechazado exitosamente.'
+        
+        alert(mensaje)
+        
+        // Si el artículo fue publicado o rechazado, redirigir al inicio
+        if (data.publicado || estado === 'rechazado') {
+          router.push(process.env.NEXT_PUBLIC_BASE_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000'))
+        } else {
+          // Si solo fue aprobado pero faltan más aprobaciones, actualizar la lista
+          fetchPermisos()
+          setSelectedPermiso(null)
+          setComentarios('')
+        }
       } else {
         alert('Error al procesar la respuesta: ' + data.error)
       }

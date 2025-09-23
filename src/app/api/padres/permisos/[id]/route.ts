@@ -166,8 +166,36 @@ export async function PUT(
       }, { status: 500 })
     }
 
+    if (estado === 'aprobado') {
+      // Verificar si todos los permisos han sido aprobados
+      const { data: permisos, error: permisosError } = await supabaseAdmin
+        .from('permisos_padres')
+        .select('estado')
+        .eq('articulo_id', articuloId)
+
+      if (permisosError) {
+        console.error('Error verificando permisos:', permisosError)
+      } else {
+        const todosAprobados = permisos.every(p => p.estado === 'aprobado')
+        if (todosAprobados) {
+          // Actualizar el artículo a publicado
+          const { error: articuloError } = await supabaseAdmin
+            .from('articulos')
+            .update({ permiso_padre: false }) // false indica que ya no requiere permiso (está aprobado)
+            .eq('id', articuloId)
+
+          if (articuloError) {
+            console.error('Error actualizando estado del artículo:', articuloError)
+          } else {
+            console.log('✅ Artículo publicado automáticamente tras aprobación de todos los padres')
+          }
+        }
+      }
+    }
+
     return NextResponse.json({
-      message: 'Permiso actualizado exitosamente'
+      message: 'Permiso actualizado exitosamente',
+      publicado: estado === 'aprobado'
     })
   } catch (error) {
     console.error('Unexpected error:', error)
