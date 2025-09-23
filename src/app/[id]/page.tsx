@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import Image from 'next/image'
+import { motion } from 'framer-motion'
+import { FadeIn, StaggerContainer } from '@/components/animations'
 
 interface Articulo {
   id: string
@@ -118,43 +120,10 @@ export default function ArticuloDetallePage() {
       </header>
 
       <main className="max-w-4xl mx-auto py-8 px-4">
-        <article className="bg-white border-2 border-gray-300 shadow-lg overflow-hidden">
-          {/* Multimedia principal */}
-          {articulo.multimedia && articulo.multimedia.length > 0 && (
-            <div className="aspect-video bg-gray-200">
-              {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                <Image
-                  src={articulo.multimedia[0]}
-                  alt={articulo.titulo}
-                  fill
-                  className="object-cover"
-                  unoptimized
-                  onError={(e) => {
-                    console.error('Error loading image:', articulo.multimedia?.[0])
-                    e.currentTarget.style.display = 'none'
-                  }}
-                />
-              ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
-                <video
-                  src={articulo.multimedia[0]}
-                  className="w-full h-full object-cover"
-                  controls
-                  onError={(e) => {
-                    console.error('Error loading video:', articulo.multimedia?.[0])
-                    e.currentTarget.style.display = 'none'
-                  }}
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gray-300">
-                  <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                </div>
-              )}
-            </div>
-          )}
-
-          <div className="p-8">
+        <StaggerContainer className="bg-white border-2 border-gray-300 shadow-lg overflow-hidden">
+          <FadeIn>
+            <article className="bg-white">
+              <div className="p-8">
             {/* Categoría y Fecha */}
             <div className="flex flex-wrap items-center justify-between mb-6 pb-4 border-b-2 border-gray-200">
               <span
@@ -193,6 +162,49 @@ export default function ArticuloDetallePage() {
               </div>
             </div>
 
+            {/* Multimedia principal */}
+            {articulo.multimedia && articulo.multimedia.length > 0 && (
+              <FadeIn className="mt-8 mb-12 aspect-video bg-gray-200 relative">
+                {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                  <div className="relative">
+                    <Image
+                      src={articulo.multimedia[0]}
+                      alt={articulo.titulo}
+                      width={1200}
+                      height={675}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 75vw, 1200px"
+                      className="w-full h-auto object-contain rounded-lg shadow-lg"
+                      priority
+                      quality={85}
+                      placeholder="blur"
+                      blurDataURL="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDABQODxIPDRQSEBIXFRQdHx4dHRwdHx4dHR0dHR0dHRwdHR0dHR0dHR4dHR0dHR0dHSUlHR0tLS0dHR0tLS0tLS3/2wBDAR0XFyAeIBsgHB8gIi0lHSUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS3/wAARCAAIAAoDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAb/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCdABmX/9k="
+                      onError={(e) => {
+                        console.error('Error loading image:', articulo.multimedia?.[0])
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent pointer-events-none rounded-lg" />
+                  </div>
+                ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
+                  <video
+                    src={articulo.multimedia[0]}
+                    className="w-full h-full object-contain"
+                    controls
+                    onError={(e) => {
+                      console.error('Error loading video:', articulo.multimedia?.[0])
+                      e.currentTarget.style.display = 'none'
+                    }}
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gray-300">
+                    <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                )}
+              </FadeIn>
+            )}
+
             {/* Contenido */}
             <div className="text-gray-800 leading-relaxed text-lg">
               {articulo.contenido.split('\n').map((paragraph, index) => (
@@ -206,60 +218,93 @@ export default function ArticuloDetallePage() {
 
             {/* Galería multimedia adicional */}
             {articulo.multimedia && articulo.multimedia.length > 1 && (
-              <div className="mt-12 pt-8 border-t-2 border-gray-200">
-                <h3 className="text-2xl font-bold text-black mb-6 font-serif">Multimedia del Artículo</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.6 }}
+                className="mt-12 pt-8 border-t-2 border-gray-200"
+              >
+                <h3 className="text-2xl font-bold text-black mb-6 font-serif">Galería de Imágenes</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {articulo.multimedia.slice(1).map((media, index) => (
-                    <div key={index} className="bg-gray-50 border-2 border-gray-200 overflow-hidden">
+                    <motion.div 
+                      key={index}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="group relative aspect-[4/3] overflow-hidden rounded-lg shadow-md bg-gray-100"
+                    >
                       {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                        <Image
-                          src={media}
-                          alt={`Multimedia ${index + 2}`}
-                          width={400}
-                          height={192}
-                          className="w-full h-48 object-cover hover:scale-105 transition-transform duration-300"
-                          unoptimized
-                          onError={(e) => {
-                            console.error('Error loading additional image:', media)
-                            e.currentTarget.style.display = 'none'
-                          }}
-                        />
+                        <div className="relative w-full h-full">
+                          <Image
+                            src={media}
+                            alt={`Imagen adicional ${index + 2} del artículo`}
+                            fill
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                            className="object-cover transition-transform duration-300 group-hover:scale-105"
+                            quality={75}
+                            loading="lazy"
+                            onError={(e) => {
+                              console.error('Error loading additional image:', media)
+                              e.currentTarget.style.display = 'none'
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        </div>
                       ) : media.match(/\.(mp4|webm|ogg)$/i) ? (
-                        <video
-                          src={media}
-                          className="w-full h-48 object-cover"
-                          controls
-                          onError={(e) => {
-                            console.error('Error loading additional video:', media)
-                            e.currentTarget.style.display = 'none'
-                          }}
-                        />
+                        <div className="relative w-full h-full">
+                          <video
+                            src={media}
+                            className="absolute inset-0 w-full h-full object-cover"
+                            controls
+                            preload="metadata"
+                            onError={(e) => {
+                              console.error('Error loading additional video:', media)
+                              e.currentTarget.style.display = 'none'
+                            }}
+                          >
+                            <source src={media} type="video/mp4" />
+                            Tu navegador no soporta el formato de video.
+                          </video>
+                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <svg className="w-12 h-12 text-white opacity-75" fill="currentColor" viewBox="0 0 20 20">
+                              <path d="M6.3 2.841A1.5 1.5 0 004 4.11v11.78a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                            </svg>
+                          </div>
+                        </div>
                       ) : (
-                        <div className="w-full h-48 flex items-center justify-center bg-gray-200">
+                        <div className="w-full h-full flex items-center justify-center bg-gray-200">
                           <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                           </svg>
                         </div>
                       )}
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             )}
           </div>
-        </article>
+            </article>
+          </FadeIn>
+        </StaggerContainer>
 
         {/* Navegación */}
         <div className="mt-12 text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8 }}
           >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-            Explorar Más Artículos
-          </Link>
+            <Link
+              href="/"
+              className="inline-flex items-center bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-8 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
+            >
+              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+              </svg>
+              Explorar Más Artículos
+            </Link>
+          </motion.div>
         </div>
       </main>
     </div>

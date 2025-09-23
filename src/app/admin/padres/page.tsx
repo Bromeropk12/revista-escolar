@@ -25,6 +25,11 @@ interface Permiso {
   padre_id: string
   estado: string
   fecha_solicitud: string
+  ultimo_recordatorio?: {
+    fecha_envio: string
+    tipo: string
+    exito: boolean
+  } | null
 }
 
 export default function PadresPage() {
@@ -36,6 +41,7 @@ export default function PadresPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
+  const [editingStudent, setEditingStudent] = useState<Estudiante | null>(null)
   const [selectedGrado, setSelectedGrado] = useState<number | null>(null)
   const [selectedCurso, setSelectedCurso] = useState<number | null>(null)
   const [formData, setFormData] = useState({
@@ -45,6 +51,12 @@ export default function PadresPage() {
     padreNombre: '',
     padreEmail: ''
   })
+  const [notification, setNotification] = useState<{
+    show: boolean
+    message: string
+    type: 'success' | 'error' | 'info'
+  }>({ show: false, message: '', type: 'info' })
+  const [sendingReminder, setSendingReminder] = useState<string | null>(null)
 
   // Funciones helper para organizar datos
   const getGradosUnicos = () => {
@@ -124,63 +136,75 @@ export default function PadresPage() {
     try {
       // Validaciones
       if (!formData.estudianteNombre.trim()) {
-        alert('El nombre del estudiante es obligatorio')
+        showNotification('El nombre del estudiante es obligatorio', 'error')
         setLoading(false)
         return
       }
 
       if (!formData.estudianteGrado.trim()) {
-        alert('El grado del estudiante es obligatorio')
+        showNotification('El grado del estudiante es obligatorio', 'error')
         setLoading(false)
         return
       }
 
       if (!formData.estudianteCurso.trim()) {
-        alert('El curso del estudiante es obligatorio')
+        showNotification('El curso del estudiante es obligatorio', 'error')
         setLoading(false)
         return
       }
 
       if (!formData.padreNombre.trim()) {
-        alert('El nombre del padre/madre es obligatorio')
+        showNotification('El nombre del padre/madre es obligatorio', 'error')
         setLoading(false)
         return
       }
 
       if (!formData.padreEmail.trim() || !formData.padreEmail.includes('@')) {
-        alert('Ingrese un email válido para el padre/madre')
+        showNotification('Ingrese un email válido para el padre/madre', 'error')
         setLoading(false)
         return
       }
 
+      const isEditing = !!editingStudent
+      const method = isEditing ? 'PUT' : 'POST'
+      const body = isEditing ? {
+        estudianteId: editingStudent.id,
+        estudianteNombre: formData.estudianteNombre,
+        estudianteGrado: `${formData.estudianteGrado}-${formData.estudianteCurso}`,
+        estudianteCurso: formData.estudianteCurso,
+        padreNombre: formData.padreNombre,
+        padreEmail: formData.padreEmail
+      } : {
+        estudianteNombre: formData.estudianteNombre,
+        estudianteGrado: `${formData.estudianteGrado}-${formData.estudianteCurso}`,
+        padreNombre: formData.padreNombre,
+        padreEmail: formData.padreEmail
+      }
 
       const response = await fetch('/api/admin/padres', {
-        method: 'POST',
+        method,
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          estudianteNombre: formData.estudianteNombre,
-          estudianteGrado: `${formData.estudianteGrado}-${formData.estudianteCurso}`,
-          padreNombre: formData.padreNombre,
-          padreEmail: formData.padreEmail
-        })
+        body: JSON.stringify(body)
       })
 
       const data = await response.json()
 
       if (response.ok) {
-        const isExistingPadre = data.padre && !data.padre.created_at; // Si no tiene created_at, es un padre existente
-        alert(`Estudiante registrado exitosamente${isExistingPadre ? ' (usando acudiente existente)' : ' con nuevo acudiente'}`)
+        const successMessage = isEditing
+          ? 'Estudiante actualizado exitosamente'
+          : `Estudiante registrado exitosamente${data.padre && !data.padre.created_at ? ' (usando acudiente existente)' : ' con nuevo acudiente'}`
+        showNotification(successMessage, 'success')
         fetchData()
         resetForm()
       } else {
-        console.error('Error creating records:', data.error)
-        alert('Error: ' + data.error)
+        console.error('Error:', data.error)
+        showNotification('Error: ' + data.error, 'error')
       }
     } catch (error) {
       console.error('Unexpected error:', error)
-      alert('Ocurrió un error inesperado. Intente nuevamente.')
+      showNotification('Ocurrió un error inesperado. Intente nuevamente.', 'error')
     } finally {
       setLoading(false)
     }
@@ -195,9 +219,31 @@ export default function PadresPage() {
       padreEmail: ''
     })
     setShowForm(false)
+    setEditingStudent(null)
+  }
+
+  const showNotification = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
+    setNotification({ show: true, message, type })
+    setTimeout(() => setNotification({ show: false, message: '', type: 'info' }), 5000)
+  }
+
+  const startEditingStudent = (estudiante: Estudiante) => {
+    const padre = padres.find(p => p.id === estudiante.padre_id)
+    if (padre) {
+      setEditingStudent(estudiante)
+      setFormData({
+        estudianteNombre: estudiante.nombre,
+        estudianteGrado: `${estudiante.grado}-${estudiante.curso.toString().padStart(2, '0')}`,
+        estudianteCurso: estudiante.curso.toString(),
+        padreNombre: padre.nombre,
+        padreEmail: padre.email
+      })
+      setShowForm(true)
+    }
   }
 
   const enviarMensajePermiso = async (permiso: Permiso) => {
+    setSendingReminder(permiso.id)
     try {
       const response = await fetch('/api/admin/send-email', {
         method: 'POST',
@@ -210,15 +256,20 @@ export default function PadresPage() {
         })
       })
 
-      if (response.ok) {
-        alert('Recordatorio enviado exitosamente')
+      const data = await response.json()
+
+      if (response.ok && data.exito) {
+        showNotification('Recordatorio enviado exitosamente', 'success')
+        fetchData() // Recargar datos para actualizar la fecha del último recordatorio
       } else {
-        const error = await response.json()
-        alert('Error al enviar recordatorio: ' + error.error)
+        const errorMessage = data.error || 'Error al enviar recordatorio'
+        showNotification(errorMessage, 'error')
       }
     } catch (error) {
       console.error('Error sending reminder:', error)
-      alert('Error al enviar recordatorio')
+      showNotification('Error al enviar recordatorio', 'error')
+    } finally {
+      setSendingReminder(null)
     }
   }
 
@@ -231,7 +282,48 @@ export default function PadresPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <>
+      {/* Notificación flotante */}
+      {notification.show && (
+        <div className={`fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg border-2 transition-all duration-300 transform translate-x-0 ${
+          notification.type === 'success' ? 'bg-green-50 border-green-600 text-green-800' :
+          notification.type === 'error' ? 'bg-red-50 border-red-600 text-red-800' :
+          'bg-blue-50 border-blue-600 text-blue-800'
+        }`}>
+          <div className="flex items-center space-x-3">
+            <div className={`p-2 rounded-full ${
+              notification.type === 'success' ? 'bg-green-200' :
+              notification.type === 'error' ? 'bg-red-200' :
+              'bg-blue-200'
+            }`}>
+              {notification.type === 'success' ? (
+                <svg className="w-5 h-5 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              ) : notification.type === 'error' ? (
+                <svg className="w-5 h-5 text-red-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg className="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              )}
+            </div>
+            <p className="font-medium">{notification.message}</p>
+            <button
+              onClick={() => setNotification({ show: false, message: '', type: 'info' })}
+              className="ml-2 text-gray-500 hover:text-gray-700"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b-4 border-black shadow-lg">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
@@ -306,7 +398,7 @@ export default function PadresPage() {
           <div className="bg-white border-2 border-gray-300 shadow-lg p-8 mb-8">
             <div className="mb-6">
               <h2 className="text-3xl font-bold text-black mb-2 font-serif">
-                Agregar Estudiante y Padre
+                {editingStudent ? 'Editar Estudiante' : 'Agregar Estudiante y Padre'}
               </h2>
               <div className="w-16 h-1 bg-red-600"></div>
             </div>
@@ -515,10 +607,23 @@ export default function PadresPage() {
                                   </svg>
                                 </div>
                                 <div className="flex-1">
-                                  <h4 className="text-lg font-bold text-black mb-1 font-serif">{estudiante.nombre}</h4>
-                                  <p className="text-sm text-gray-600 mb-2">
-                                    {selectedGrado}° Grado - Curso {selectedCurso?.toString().padStart(2, '0') || ''}
-                                  </p>
+                                  <div className="flex justify-between items-start mb-2">
+                                    <div>
+                                      <h4 className="text-lg font-bold text-black mb-1 font-serif">{estudiante.nombre}</h4>
+                                      <p className="text-sm text-gray-600">
+                                        {selectedGrado}° Grado - Curso {selectedCurso?.toString().padStart(2, '0') || ''}
+                                      </p>
+                                    </div>
+                                    <button
+                                      onClick={() => startEditingStudent(estudiante)}
+                                      className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-3 border-2 border-blue-600 transition-all duration-200 text-sm flex items-center space-x-1"
+                                    >
+                                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                      </svg>
+                                      <span>Editar</span>
+                                    </button>
+                                  </div>
                                   {padre && (
                                     <div className="bg-white p-3 border-l-4 border-red-600">
                                       <h5 className="font-bold text-gray-800 mb-1 text-sm">Acudiente:</h5>
@@ -584,15 +689,48 @@ export default function PadresPage() {
                             day: 'numeric'
                           })}
                         </p>
+                        {permiso.ultimo_recordatorio && (
+                          <p className="text-sm text-gray-600">
+                            <span className="font-semibold">Último recordatorio:</span> {new Date(permiso.ultimo_recordatorio.fecha_envio).toLocaleDateString('es-ES', {
+                              weekday: 'long',
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit'
+                            })}
+                            {permiso.ultimo_recordatorio.exito ? (
+                              <span className="ml-2 text-green-600 font-medium">(Enviado)</span>
+                            ) : (
+                              <span className="ml-2 text-red-600 font-medium">(Error)</span>
+                            )}
+                          </p>
+                        )}
                       </div>
                       <button
                         onClick={() => enviarMensajePermiso(permiso)}
-                        className="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 border-2 border-red-600 transition-all duration-200 flex items-center space-x-2"
+                        disabled={sendingReminder === permiso.id}
+                        className={`font-bold py-3 px-6 border-2 transition-all duration-200 flex items-center space-x-2 ${
+                          sendingReminder === permiso.id
+                            ? 'bg-gray-600 border-gray-600 cursor-not-allowed'
+                            : 'bg-red-600 hover:bg-red-700 border-red-600'
+                        } text-white`}
                       >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                        </svg>
-                        <span>Enviar Recordatorio</span>
+                        {sendingReminder === permiso.id ? (
+                          <>
+                            <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            <span>Enviando...</span>
+                          </>
+                        ) : (
+                          <>
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                            </svg>
+                            <span>Enviar Recordatorio</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   </div>
@@ -603,5 +741,6 @@ export default function PadresPage() {
         )}
       </main>
     </div>
+    </>
   )
 }

@@ -37,8 +37,7 @@ export async function POST(request: NextRequest) {
         padres (
           id,
           nombre,
-          email,
-          whatsapp
+          email
         )
       `)
       .eq('id', permisoId)
@@ -94,18 +93,43 @@ Colegio San Francisco IED`
     }
 
     // Enviar email
+    let emailExitoso = false
+    let errorMensaje = null
+
     if (padre.email) {
       try {
-        resultados.email_enviado = await sendEmail(padre.email, subject, message)
+        emailExitoso = await sendEmail(padre.email, subject, message)
+        resultados.email_enviado = emailExitoso
       } catch (emailError) {
         console.error('Error sending email:', emailError)
+        resultados.email_enviado = false
+        errorMensaje = emailError instanceof Error ? emailError.message : 'Error desconocido'
       }
     }
 
+    // Registrar el envío en la tabla de recordatorios
+    try {
+      const { error: recordatorioError } = await supabaseAdmin
+        .from('recordatorios_enviados')
+        .insert([{
+          permiso_id: permiso.id,
+          tipo: tipo || 'notificacion_inicial',
+          exito: emailExitoso,
+          error_mensaje: errorMensaje
+        }])
+
+      if (recordatorioError) {
+        console.error('Error registrando recordatorio:', recordatorioError)
+      }
+    } catch (recordatorioError) {
+      console.error('Error al registrar recordatorio:', recordatorioError)
+    }
+
     return NextResponse.json({
-      message: 'Mensaje enviado',
+      message: emailExitoso ? 'Mensaje enviado exitosamente' : 'Error al enviar mensaje',
       resultados,
-      permiso_id: permiso.id
+      permiso_id: permiso.id,
+      exito: emailExitoso
     })
 
   } catch (error) {
