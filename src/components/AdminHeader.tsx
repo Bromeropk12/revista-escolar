@@ -1,7 +1,7 @@
 'use client'
 
 import { useSession, signOut } from 'next-auth/react'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -13,19 +13,20 @@ interface AdminHeaderProps {
 export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) {
   const { data: session, status } = useSession()
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+  const [isSigningOut, setIsSigningOut] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
 
   // Cerrar menú al hacer click fuera
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsProfileMenuOpen(false)
-      }
+  const handleClickOutside = useCallback((event: MouseEvent) => {
+    if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+      setIsProfileMenuOpen(false)
     }
+  }, [])
 
+  useEffect(() => {
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+  }, [handleClickOutside])
 
   // Si no hay sesión de admin, mostrar botón de login
   if (status !== 'authenticated' || session?.user?.role !== 'admin') {
@@ -55,9 +56,19 @@ export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) 
     )
   }
 
-  const handleSignOut = () => {
-    signOut({ callbackUrl: '/' })
+  const handleSignOut = async () => {
+    if (isSigningOut) return
+
+    try {
+      setIsSigningOut(true)
+      setIsProfileMenuOpen(false)
+      await signOut({ callbackUrl: '/' })
+    } catch (error) {
+      console.error('Error signing out:', error)
+      setIsSigningOut(false)
+    }
   }
+
 
   const containerClasses = variant === 'floating'
     ? "fixed top-4 right-4 z-50"
@@ -171,12 +182,19 @@ export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) 
 
                 <button
                   onClick={handleSignOut}
-                  className="flex items-center space-x-3 w-full px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors"
+                  disabled={isSigningOut}
+                  className="flex items-center space-x-3 w-full px-4 py-3 text-sm text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                  <span>Cerrar Sesión</span>
+                  {isSigningOut ? (
+                    <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                  ) : (
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                  )}
+                  <span>{isSigningOut ? 'Cerrando sesión...' : 'Cerrar Sesión'}</span>
                 </button>
               </div>
             </motion.div>

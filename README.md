@@ -2,17 +2,40 @@
 
 Sistema de revista escolar digital para visibilizar logros estudiantiles del Programa Talentos.
 
+## 🚀 **NUEVO: Sistema Completo de Perfil de Administrador**
+
+### ✨ **Funcionalidades del Sistema de Perfil**
+
+- **Sesión Persistente Global**: La sesión de admin se mantiene en todas las rutas
+- **Header Inteligente**: Aparece automáticamente cuando un admin está logueado
+- **Perfil Completo**: Edición de nombre, email, teléfono, fecha nacimiento, bio
+- **Foto de Perfil**: Subida y gestión con Supabase Storage
+- **Cambio de Contraseña**: Seguro con verificación de contraseña actual
+- **Cerrar Sesión Global**: Disponible desde cualquier página
+- **Responsive**: Funciona perfectamente en móvil y desktop
+
+### 🎯 **Cómo Usar el Sistema de Perfil**
+
+1. **Inicia sesión** como administrador
+2. **Ve a cualquier página** - verás el header con tu avatar
+3. **Click en el avatar** → Menú desplegable con opciones
+4. **"Mi Perfil"** → Edita toda tu información personal
+5. **Sube foto** → Cambia tu avatar de perfil
+6. **Cambia contraseña** → Actualiza tu contraseña de forma segura
+
 ## Tecnologías Utilizadas
 
-- **Frontend:** Next.js 15 con TypeScript
-- **Estilización:** Tailwind CSS
+- **Frontend:** Next.js 15 con TypeScript y React 19
+- **Estilización:** Tailwind CSS v4
 - **Base de Datos:** Supabase (PostgreSQL)
 - **Almacenamiento Multimedia:** Supabase Storage
-- **Autenticación:** NextAuth.js
+- **Autenticación:** NextAuth.js v4
 - **Envío de Emails:** Nodemailer (SMTP)
 - **Sistema de Permisos:** Automatizado con notificaciones por email
 - **Generación PDF:** Puppeteer
+- **Animaciones:** Framer Motion
 - **Despliegue:** Vercel
+- **Gestión de Estado:** React Hooks personalizados
 
 ## Instalación y Configuración
 
@@ -145,6 +168,9 @@ git push -u origin main
 - Gestión de artículos (crear, editar, eliminar)
 - Carga de multimedia (imágenes y videos)
 - Gestión de estudiantes y padres
+- **Sistema de Perfil de Administrador Completo**
+- **Sesión persistente en todas las rutas**
+- **Header inteligente con opciones de perfil**
 - **Edición de información de estudiantes con datos precargados**
 - **Sistema de permisos automatizados con notificaciones**
 - **Historial completo de recordatorios enviados**
@@ -263,6 +289,30 @@ revista-escolar/
 └── vercel.json
 ```
 
+## 🛠️ **Mejoras Globales Implementadas**
+
+### Arquitectura Mejorada
+- **Constantes Centralizadas**: `src/lib/constants.ts` con configuración global
+- **Utilidades Comunes**: `src/lib/utils.ts` con funciones helper reutilizables
+- **Manejo de Errores**: Hook personalizado `useErrorHandler` para gestión consistente
+- **Configuración Optimizada**: Next.js configurado para mejor rendimiento
+
+### Configuración de Imágenes
+- **Remote Patterns**: Configurados para Supabase Storage y localhost
+- **Formatos Optimizados**: WebP/AVIF preferidos automáticamente
+- **Deprecated Warning Fixed**: Eliminada advertencia de `images.domains`
+
+### Sistema de Autenticación
+- **Sesión Persistente**: Mantiene estado en todas las rutas
+- **Callbacks Optimizados**: Mejor manejo de tokens JWT
+- **Campos de Perfil**: Incluye nombre, foto, teléfono, etc. en sesión
+
+### Componentes Mejorados
+- **AdminHeader Inteligente**: Detecta sesión automáticamente
+- **Estados de Carga**: Mejor UX con indicadores visuales
+- **Manejo de Errores**: Try/catch en todas las operaciones asíncronas
+- **Responsive Design**: Funciona perfectamente en móvil y desktop
+
 ## Optimizaciones de Rendimiento
 
 ### Memoria y Recursos
@@ -275,6 +325,7 @@ revista-escolar/
 - **Compresión**: Habilitada para reducir tamaño de respuestas
 - **Imágenes**: Formatos WebP/AVIF preferidos
 - **Headers de Seguridad**: Configurados para protección adicional
+- **SessionProvider**: Optimizado para reducir re-renders
 
 ## Notas Importantes
 
