@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import Image from 'next/image'
 import { useNotifications } from '@/components/NotificationProvider'
+import AdminHeader from '@/components/AdminHeader'
 
 export default function DashboardPage() {
    const { data: session, status } = useSession()
@@ -96,22 +97,8 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Usuario y Logout */}
-            <div className="flex items-center space-x-6">
-              <div className="text-right">
-                <p className="text-sm text-gray-600">Administrador</p>
-                <p className="text-sm font-medium text-black">{session?.user?.email}</p>
-              </div>
-              <button
-                onClick={() => signOut({ callbackUrl: '/admin/login' })}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 border-2 border-red-600 transition-all duration-200 flex items-center space-x-2"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                <span>Salir</span>
-              </button>
-            </div>
+            {/* Opciones de Administrador */}
+            <AdminHeader variant="inline" />
           </div>
         </div>
       </header>
@@ -258,10 +245,10 @@ export default function DashboardPage() {
                     </svg>
                   </div>
                   <h3 className="text-xl font-bold text-black mb-2 font-serif">
-                    Probar Notificaciones
+                    Pruebas y Verificación del Servidor de Envío de Correos Electrónicos
                   </h3>
                   <p className="text-gray-600 text-sm leading-relaxed">
-                    Verificar configuración de email y WhatsApp para permisos
+                    Verificar configuración de email para permisos
                   </p>
                 </div>
                 <button

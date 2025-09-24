@@ -4,6 +4,7 @@ import { useSession, signOut } from 'next-auth/react'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 
 interface AdminHeaderProps {
@@ -11,10 +12,11 @@ interface AdminHeaderProps {
 }
 
 export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) {
-  const { data: session, status } = useSession()
-  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
-  const [isSigningOut, setIsSigningOut] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
+   const { data: session, status } = useSession()
+   const pathname = usePathname()
+   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+   const [isSigningOut, setIsSigningOut] = useState(false)
+   const menuRef = useRef<HTMLDivElement>(null)
 
   // Cerrar menú al hacer click fuera
   const handleClickOutside = useCallback((event: MouseEvent) => {
@@ -37,7 +39,7 @@ export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) 
       >
         <Link
           href="/admin/login"
-          className="bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-lg text-sm font-bold shadow-lg transition-all duration-300 flex items-center space-x-2 border-2 border-black hover:border-red-600"
+          className="bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-lg text-sm font-bold shadow-lg transition-all duration-300 flex items-center space-x-2 border-2 border-black hover:border-red-600 min-w-[180px]"
         >
           <motion.svg
             className="w-4 h-4"
@@ -74,9 +76,7 @@ export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) 
     ? "fixed top-4 right-4 z-50"
     : "relative"
 
-  const buttonClasses = variant === 'floating'
-    ? "bg-white/95 backdrop-blur-sm border-2 border-gray-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-xl"
-    : "bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-lg text-sm font-bold shadow-lg transition-all duration-300 flex items-center space-x-2 border-2 border-black hover:border-red-600"
+  const buttonClasses = "bg-transparent hover:bg-white/10 backdrop-blur-sm border-2 border-gray-300 hover:border-red-400 rounded-lg px-6 py-3 shadow-lg hover:shadow-xl transition-all duration-300 flex items-center space-x-2 text-gray-700 hover:text-red-600 min-w-[180px]"
 
   return (
     <motion.div
@@ -128,7 +128,7 @@ export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) 
           <motion.svg
             animate={{ rotate: isProfileMenuOpen ? 180 : 0 }}
             transition={{ duration: 0.3 }}
-            className={`w-4 h-4 ${variant === 'floating' ? 'text-gray-600 group-hover:text-red-600' : 'text-white'} transition-colors`}
+            className="w-4 h-4 text-gray-600 group-hover:text-red-600 transition-colors"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -166,6 +166,19 @@ export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) 
                   </svg>
                   <span>Panel de Administración</span>
                 </Link>
+
+                {pathname?.startsWith('/admin') && (
+                  <Link
+                    href="/"
+                    onClick={() => setIsProfileMenuOpen(false)}
+                    className="flex items-center space-x-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 hover:text-red-600 transition-colors"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    <span>Volver a la Página Principal</span>
+                  </Link>
+                )}
 
                 <Link
                   href="/admin/profile"
