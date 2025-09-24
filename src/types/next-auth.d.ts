@@ -7,11 +7,23 @@ declare module 'next-auth' {
       id: string
       email: string
       role: string
+      nombre?: string
+      foto_perfil?: string
+      telefono?: string
+      fecha_nacimiento?: string
+      bio?: string
     } & DefaultSession['user']
   }
 
   interface User {
+    id: string
+    email: string
     role: string
+    nombre?: string
+    foto_perfil?: string
+    telefono?: string
+    fecha_nacimiento?: string
+    bio?: string
   }
 }
 

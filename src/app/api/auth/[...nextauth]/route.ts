@@ -8,9 +8,9 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
 
-const handler = NextAuth({
+export const authOptions = {
   session: {
-    strategy: 'jwt',
+    strategy: 'jwt' as const,
     maxAge: 24 * 60 * 60, // 24 hours
     updateAge: 60 * 60, // 1 hour
   },
@@ -71,10 +71,21 @@ const handler = NextAuth({
           throw new Error('INVALID_PASSWORD')
         }
 
+        // Actualizar último acceso
+        await supabaseAdmin
+          .from('usuarios')
+          .update({ ultimo_acceso: new Date().toISOString() })
+          .eq('id', data.id)
+
         return {
           id: data.id,
           email: data.email,
-          role: data.role
+          role: data.role,
+          nombre: data.nombre,
+          foto_perfil: data.foto_perfil,
+          telefono: data.telefono,
+          fecha_nacimiento: data.fecha_nacimiento,
+          bio: data.bio
         }
       }
     })
@@ -84,35 +95,42 @@ const handler = NextAuth({
     error: '/admin/login'
   },
   callbacks: {
-    async signIn({ credentials, user, account, profile, email, credentials: creds }) {
-      // This callback is called before authorize, but we can use it to handle errors
-      // The errors from authorize will be caught here if we throw them
-      try {
-        // The authorize function will throw errors, we can catch them here
-        return true
-      } catch (error) {
-        return false
-      }
-    },
-    async jwt({ token, user, trigger, session }) {
-      // Persist the role in the JWT token
+    async jwt({ token, user, trigger, session }: any) {
+      // Persist the role and profile data in the JWT token
       if (user) {
         token.role = user.role
+        token.nombre = user.nombre
+        token.foto_perfil = user.foto_perfil
+        token.telefono = user.telefono
+        token.fecha_nacimiento = user.fecha_nacimiento
+        token.bio = user.bio
       }
       // Handle session updates
       if (trigger === 'update' && session) {
         token.role = session.user.role
+        token.nombre = session.user.nombre
+        token.foto_perfil = session.user.foto_perfil
+        token.telefono = session.user.telefono
+        token.fecha_nacimiento = session.user.fecha_nacimiento
+        token.bio = session.user.bio
       }
       return token
     },
-    async session({ session, token }) {
+    async session({ session, token }: any) {
       if (token && session.user) {
         session.user.role = token.role
         session.user.id = token.sub
+        session.user.nombre = token.nombre
+        session.user.foto_perfil = token.foto_perfil
+        session.user.telefono = token.telefono
+        session.user.fecha_nacimiento = token.fecha_nacimiento
+        session.user.bio = token.bio
       }
       return session
     }
   }
-})
+}
+
+const handler = NextAuth(authOptions)
 
 export { handler as GET, handler as POST }

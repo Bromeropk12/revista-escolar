@@ -58,14 +58,14 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
             transition={{ duration: 0.6, delay: index * 0.1 }}
           >
             <HoverEffect>
-              <Link href={`/${articulo.id}`}>
-                <motion.article
-                  className="group relative bg-white rounded-3xl shadow-xl hover:shadow-2xl transform transition-all duration-700 overflow-hidden border border-gray-100"
-                  whileHover={{ y: -15, scale: 1.03 }}
-                  initial={{ opacity: 0, y: 50 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: index * 0.15 }}
-                >
+              <motion.article
+                className="group relative bg-white rounded-3xl shadow-xl hover:shadow-2xl transform transition-all duration-700 overflow-hidden border border-gray-100 cursor-pointer"
+                whileHover={{ y: -15, scale: 1.03 }}
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: index * 0.15 }}
+                onClick={() => window.location.href = `/${articulo.id}`}
+              >
                   {/* Elementos decorativos de fondo */}
                   <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-red-500/10 to-transparent rounded-full transform translate-x-16 -translate-y-16"></div>
                   <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-500/10 to-transparent rounded-full transform -translate-x-12 translate-y-12"></div>
@@ -224,7 +224,6 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                     transition={{ duration: 0.4 }}
                   />
                 </motion.article>
-              </Link>
             </HoverEffect>
           </motion.div>
         ))}
