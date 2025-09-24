@@ -8,7 +8,7 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
 
-export const authOptions = {
+const authOptions = {
   session: {
     strategy: 'jwt' as const,
     maxAge: 24 * 60 * 60, // 24 hours
