@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Articulo } from '@/types/articulos'
 import { FadeIn, StaggerContainer, HoverEffect, ArticleSkeletonGrid } from '@/components/animations'
+import AdminHeader from '@/components/AdminHeader'
 import { motion, AnimatePresence } from 'framer-motion'
 import { AiOutlineInstagram, AiOutlineTwitter } from 'react-icons/ai'
 import { SiTiktok } from 'react-icons/si'
@@ -288,27 +289,9 @@ const HomePage = memo(function HomePage() {
 
               {/* Navegación Desktop y Móvil */}
               <div className="flex items-center space-x-4">
-                {/* Botón Admin - Desktop */}
+                {/* Botón Admin / Perfil Admin - Desktop */}
                 <FadeIn delay={0.3} direction="right" className="hidden md:block">
-                  <HoverEffect>
-                    <Link
-                      href="/admin/login"
-                      className="bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-lg text-sm font-bold shadow-lg transition-all duration-300 flex items-center space-x-2 border-2 border-black hover:border-red-600"
-                    >
-                      <motion.svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                        whileHover={{ rotate: 90 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </motion.svg>
-                      <span>Panel Admin</span>
-                    </Link>
-                  </HoverEffect>
+                  <AdminHeader />
                 </FadeIn>
 
                 {/* Menú Hamburguesa - Móvil */}
@@ -361,19 +344,7 @@ const HomePage = memo(function HomePage() {
               className="md:hidden overflow-hidden"
             >
               <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
-                <HoverEffect>
-                  <Link
-                    href="/admin/login"
-                    className="bg-black text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center space-x-2 w-full justify-center"
-                    onClick={() => setIsMenuOpen(false)}
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                    <span>Panel Admin</span>
-                  </Link>
-                </HoverEffect>
+                <AdminHeader />
               </div>
             </motion.div>
           </div>

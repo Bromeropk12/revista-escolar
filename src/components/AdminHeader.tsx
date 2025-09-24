@@ -6,7 +6,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 
-export default function AdminHeader() {
+interface AdminHeaderProps {
+  variant?: 'floating' | 'inline'
+}
+
+export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) {
   const { data: session, status } = useSession()
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -23,21 +27,52 @@ export default function AdminHeader() {
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  // Solo mostrar si hay sesión de admin
+  // Si no hay sesión de admin, mostrar botón de login
   if (status !== 'authenticated' || session?.user?.role !== 'admin') {
-    return null
+    return (
+      <motion.div
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+      >
+        <Link
+          href="/admin/login"
+          className="bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-lg text-sm font-bold shadow-lg transition-all duration-300 flex items-center space-x-2 border-2 border-black hover:border-red-600"
+        >
+          <motion.svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            whileHover={{ rotate: 90 }}
+            transition={{ duration: 0.3 }}
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </motion.svg>
+          <span>Panel Admin</span>
+        </Link>
+      </motion.div>
+    )
   }
 
   const handleSignOut = () => {
     signOut({ callbackUrl: '/' })
   }
 
+  const containerClasses = variant === 'floating'
+    ? "fixed top-4 right-4 z-50"
+    : "relative"
+
+  const buttonClasses = variant === 'floating'
+    ? "bg-white/95 backdrop-blur-sm border-2 border-gray-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-xl"
+    : "bg-black hover:bg-gray-800 text-white px-6 py-3 rounded-lg text-sm font-bold shadow-lg transition-all duration-300 flex items-center space-x-2 border-2 border-black hover:border-red-600"
+
   return (
-    <motion.header
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="fixed top-4 right-4 z-50"
+    <motion.div
+      initial={variant === 'floating' ? { y: -100, opacity: 0 } : {}}
+      animate={variant === 'floating' ? { y: 0, opacity: 1 } : {}}
+      transition={variant === 'floating' ? { duration: 0.5 } : {}}
+      className={containerClasses}
     >
       <div ref={menuRef} className="relative">
         {/* Botón de perfil */}
@@ -45,7 +80,7 @@ export default function AdminHeader() {
           onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          className="flex items-center space-x-3 bg-white/95 backdrop-blur-sm border-2 border-gray-200 rounded-xl px-4 py-3 shadow-lg hover:shadow-xl transition-all duration-300 group"
+          className={`flex items-center space-x-3 ${buttonClasses} group`}
         >
           {/* Avatar */}
           <div className="relative">
@@ -68,19 +103,21 @@ export default function AdminHeader() {
             <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
           </div>
 
-          {/* Info básica */}
-          <div className="hidden md:block text-left">
-            <p className="text-sm font-bold text-black truncate max-w-32">
-              {session.user.nombre || 'Administrador'}
-            </p>
-            <p className="text-xs text-gray-600">Admin</p>
-          </div>
+          {/* Info básica - solo en desktop y floating */}
+          {variant === 'floating' && (
+            <div className="hidden md:block text-left">
+              <p className="text-sm font-bold text-black truncate max-w-32">
+                {session.user.nombre || 'Administrador'}
+              </p>
+              <p className="text-xs text-gray-600">Admin</p>
+            </div>
+          )}
 
           {/* Icono dropdown */}
           <motion.svg
             animate={{ rotate: isProfileMenuOpen ? 180 : 0 }}
             transition={{ duration: 0.3 }}
-            className="w-4 h-4 text-gray-600 group-hover:text-red-600 transition-colors"
+            className={`w-4 h-4 ${variant === 'floating' ? 'text-gray-600 group-hover:text-red-600' : 'text-white'} transition-colors`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -97,7 +134,7 @@ export default function AdminHeader() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.2 }}
-              className="absolute right-0 mt-3 w-64 bg-white/95 backdrop-blur-sm border-2 border-gray-200 rounded-xl shadow-2xl overflow-hidden"
+              className={`absolute right-0 mt-3 w-64 bg-white/95 backdrop-blur-sm border-2 border-gray-200 rounded-xl shadow-2xl overflow-hidden ${variant === 'floating' ? 'z-50' : 'z-40'}`}
             >
               {/* Header del menú */}
               <div className="px-4 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white">
@@ -146,6 +183,6 @@ export default function AdminHeader() {
           )}
         </AnimatePresence>
       </div>
-    </motion.header>
+    </motion.div>
   )
 }
