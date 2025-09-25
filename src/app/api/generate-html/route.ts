@@ -111,76 +111,16 @@ function getLogoBase64(): string {
 }
 
 function generateCoverTeasers(articulos: Articulo[]): string {
-  // Estadísticas de la revista
+  // Solo mostrar información básica sin elementos decorativos
   const totalArticulos = articulos.length
   const totalAutores = new Set(articulos.map(a => a.autor)).size
-  const seccionesCount = new Set(articulos.map(a => a.seccion)).size
-
-  // Tomar máximo 4 artículos para teasers
-  const teaserArticles = articulos.slice(0, 4)
-
-  const teasers = teaserArticles.map((articulo, index) => {
-    // Extraer las primeras palabras del contenido como teaser
-    const contentPreview = articulo.contenido
-      .replace(/\n/g, ' ')
-      .split(' ')
-      .slice(0, 15)
-      .join(' ') + '...'
-
-    return `
-      <div class="cover-teaser">
-        <div class="teaser-number">${index + 1}</div>
-        <div class="teaser-content">
-          <h3 class="teaser-title">${articulo.titulo}</h3>
-          <p class="teaser-preview">${contentPreview}</p>
-          <div class="teaser-meta">
-            <span class="teaser-author">Por ${articulo.autor}</span>
-            <span class="teaser-section">${articulo.seccion}</span>
-          </div>
-        </div>
-      </div>
-    `
-  }).join('')
-
-  // Cita destacada del primer artículo
-  const featuredQuote = articulos.length > 0 ?
-    articulos[0].contenido.split('.')[0] + '.' : ''
 
   return `
-    <div class="cover-content">
-      <div class="cover-stats">
-        <div class="stat-item">
-          <div class="stat-number">${totalArticulos}</div>
-          <div class="stat-label">Artículos</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-number">${totalAutores}</div>
-          <div class="stat-label">Autores</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-number">${seccionesCount}</div>
-          <div class="stat-label">Secciones</div>
-        </div>
-      </div>
-
-      ${featuredQuote ? `
-        <div class="cover-quote">
-          <blockquote class="featured-quote">
-            "${featuredQuote}"
-          </blockquote>
-          <cite class="quote-author">— ${articulos[0].autor}</cite>
-        </div>
-      ` : ''}
-
-      <div class="cover-teasers">
-        <h2 class="teasers-title">En esta edición</h2>
-        ${teasers}
-      </div>
-
-      <div class="cover-decorations">
-        <div class="decoration-line"></div>
-        <div class="decoration-circle"></div>
-        <div class="decoration-square"></div>
+    <div class="cover-summary">
+      <div class="cover-stats-compact">
+        <span class="stat-compact">${totalArticulos} artículos</span>
+        <span class="stat-compact">${totalAutores} autores</span>
+        <span class="stat-compact">Edición ${new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>
       </div>
     </div>
   `
@@ -283,33 +223,16 @@ export async function GET() {
 
       /* Header - Portada de Periódico */
       .magazine-header {
-        background: linear-gradient(135deg, #ffffff 0%, #f8f8f8 50%, #ffffff 100%);
+        background: #ffffff;
         color: #000000;
-        padding: 40px;
-        position: relative;
-        overflow: hidden;
-        min-height: 400px;
-        border-bottom: 8px solid #dc2626;
-        page-break-after: always;
-        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-      }
-
-      .magazine-header::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background:
-          radial-gradient(circle at 20% 20%, rgba(255,255,255,0.1) 0%, transparent 50%),
-          radial-gradient(circle at 80% 80%, rgba(255,255,255,0.05) 0%, transparent 50%),
-          url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="white" opacity="0.03"/><circle cx="75" cy="75" r="1" fill="white" opacity="0.03"/><circle cx="50" cy="50" r="1" fill="white" opacity="0.02"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        padding: 10px;
+        border-bottom: 2px solid #dc2626;
+        margin-bottom: 5px;
+        break-after: avoid;
+        page-break-after: avoid;
       }
 
       .cover-layout {
-        position: relative;
-        z-index: 1;
         max-width: 1200px;
         margin: 0 auto;
       }
@@ -318,20 +241,20 @@ export async function GET() {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 40px;
+        margin-bottom: 10px;
         flex-wrap: wrap;
-        gap: 20px;
+        gap: 10px;
       }
 
       .cover-logo-section {
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 10px;
       }
 
       .cover-logo {
-        width: 120px;
-        height: 120px;
+        width: 60px;
+        height: 60px;
         object-fit: contain;
       }
 
@@ -343,7 +266,7 @@ export async function GET() {
 
       .edition-label {
         font-family: 'Crimson Text', serif;
-        font-size: 14px;
+        font-size: 12px;
         color: #666666;
         text-transform: uppercase;
         letter-spacing: 1px;
@@ -351,10 +274,10 @@ export async function GET() {
 
       .edition-date {
         font-family: 'Libre Baskerville', serif;
-        font-size: 18px;
+        font-size: 14px;
         font-weight: 700;
         color: #000000;
-        margin-top: 2px;
+        margin-top: 1px;
       }
 
       .cover-title-section {
@@ -365,256 +288,52 @@ export async function GET() {
 
       .magazine-title {
         font-family: 'Libre Baskerville', 'Times New Roman', serif;
-        font-size: 48px;
+        font-size: 24px;
         font-weight: 700;
-        margin-bottom: 10px;
+        margin-bottom: 5px;
         color: #000000;
-        text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-        letter-spacing: -1px;
+        letter-spacing: -0.5px;
         line-height: 0.9;
-        border-bottom: 3px solid #dc2626;
+        border-bottom: 2px solid #dc2626;
         display: inline-block;
-        padding-bottom: 5px;
+        padding-bottom: 2px;
       }
 
       .magazine-subtitle {
         font-family: 'Crimson Text', serif;
-        font-size: 20px;
+        font-size: 14px;
         color: #666666;
-        margin-bottom: 8px;
+        margin-bottom: 4px;
         font-weight: 400;
         font-style: italic;
       }
 
       .magazine-institution {
         font-family: 'Crimson Text', serif;
-        font-size: 16px;
+        font-size: 12px;
         color: #000000;
         font-weight: 600;
       }
 
-      /* Cover Teasers */
-      .cover-teasers {
-        background: #ffffff;
-        border: 2px solid #000000;
-        border-radius: 8px;
-        padding: 30px;
-        margin-top: 30px;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      .cover-summary {
+        margin-top: 8px;
       }
 
-      .teasers-title {
-        font-family: 'Libre Baskerville', serif;
-        font-size: 28px;
-        color: #000000;
-        text-align: center;
-        margin-bottom: 25px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        border-bottom: 2px solid #dc2626;
-        display: inline-block;
-        padding-bottom: 5px;
-      }
-
-      .cover-teaser {
-        display: flex;
-        align-items: flex-start;
-        gap: 15px;
-        margin-bottom: 20px;
-        padding: 15px;
-        background: #f9f9f9;
-        border-radius: 6px;
-        border-left: 4px solid #dc2626;
-        border: 1px solid #cccccc;
-      }
-
-      .cover-teaser:last-child {
-        margin-bottom: 0;
-      }
-
-      .teaser-number {
-        font-family: 'Libre Baskerville', serif;
-        font-size: 24px;
-        font-weight: 700;
-        color: #dc2626;
-        min-width: 30px;
-        text-align: center;
-        background: #000000;
-        color: #ffffff;
-        border-radius: 50%;
-        width: 30px;
-        height: 30px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .teaser-content {
-        flex: 1;
-      }
-
-      .teaser-title {
-        font-family: 'Crimson Text', serif;
-        font-size: 16px;
-        font-weight: 600;
-        color: #000000;
-        margin-bottom: 8px;
-        line-height: 1.3;
-      }
-
-      .teaser-preview {
-        font-family: 'Crimson Text', serif;
-        font-size: 14px;
-        color: #333333;
-        line-height: 1.4;
-        margin-bottom: 10px;
-      }
-
-      .teaser-meta {
+      .cover-stats-compact {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        font-family: 'Crimson Text', serif;
         font-size: 12px;
+        color: #666;
+        flex-wrap: wrap;
+        gap: 10px;
       }
 
-      .teaser-author {
-        font-weight: 600;
-        color: #000000;
-      }
-
-      .teaser-section {
-        background: #dc2626;
-        color: #ffffff;
-        padding: 3px 8px;
-        border-radius: 12px;
-        text-transform: capitalize;
+      .stat-compact {
         font-weight: 500;
-        font-size: 11px;
       }
 
-      /* Cover Content */
-      .cover-content {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 30px;
-        margin-top: 30px;
-      }
-
-      /* Cover Stats */
-      .cover-stats {
-        display: flex;
-        justify-content: space-around;
-        background: #f9f9f9;
-        border: 2px solid #000000;
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 20px;
-      }
-
-      .stat-item {
-        text-align: center;
-      }
-
-      .stat-number {
-        font-family: 'Libre Baskerville', serif;
-        font-size: 36px;
-        font-weight: 700;
-        color: #dc2626;
-        line-height: 1;
-      }
-
-      .stat-label {
-        font-family: 'Crimson Text', serif;
-        font-size: 14px;
-        color: #000000;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-top: 5px;
-      }
-
-      /* Cover Quote */
-      .cover-quote {
-        background: #ffffff;
-        border: 2px solid #dc2626;
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 20px;
-        position: relative;
-      }
-
-      .featured-quote {
-        font-family: 'Crimson Text', serif;
-        font-size: 18px;
-        font-style: italic;
-        color: #000000;
-        line-height: 1.4;
-        margin: 0;
-        position: relative;
-        padding-left: 20px;
-      }
-
-      .featured-quote::before {
-        content: '"';
-        font-size: 48px;
-        color: #dc2626;
-        position: absolute;
-        left: -10px;
-        top: -10px;
-        font-family: serif;
-      }
-
-      .quote-author {
-        display: block;
-        font-family: 'Crimson Text', serif;
-        font-size: 14px;
-        color: #666666;
-        text-align: right;
-        margin-top: 10px;
-        font-weight: 600;
-      }
-
-      /* Cover Decorations */
-      .cover-decorations {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        pointer-events: none;
-        z-index: -1;
-      }
-
-      .decoration-line {
-        position: absolute;
-        top: 100px;
-        right: 50px;
-        width: 2px;
-        height: 200px;
-        background: #dc2626;
-        opacity: 0.3;
-      }
-
-      .decoration-circle {
-        position: absolute;
-        bottom: 100px;
-        left: 100px;
-        width: 50px;
-        height: 50px;
-        border: 2px solid #dc2626;
-        border-radius: 50%;
-        opacity: 0.2;
-      }
-
-      .decoration-square {
-        position: absolute;
-        top: 200px;
-        left: 200px;
-        width: 30px;
-        height: 30px;
-        border: 2px solid #000000;
-        opacity: 0.1;
-        transform: rotate(45deg);
-      }
 
       /* Articles - Layout de Periódico */
       .articles-container {
@@ -883,95 +602,46 @@ export async function GET() {
         }
 
         .magazine-header {
-          padding: 30px 20px;
-          margin-bottom: 20px;
+          padding: 10px 10px;
+          margin-bottom: 10px;
           -webkit-print-color-adjust: exact;
           color-adjust: exact;
-          min-height: auto;
         }
 
         .cover-top {
-          margin-bottom: 20px;
+          margin-bottom: 8px;
         }
 
         .cover-logo {
-          width: 100px;
-          height: 100px;
+          width: 50px;
+          height: 50px;
         }
 
         .edition-date {
-          font-size: 16px;
+          font-size: 12px;
         }
 
         .magazine-title {
-          font-size: 36px;
-          margin-bottom: 8px;
+          font-size: 20px;
+          margin-bottom: 4px;
         }
 
         .magazine-subtitle {
-          font-size: 18px;
-          margin-bottom: 5px;
+          font-size: 14px;
+          margin-bottom: 3px;
         }
 
         .magazine-institution {
-          font-size: 14px;
+          font-size: 11px;
         }
 
-        .cover-content {
-          grid-template-columns: 1fr;
-          gap: 15px;
+        .cover-summary {
+          margin-top: 5px;
         }
 
-        .cover-stats {
-          padding: 15px;
-          margin-bottom: 15px;
-        }
-
-        .stat-number {
-          font-size: 28px;
-        }
-
-        .cover-quote {
-          padding: 15px;
-          margin-bottom: 15px;
-        }
-
-        .featured-quote {
-          font-size: 16px;
-        }
-
-        .cover-teasers {
-          padding: 20px;
-          margin-top: 20px;
-        }
-
-        .teasers-title {
-          font-size: 24px;
-          margin-bottom: 20px;
-        }
-
-        .cover-teaser {
-          padding: 12px;
-          margin-bottom: 15px;
-        }
-
-        .teaser-number {
-          font-size: 20px;
-          min-width: 25px;
-        }
-
-        .teaser-title {
-          font-size: 14px;
-          margin-bottom: 6px;
-        }
-
-        .teaser-preview {
-          font-size: 12px;
-          margin-bottom: 8px;
-        }
-
-        .cover-decorations {
-          display: none;
+        .cover-stats-compact {
+          font-size: 10px;
+          gap: 8px;
         }
 
         .articles-container {
@@ -1066,14 +736,13 @@ export async function GET() {
 
       @media (max-width: 768px) {
         .magazine-header {
-          padding: 30px 20px;
-          min-height: auto;
+          padding: 15px 10px;
         }
 
         .cover-top {
           flex-direction: column;
           text-align: center;
-          gap: 15px;
+          gap: 8px;
         }
 
         .cover-logo-section {
@@ -1089,67 +758,42 @@ export async function GET() {
         }
 
         .magazine-title {
-          font-size: 32px;
+          font-size: 20px;
         }
 
         .magazine-subtitle {
-          font-size: 18px;
-        }
-
-        .magazine-institution {
           font-size: 14px;
         }
 
-        .cover-content {
-          grid-template-columns: 1fr;
-          gap: 20px;
+        .magazine-institution {
+          font-size: 12px;
         }
 
-        .cover-stats {
-          flex-wrap: wrap;
-          gap: 20px;
+        .cover-summary {
+          margin-top: 5px;
         }
 
-        .stat-item {
-          flex: 1;
-          min-width: 80px;
-        }
-
-        .cover-teasers {
-          padding: 20px;
-        }
-
-        .teasers-title {
-          font-size: 24px;
-        }
-
-        .cover-teaser {
-          flex-direction: column;
-          text-align: center;
-          gap: 10px;
-        }
-
-        .teaser-number {
-          min-width: auto;
-          margin-bottom: 5px;
+        .cover-stats-compact {
+          font-size: 11px;
+          gap: 8px;
         }
 
         .articles-container {
-          padding: 30px 20px;
+          padding: 20px 15px;
           column-count: 1;
         }
 
         .article-title {
-          font-size: 24px;
+          font-size: 20px;
         }
 
         .article-meta {
           flex-direction: column;
-          gap: 8px;
+          gap: 6px;
         }
 
         .section-title {
-          font-size: 28px;
+          font-size: 22px;
         }
       }
 
