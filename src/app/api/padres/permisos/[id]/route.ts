@@ -143,20 +143,27 @@ export async function PUT(
       }, { status: 404 })
     }
 
-    if (permiso.estado !== 'pendiente') {
+    // Permitir cambiar de rechazado a pendiente para administradores
+    if (permiso.estado !== 'pendiente' && estado !== 'pendiente') {
       return NextResponse.json({
         error: 'Este permiso ya ha sido procesado'
       }, { status: 400 })
     }
 
     // Actualizar el permiso
+    const updateData: any = {
+      estado,
+      comentarios
+    }
+
+    // Solo actualizar fecha_respuesta si no es un cambio de rechazado a pendiente
+    if (!(permiso.estado === 'rechazado' && estado === 'pendiente')) {
+      updateData.fecha_respuesta = new Date().toISOString()
+    }
+
     const { error: updateError } = await supabaseAdmin
       .from('permisos_padres')
-      .update({
-        estado,
-        comentarios,
-        fecha_respuesta: new Date().toISOString()
-      })
+      .update(updateData)
       .eq('id', permisoId)
 
     if (updateError) {
@@ -166,7 +173,8 @@ export async function PUT(
       }, { status: 500 })
     }
 
-    if (estado === 'aprobado') {
+    // Solo ejecutar lógica de publicación automática si se está aprobando (no si se está cambiando de rechazado a pendiente)
+    if (estado === 'aprobado' && permiso.estado === 'pendiente') {
       // Verificar si todos los permisos han sido aprobados
       const { data: permisos, error: permisosError } = await supabaseAdmin
         .from('permisos_padres')

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { motion, AnimatePresence } from 'framer-motion'
 
 interface Estudiante {
   id: string
@@ -256,6 +257,28 @@ export default function PadresPage() {
   const enviarMensajePermiso = async (permiso: Permiso) => {
     setSendingReminder(permiso.id)
     try {
+      // Si el permiso está rechazado, primero cambiar el estado a pendiente
+      if (permiso.estado === 'rechazado') {
+        const updateResponse = await fetch(`/api/padres/permisos/${permiso.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            permisoId: permiso.id,
+            estado: 'pendiente',
+            comentarios: null // Limpiar comentarios al reenviar
+          })
+        })
+
+        if (!updateResponse.ok) {
+          const updateData = await updateResponse.json()
+          showNotification('Error al actualizar el estado del permiso: ' + updateData.error, 'error')
+          setSendingReminder(null)
+          return
+        }
+      }
+
       const response = await fetch('/api/admin/send-email', {
         method: 'POST',
         headers: {
@@ -263,22 +286,25 @@ export default function PadresPage() {
         },
         body: JSON.stringify({
           permisoId: permiso.id,
-          tipo: 'recordatorio'
+          tipo: permiso.estado === 'rechazado' ? 'notificacion_inicial' : 'recordatorio'
         })
       })
 
       const data = await response.json()
 
       if (response.ok && data.exito) {
-        showNotification('Recordatorio enviado exitosamente', 'success')
+        const message = permiso.estado === 'rechazado'
+          ? 'Solicitud reenviada exitosamente'
+          : 'Recordatorio enviado exitosamente'
+        showNotification(message, 'success')
         fetchData() // Recargar datos para actualizar la fecha del último recordatorio
       } else {
-        const errorMessage = data.error || 'Error al enviar recordatorio'
+        const errorMessage = data.error || `Error al enviar ${permiso.estado === 'rechazado' ? 'solicitud' : 'recordatorio'}`
         showNotification(errorMessage, 'error')
       }
     } catch (error) {
-      console.error('Error sending reminder:', error)
-      showNotification('Error al enviar recordatorio', 'error')
+      console.error('Error sending message:', error)
+      showNotification(`Error al enviar ${permiso.estado === 'rechazado' ? 'solicitud' : 'recordatorio'}`, 'error')
     } finally {
       setSendingReminder(null)
     }
@@ -335,41 +361,95 @@ export default function PadresPage() {
       )}
 
       <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b-4 border-black shadow-lg">
-        <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center space-x-6">
-              <Image
-                src="/logo.jpeg"
-                alt="Logo Colegio San Francisco IED"
-                width={48}
-                height={48}
-                className="h-12 w-auto object-contain"
-              />
-              <div>
-                <h1 className="text-2xl font-bold text-black font-serif">
+      <header className="bg-gradient-to-r from-white via-red-50 to-white border-b-4 border-red-600 shadow-xl relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-red-50/30 to-transparent"></div>
+        <div className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 relative">
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="flex justify-between items-center"
+          >
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+              className="flex items-center space-x-6"
+            >
+              <motion.div
+                whileHover={{ scale: 1.05, rotate: 5 }}
+                transition={{ type: "spring", stiffness: 300 }}
+                className="relative"
+              >
+                <Image
+                  src="/logo.jpeg"
+                  alt="Logo Colegio San Francisco IED"
+                  width={56}
+                  height={56}
+                  className="h-14 w-auto object-contain rounded-lg shadow-md"
+                />
+                <div className="absolute -inset-1 bg-gradient-to-r from-red-400 to-red-600 rounded-lg opacity-20 blur"></div>
+              </motion.div>
+              <div className="border-l-2 border-red-200 pl-6">
+                <motion.h1
+                  className="text-3xl font-bold text-gray-900 font-serif bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.2 }}
+                >
                   Gestión de Padres y Permisos
-                </h1>
-                <p className="text-sm text-gray-600">
-                  Revista Académica Digital
-                </p>
+                </motion.h1>
+                <motion.p
+                  className="text-sm text-gray-600 font-medium"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  Sistema de Autorización para Revista Académica Digital
+                </motion.p>
               </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <button
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="flex items-center space-x-4"
+            >
+              <motion.button
+                whileHover={{
+                  scale: 1.05,
+                  boxShadow: '0 4px 15px rgba(0, 0, 0, 0.1)',
+                  backgroundColor: '#4b5563'
+                }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => router.push('/admin/dashboard')}
-                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 border-2 border-gray-600 transition-all duration-200"
+                className="bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg shadow-md transition-all duration-300 flex items-center space-x-2"
               >
-                ← Volver al Panel
-              </button>
-              <button
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                <span>Panel Principal</span>
+              </motion.button>
+              <motion.button
+                whileHover={{
+                  scale: 1.05,
+                  boxShadow: '0 4px 20px rgba(220, 38, 38, 0.3)',
+                  backgroundColor: '#dc2626'
+                }}
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setShowForm(!showForm)}
-                className="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
+                className="bg-gradient-to-r from-red-600 to-red-700 text-white font-bold py-3 px-8 rounded-lg shadow-lg transition-all duration-300 flex items-center space-x-2 uppercase tracking-wide"
               >
-                {showForm ? '✕ Cancelar' : '+ Agregar Estudiante'}
-              </button>
-            </div>
-          </div>
+                <motion.span
+                  animate={{ rotate: showForm ? 45 : 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {showForm ? '✕' : '+'}
+                </motion.span>
+                <span>{showForm ? 'Cancelar' : 'Nuevo Estudiante'}</span>
+              </motion.button>
+            </motion.div>
+          </motion.div>
         </div>
       </header>
 
@@ -527,228 +607,468 @@ export default function PadresPage() {
           ) : (
             <>
               {/* Grados */}
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-                {getGradosUnicos().map((grado) => (
-                  <button
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-6"
+              >
+                {getGradosUnicos().map((grado, index) => (
+                  <motion.button
                     key={`grado-${grado}`}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.3, delay: index * 0.1 }}
+                    whileHover={{
+                      scale: 1.05,
+                      boxShadow: '0 10px 25px rgba(0, 0, 0, 0.15)',
+                      y: -2
+                    }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => {
                       setSelectedGrado(selectedGrado === grado ? null : grado)
                       setSelectedCurso(null)
                     }}
-                    className={`p-6 bg-white border-2 shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-105 ${
+                    className={`p-6 bg-white border-2 shadow-lg transition-all duration-300 hover:shadow-2xl relative overflow-hidden ${
                       selectedGrado === grado
-                        ? 'border-red-600 bg-red-50'
-                        : 'border-gray-300 hover:border-red-400'
+                        ? 'border-red-600 bg-gradient-to-br from-red-50 to-red-100 shadow-red-200'
+                        : 'border-gray-200 hover:border-red-400'
                     }`}
                   >
-                    <div className="text-center">
-                      <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <svg className="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="absolute inset-0 bg-gradient-to-br from-white to-gray-50 opacity-50"></div>
+                    <div className="relative text-center">
+                      <motion.div
+                        className={`w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4 ${
+                          selectedGrado === grado
+                            ? 'bg-red-100 shadow-md'
+                            : 'bg-gradient-to-br from-red-100 to-red-200'
+                        }`}
+                        whileHover={{ rotate: 5 }}
+                        transition={{ type: "spring", stiffness: 300 }}
+                      >
+                        <svg className="w-7 h-7 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                         </svg>
-                      </div>
-                      <h3 className="text-2xl font-bold text-gray-800 font-serif">{grado}°</h3>
-                      <p className="text-sm text-gray-600 mt-1">
+                      </motion.div>
+                      <motion.h3
+                        className="text-3xl font-bold text-gray-800 font-serif mb-2"
+                        whileHover={{ scale: 1.1 }}
+                      >
+                        {grado}°
+                      </motion.h3>
+                      <motion.p
+                        className="text-sm text-gray-600 font-medium"
+                        initial={{ opacity: 0.8 }}
+                        whileHover={{ opacity: 1 }}
+                      >
                         {getCursosPorGrado(grado).length} curso{getCursosPorGrado(grado).length !== 1 ? 's' : ''}
-                      </p>
+                      </motion.p>
                     </div>
-                  </button>
+                    {selectedGrado === grado && (
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        className="absolute top-2 right-2 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center"
+                      >
+                        <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      </motion.div>
+                    )}
+                  </motion.button>
                 ))}
-              </div>
+              </motion.div>
 
               {/* Cursos del grado seleccionado */}
-              {selectedGrado && (
-                <div className="bg-white border-2 border-gray-300 shadow-lg p-6">
-                  <div className="mb-4">
-                    <h3 className="text-xl font-bold text-black font-serif">
-                      Cursos del {selectedGrado}° Grado
-                    </h3>
-                    <div className="w-16 h-1 bg-red-600 mt-2"></div>
-                  </div>
+              <AnimatePresence>
+                {selectedGrado && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0, y: 20 }}
+                    animate={{ opacity: 1, height: 'auto', y: 0 }}
+                    exit={{ opacity: 0, height: 0, y: -20 }}
+                    transition={{ duration: 0.4 }}
+                    className="bg-white border-2 border-gray-200 shadow-xl p-8 rounded-xl"
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.2 }}
+                      className="mb-6"
+                    >
+                      <h3 className="text-2xl font-bold text-gray-900 font-serif flex items-center">
+                        <span className="w-2 h-8 bg-red-600 mr-4 rounded-full"></span>
+                        Cursos del {selectedGrado}° Grado
+                      </h3>
+                      <div className="w-20 h-1 bg-gradient-to-r from-red-600 to-red-400 mt-3 rounded-full"></div>
+                    </motion.div>
 
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {getCursosPorGrado(selectedGrado).map((curso) => (
-                      <button
-                        key={`curso-${selectedGrado}-${curso}`}
-                        onClick={() => setSelectedCurso(selectedCurso === curso ? null : curso)}
-                        className={`p-4 bg-gray-50 border-2 transition-all duration-200 hover:shadow-md ${
-                          selectedCurso === curso
-                            ? 'border-red-600 bg-red-100'
-                            : 'border-gray-200 hover:border-red-400'
-                        }`}
-                      >
-                        <div className="text-center">
-                          <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
-                            <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.3 }}
+                      className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"
+                    >
+                      {getCursosPorGrado(selectedGrado).map((curso, index) => (
+                        <motion.button
+                          key={`curso-${selectedGrado}-${curso}`}
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{ duration: 0.3, delay: index * 0.1 }}
+                          whileHover={{
+                            scale: 1.05,
+                            boxShadow: '0 8px 20px rgba(0, 0, 0, 0.1)',
+                            y: -2
+                          }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => setSelectedCurso(selectedCurso === curso ? null : curso)}
+                          className={`p-5 bg-gradient-to-br from-gray-50 to-white border-2 transition-all duration-300 hover:shadow-lg relative overflow-hidden ${
+                            selectedCurso === curso
+                              ? 'border-blue-500 bg-gradient-to-br from-blue-50 to-blue-100 shadow-blue-200'
+                              : 'border-gray-200 hover:border-blue-400'
+                          }`}
+                        >
+                          <div className="absolute inset-0 bg-gradient-to-br from-white to-gray-50 opacity-30"></div>
+                          <div className="relative text-center">
+                            <motion.div
+                              className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-3 ${
+                                selectedCurso === curso
+                                  ? 'bg-blue-100 shadow-md'
+                                  : 'bg-gradient-to-br from-blue-100 to-blue-200'
+                              }`}
+                              whileHover={{ rotate: 5 }}
+                              transition={{ type: "spring", stiffness: 300 }}
+                            >
+                              <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                              </svg>
+                            </motion.div>
+                            <motion.h4
+                              className="text-lg font-bold text-gray-800 mb-1"
+                              whileHover={{ scale: 1.05 }}
+                            >
+                              {selectedGrado}{curso?.toString().padStart(2, '0') || ''}
+                            </motion.h4>
+                            <motion.p
+                              className="text-sm text-gray-600 font-medium"
+                              initial={{ opacity: 0.8 }}
+                              whileHover={{ opacity: 1 }}
+                            >
+                              {getEstudiantesPorGradoYCurso(selectedGrado, curso).length} estudiante{getEstudiantesPorGradoYCurso(selectedGrado, curso).length !== 1 ? 's' : ''}
+                            </motion.p>
                           </div>
-                          <h4 className="text-lg font-bold text-gray-800">{selectedGrado}{curso?.toString().padStart(2, '0') || ''}</h4>
-                          <p className="text-sm text-gray-600">
-                            {getEstudiantesPorGradoYCurso(selectedGrado, curso).length} estudiante{getEstudiantesPorGradoYCurso(selectedGrado, curso).length !== 1 ? 's' : ''}
-                          </p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
+                          {selectedCurso === curso && (
+                            <motion.div
+                              initial={{ scale: 0 }}
+                              animate={{ scale: 1 }}
+                              className="absolute top-2 right-2 w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center"
+                            >
+                              <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                              </svg>
+                            </motion.div>
+                          )}
+                        </motion.button>
+                      ))}
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Estudiantes del curso seleccionado */}
-              {selectedGrado && selectedCurso && (
-                <div className="bg-white border-2 border-gray-300 shadow-lg p-6">
-                  <div className="mb-4">
-                    <h3 className="text-xl font-bold text-black font-serif">
-                      Estudiantes del Curso {selectedGrado}{selectedCurso?.toString().padStart(2, '0') || ''}
-                    </h3>
-                    <div className="w-16 h-1 bg-red-600 mt-2"></div>
-                  </div>
+              <AnimatePresence>
+                {selectedGrado && selectedCurso && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0, y: 20 }}
+                    animate={{ opacity: 1, height: 'auto', y: 0 }}
+                    exit={{ opacity: 0, height: 0, y: -20 }}
+                    transition={{ duration: 0.4 }}
+                    className="bg-white border-2 border-gray-200 shadow-xl p-8 rounded-xl"
+                  >
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.2 }}
+                      className="mb-6"
+                    >
+                      <h3 className="text-2xl font-bold text-gray-900 font-serif flex items-center">
+                        <span className="w-2 h-8 bg-green-600 mr-4 rounded-full"></span>
+                        Estudiantes del Curso {selectedGrado}{selectedCurso?.toString().padStart(2, '0') || ''}
+                      </h3>
+                      <div className="w-20 h-1 bg-gradient-to-r from-green-600 to-green-400 mt-3 rounded-full"></div>
+                    </motion.div>
 
-                  <div className="space-y-4">
-                    {getEstudiantesPorGradoYCurso(selectedGrado, selectedCurso).map((estudiante) => {
-                      const padre = padres.find(p => p.id === estudiante.padre_id)
-                      return (
-                        <article key={estudiante.id} className="bg-gray-50 border border-gray-200 shadow-sm p-4">
-                          <div className="flex flex-col lg:flex-row lg:items-center justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-start space-x-4">
-                                <div className="bg-gray-100 p-2 rounded-lg">
-                                  <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                                  </svg>
-                                </div>
-                                <div className="flex-1">
-                                  <div className="flex justify-between items-start mb-2">
-                                    <div>
-                                      <h4 className="text-lg font-bold text-black mb-1 font-serif">{estudiante.nombre}</h4>
-                                      <p className="text-sm text-gray-600">
-                                        {selectedGrado}° Grado - Curso {selectedCurso?.toString().padStart(2, '0') || ''}
-                                      </p>
-                                    </div>
-                                    <button
-                                      onClick={() => startEditingStudent(estudiante)}
-                                      className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1 px-3 border-2 border-blue-600 transition-all duration-200 text-sm flex items-center space-x-1"
-                                    >
-                                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                      </svg>
-                                      <span>Editar</span>
-                                    </button>
-                                  </div>
-                                  {padre && (
-                                    <div className="bg-white p-3 border-l-4 border-red-600">
-                                      <h5 className="font-bold text-gray-800 mb-1 text-sm">Acudiente:</h5>
-                                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
-                                        <div>
-                                          <span className="font-semibold text-gray-700">Nombre:</span>
-                                          <p className="text-gray-600">{padre.nombre}</p>
-                                        </div>
-                                        <div>
-                                          <span className="font-semibold text-gray-700">Email:</span>
-                                          <p className="text-gray-600">{padre.email}</p>
-                                        </div>
-                                        <div>
-                                        </div>
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.3 }}
+                      className="space-y-4"
+                    >
+                      {getEstudiantesPorGradoYCurso(selectedGrado, selectedCurso).map((estudiante, index) => {
+                        const padre = padres.find(p => p.id === estudiante.padre_id)
+                        return (
+                          <motion.article
+                            key={estudiante.id}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ duration: 0.3, delay: index * 0.1 }}
+                            whileHover={{ scale: 1.01 }}
+                            className="bg-gradient-to-r from-gray-50 to-white border border-gray-200 shadow-sm p-6 rounded-lg hover:shadow-md transition-all duration-300"
+                          >
+                            <div className="flex flex-col lg:flex-row lg:items-center justify-between">
+                              <div className="flex-1">
+                                <div className="flex items-start space-x-4">
+                                  <motion.div
+                                    className="bg-gradient-to-br from-blue-100 to-blue-200 p-3 rounded-xl shadow-sm"
+                                    whileHover={{ rotate: 5, scale: 1.1 }}
+                                    transition={{ type: "spring", stiffness: 300 }}
+                                  >
+                                    <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                  </motion.div>
+                                  <div className="flex-1">
+                                    <div className="flex justify-between items-start mb-3">
+                                      <div>
+                                        <motion.h4
+                                          className="text-lg font-bold text-gray-900 mb-1 font-serif"
+                                          whileHover={{ scale: 1.02 }}
+                                        >
+                                          {estudiante.nombre}
+                                        </motion.h4>
+                                        <p className="text-sm text-gray-600 font-medium">
+                                          {selectedGrado}° Grado - Curso {selectedCurso?.toString().padStart(2, '0') || ''}
+                                        </p>
                                       </div>
+                                      <motion.button
+                                        whileHover={{
+                                          scale: 1.05,
+                                          boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)'
+                                        }}
+                                        whileTap={{ scale: 0.95 }}
+                                        onClick={() => startEditingStudent(estudiante)}
+                                        className="bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold py-2 px-4 border-2 border-blue-600 transition-all duration-300 text-sm flex items-center space-x-2 rounded-lg shadow-md"
+                                      >
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                        <span>Editar</span>
+                                      </motion.button>
                                     </div>
-                                  )}
+                                    {padre && (
+                                      <motion.div
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: 0.2 }}
+                                        className="bg-white p-4 border-l-4 border-green-500 rounded-r-lg shadow-sm"
+                                      >
+                                        <h5 className="font-bold text-gray-800 mb-2 text-sm flex items-center">
+                                          <svg className="w-4 h-4 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                                          </svg>
+                                          Información del Acudiente
+                                        </h5>
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                          <div className="bg-gray-50 p-2 rounded">
+                                            <span className="font-semibold text-gray-700">Nombre:</span>
+                                            <p className="text-gray-800 font-medium">{padre.nombre}</p>
+                                          </div>
+                                          <div className="bg-gray-50 p-2 rounded">
+                                            <span className="font-semibold text-gray-700">Email:</span>
+                                            <p className="text-gray-800 font-medium break-all">{padre.email}</p>
+                                          </div>
+                                        </div>
+                                      </motion.div>
+                                    )}
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
-                        </article>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
+                          </motion.article>
+                        )
+                      })}
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </>
           )}
         </div>
 
-        {/* Permisos pendientes */}
-        {permisos.filter(p => p.estado === 'pendiente').length > 0 && (
-          <div className="mt-12">
-            <div className="mb-6">
-              <h2 className="text-3xl font-bold text-black mb-2 font-serif">Permisos Pendientes</h2>
-              <div className="w-16 h-1 bg-red-600"></div>
-            </div>
+        {/* Permisos pendientes y rechazados */}
+        {permisos.filter(p => p.estado === 'pendiente' || p.estado === 'rechazado').length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="mt-12"
+          >
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.5 }}
+              className="mb-8"
+            >
+              <h2 className="text-3xl font-bold text-gray-900 mb-3 font-serif flex items-center">
+                <span className="w-3 h-10 bg-gradient-to-b from-red-600 to-red-400 mr-4 rounded-full"></span>
+                Estado de Permisos
+                {permisos.filter(p => p.estado === 'rechazado').length > 0 && (
+                  <span className="ml-3 text-sm bg-red-100 text-red-800 px-3 py-1 rounded-full font-medium">
+                    {permisos.filter(p => p.estado === 'rechazado').length} rechazado{permisos.filter(p => p.estado === 'rechazado').length !== 1 ? 's' : ''}
+                  </span>
+                )}
+              </h2>
+              <div className="w-24 h-1 bg-gradient-to-r from-red-600 to-red-400 rounded-full"></div>
+            </motion.div>
 
-            <div className="space-y-4">
-              {permisos.filter(p => p.estado === 'pendiente').map((permiso) => {
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.6 }}
+              className="space-y-4"
+            >
+              {permisos.filter(p => p.estado === 'pendiente' || p.estado === 'rechazado').map((permiso, index) => {
                 const padre = padres.find(p => p.id === permiso.padre_id)
+                const isRechazado = permiso.estado === 'rechazado'
                 return (
-                  <div key={`permiso-${permiso.id}`} className="bg-yellow-50 border-2 border-yellow-600 p-6">
+                  <motion.div
+                    key={`permiso-${permiso.id}`}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.4, delay: index * 0.1 }}
+                    whileHover={{ scale: 1.01 }}
+                    className={`border-2 p-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 ${
+                      isRechazado
+                        ? 'bg-gradient-to-r from-red-50 to-red-100 border-red-300'
+                        : 'bg-gradient-to-r from-yellow-50 to-amber-50 border-yellow-300'
+                    }`}
+                  >
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between">
                       <div className="flex-1 mb-4 lg:mb-0">
-                        <div className="flex items-center space-x-3 mb-2">
-                          <div className="bg-yellow-200 p-2 rounded-full">
-                            <svg className="w-5 h-5 text-yellow-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="flex items-center space-x-4 mb-4">
+                          <motion.div
+                            className={`p-3 rounded-full shadow-md ${isRechazado ? 'bg-red-200' : 'bg-yellow-200'}`}
+                            whileHover={{ scale: 1.1, rotate: 5 }}
+                            transition={{ type: "spring", stiffness: 300 }}
+                          >
+                            <svg className={`w-6 h-6 ${isRechazado ? 'text-red-700' : 'text-yellow-700'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
                             </svg>
+                          </motion.div>
+                          <div>
+                            <span className={`font-bold text-lg ${isRechazado ? 'text-red-800' : 'text-yellow-800'}`}>
+                              {isRechazado ? 'Permiso Rechazado' : 'Permiso Pendiente'}
+                            </span>
+                            <p className="text-sm text-gray-600 font-medium">
+                              Requiere atención inmediata
+                            </p>
                           </div>
-                          <span className="font-bold text-yellow-800">Permiso Requerido</span>
                         </div>
-                        <p className="text-gray-700 mb-2">
-                          <span className="font-semibold">Acudiente:</span> {padre?.nombre}
-                        </p>
-                        <p className="text-sm text-gray-600">
-                          <span className="font-semibold">Fecha de envío:</span> {new Date(permiso.fecha_solicitud).toLocaleDateString('es-ES', {
-                            weekday: 'long',
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })}
-                        </p>
+                        {isRechazado && (
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="bg-red-100 border border-red-300 p-4 mb-4 rounded-lg"
+                          >
+                            <p className="text-red-800 text-sm font-medium flex items-center">
+                              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                              </svg>
+                              Este permiso fue rechazado. Es necesario reenviar la solicitud para obtener la autorización.
+                            </p>
+                          </motion.div>
+                        )}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
+                          <div className="bg-white p-3 rounded-lg shadow-sm">
+                            <p className="text-gray-700 mb-1">
+                              <span className="font-semibold text-gray-900">Acudiente:</span>
+                            </p>
+                            <p className="text-gray-800 font-medium">{padre?.nombre}</p>
+                          </div>
+                          <div className="bg-white p-3 rounded-lg shadow-sm">
+                            <p className="text-gray-700 mb-1">
+                              <span className="font-semibold text-gray-900">Fecha de envío:</span>
+                            </p>
+                            <p className="text-gray-800 font-medium">
+                              {new Date(permiso.fecha_solicitud).toLocaleDateString('es-ES', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                              })}
+                            </p>
+                          </div>
+                        </div>
                         {permiso.ultimo_recordatorio && (
-                          <p className="text-sm text-gray-600">
-                            <span className="font-semibold">Último recordatorio:</span> {new Date(permiso.ultimo_recordatorio.fecha_envio).toLocaleDateString('es-ES', {
-                              weekday: 'long',
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit'
-                            })}
-                            {permiso.ultimo_recordatorio.exito ? (
-                              <span className="ml-2 text-green-600 font-medium">(Enviado)</span>
-                            ) : (
-                              <span className="ml-2 text-red-600 font-medium">(Error)</span>
-                            )}
-                          </p>
+                          <div className="bg-gray-100 p-3 rounded-lg">
+                            <p className="text-sm text-gray-600">
+                              <span className="font-semibold">Último recordatorio:</span> {new Date(permiso.ultimo_recordatorio.fecha_envio).toLocaleDateString('es-ES', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                              {permiso.ultimo_recordatorio.exito ? (
+                                <span className="ml-2 text-green-600 font-medium">✓ Enviado</span>
+                              ) : (
+                                <span className="ml-2 text-red-600 font-medium">✗ Error</span>
+                              )}
+                            </p>
+                          </div>
                         )}
                       </div>
-                      <button
-                        onClick={() => enviarMensajePermiso(permiso)}
-                        disabled={sendingReminder === permiso.id}
-                        className={`font-bold py-3 px-6 border-2 transition-all duration-200 flex items-center space-x-2 ${
-                          sendingReminder === permiso.id
-                            ? 'bg-gray-600 border-gray-600 cursor-not-allowed'
-                            : 'bg-red-600 hover:bg-red-700 border-red-600'
-                        } text-white`}
-                      >
-                        {sendingReminder === permiso.id ? (
-                          <>
-                            <svg className="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                            </svg>
-                            <span>Enviando...</span>
-                          </>
-                        ) : (
-                          <>
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                            </svg>
-                            <span>Enviar Recordatorio</span>
-                          </>
+                      <div className="flex flex-col space-y-3 lg:ml-6">
+                        <motion.button
+                          whileHover={{
+                            scale: 1.05,
+                            boxShadow: isRechazado
+                              ? '0 8px 25px rgba(220, 38, 38, 0.3)'
+                              : '0 8px 25px rgba(59, 130, 246, 0.3)'
+                          }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => enviarMensajePermiso(permiso)}
+                          disabled={sendingReminder === permiso.id}
+                          className={`font-bold py-4 px-8 border-2 transition-all duration-300 flex items-center justify-center space-x-2 rounded-lg shadow-lg ${
+                            sendingReminder === permiso.id
+                              ? 'bg-gray-600 border-gray-600 cursor-not-allowed'
+                              : isRechazado
+                                ? 'bg-gradient-to-r from-red-600 to-red-700 border-red-600 hover:from-red-700 hover:to-red-800'
+                                : 'bg-gradient-to-r from-blue-600 to-blue-700 border-blue-600 hover:from-blue-700 hover:to-blue-800'
+                          } text-white`}
+                        >
+                          {sendingReminder === permiso.id ? (
+                            <>
+                              <svg className="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                              </svg>
+                              <span>Enviando...</span>
+                            </>
+                          ) : (
+                            <>
+                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                              </svg>
+                              <span className="font-semibold">{isRechazado ? 'Reenviar Solicitud' : 'Enviar Recordatorio'}</span>
+                            </>
+                          )}
+                        </motion.button>
+                        {isRechazado && (
+                          <motion.p
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            className="text-xs text-red-600 text-center font-medium bg-red-50 p-2 rounded"
+                          >
+                            Reenviar para obtener nueva autorización
+                          </motion.p>
                         )}
-                      </button>
+                      </div>
                     </div>
-                  </div>
+                  </motion.div>
                 )
               })}
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         )}
       </main>
     </div>

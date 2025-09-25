@@ -17,7 +17,23 @@ export async function GET() {
 
     const { data, error } = await supabaseAdmin
       .from('articulos')
-      .select('*')
+      .select(`
+        *,
+        estudiantes:articulos_estudiantes(
+          estudiante_id,
+          estudiante:estudiantes(
+            id,
+            nombre,
+            grado,
+            curso,
+            padre:padres(
+              id,
+              nombre,
+              email
+            )
+          )
+        )
+      `)
       .order('fecha', { ascending: false })
 
     console.log('Query result:', { data: data?.length || 0, error })

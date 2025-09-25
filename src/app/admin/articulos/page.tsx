@@ -26,6 +26,17 @@ import {
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 
+interface Estudiante {
+  id: string
+  nombre: string
+  grado: number
+  curso: number
+  padre?: {
+    nombre: string
+    email: string
+  }
+}
+
 interface Articulo {
   id: string
   titulo: string
@@ -35,7 +46,21 @@ interface Articulo {
   autor: string
   fecha: string
   permiso_padre: boolean
-  estudiantes?: any[]
+  estudiantes?: {
+    estudiante_id: string
+    estudiante: Estudiante
+  }[]
+}
+
+interface FormData {
+  titulo: string
+  contenido: string
+  seccion: string
+  multimedia: File[]
+  multimediaExistentes: string[]
+  autor: string
+  permiso_padre: boolean
+  estudiantes: string[]
 }
 
 interface SortableItemProps {
@@ -108,31 +133,35 @@ function SortableItem({ id, media, index, onRemove }: SortableItemProps) {
 }
 
 export default function ArticulosPage() {
-   const { data: session, status } = useSession()
-   const router = useRouter()
-   const { notifications, addNotification, removeNotification } = useNotifications()
-   const [articulos, setArticulos] = useState<Articulo[]>([])
+  const { data: session, status } = useSession()
+  const router = useRouter()
+  const { notifications, addNotification, removeNotification } = useNotifications()
+
+  // Estados principales
+  const [articulos, setArticulos] = useState<Articulo[]>([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [editingArticulo, setEditingArticulo] = useState<Articulo | null>(null)
-  const [formData, setFormData] = useState({
-    titulo: '',
-    contenido: '',
-    seccion: 'portafolios',
-    multimedia: [] as File[],
-    multimediaExistentes: [] as string[],
-    autor: '',
-    permiso_padre: false,
-    estudiantes: [] as string[]
-  })
 
   // Estados para selección de estudiantes
   const [grados, setGrados] = useState<number[]>([])
   const [cursos, setCursos] = useState<number[]>([])
-  const [estudiantesDisponibles, setEstudiantesDisponibles] = useState<any[]>([])
+  const [estudiantesDisponibles, setEstudiantesDisponibles] = useState<Estudiante[]>([])
   const [gradoSeleccionado, setGradoSeleccionado] = useState<number | null>(null)
   const [cursoSeleccionado, setCursoSeleccionado] = useState<number | null>(null)
-  const [estudiantesSeleccionados, setEstudiantesSeleccionados] = useState<any[]>([])
+  const [estudiantesSeleccionados, setEstudiantesSeleccionados] = useState<Estudiante[]>([])
+
+  // Estado del formulario
+  const [formData, setFormData] = useState<FormData>({
+    titulo: '',
+    contenido: '',
+    seccion: 'portafolios',
+    multimedia: [],
+    multimediaExistentes: [],
+    autor: '',
+    permiso_padre: false,
+    estudiantes: []
+  })
 
   // Sensores para drag and drop
   const sensors = useSensors(
@@ -159,8 +188,7 @@ export default function ArticulosPage() {
       const data = await response.json()
 
       if (response.ok) {
-        const articles = data.articles || []
-        setArticulos(articles)
+        setArticulos(data.articles || [])
       } else {
         addNotification('error', 'Error al Cargar Artículos', data.error || 'No se pudieron cargar los artículos')
         setArticulos([])
@@ -225,7 +253,7 @@ export default function ArticulosPage() {
     }
   }
 
-  const handleAgregarEstudiante = (estudiante: any) => {
+  const handleAgregarEstudiante = (estudiante: Estudiante) => {
     if (!estudiantesSeleccionados.find(e => e.id === estudiante.id)) {
       setEstudiantesSeleccionados([...estudiantesSeleccionados, estudiante])
       setFormData({
@@ -416,13 +444,13 @@ export default function ArticulosPage() {
       multimediaExistentes: articulo.multimedia || [], // URLs existentes
       autor: articulo.autor,
       permiso_padre: articulo.permiso_padre,
-      estudiantes: articulo.estudiantes?.map((ae: any) => ae.estudiante_id) || []
+      estudiantes: articulo.estudiantes?.map((ae) => ae.estudiante_id) || []
     })
     setShowForm(true)
 
     // Si hay estudiantes asociados, cargarlos para mostrar
     if (articulo.estudiantes && articulo.estudiantes.length > 0) {
-      setEstudiantesSeleccionados(articulo.estudiantes.map((ae: any) => ae.estudiante))
+      setEstudiantesSeleccionados(articulo.estudiantes.map((ae) => ae.estudiante))
     } else {
       setEstudiantesSeleccionados([])
     }
@@ -456,7 +484,7 @@ export default function ArticulosPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-        <header className="bg-white border-b-4 border-black shadow-lg">
+      <header className="bg-white border-b-4 border-black shadow-lg">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center">
             <div className="flex items-center space-x-6">
@@ -709,28 +737,53 @@ export default function ArticulosPage() {
                   {estudiantesSeleccionados.length > 0 && (
                     <div>
                       <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
-                        Estudiantes Seleccionados ({estudiantesSeleccionados.length})
+                        Estudiantes Relacionados ({estudiantesSeleccionados.length})
                       </label>
-                      <div className="bg-white border-2 border-gray-200 p-4 max-h-40 overflow-y-auto">
-                        <div className="space-y-2">
-                          {estudiantesSeleccionados.map((estudiante) => (
-                            <div key={estudiante.id} className="flex items-center justify-between bg-gray-50 p-2 border border-gray-200">
-                              <div>
-                                <span className="font-medium text-gray-800">{estudiante.nombre}</span>
-                                <span className="text-sm text-gray-600 ml-2">
-                                  {estudiante.grado}°{estudiante.curso} - {estudiante.padre?.nombre}
-                                </span>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {estudiantesSeleccionados.map((estudiante) => (
+                          <div key={estudiante.id} className="bg-white border-2 border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow">
+                            <div className="flex items-start justify-between mb-3">
+                              <div className="flex items-center space-x-3">
+                                <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                  </svg>
+                                </div>
+                                <div>
+                                  <h4 className="font-bold text-gray-800 text-sm">{estudiante.nombre}</h4>
+                                  <p className="text-xs text-gray-600">
+                                    {estudiante.grado}°{estudiante.curso}
+                                  </p>
+                                </div>
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleRemoverEstudiante(estudiante.id)}
-                                className="text-red-600 hover:text-red-800 font-bold"
+                                className="text-red-500 hover:text-red-700 p-1 hover:bg-red-50 rounded transition-colors"
+                                title="Desenlazar estudiante"
                               >
-                                ✕
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
                               </button>
                             </div>
-                          ))}
-                        </div>
+                            <div className="border-t border-gray-100 pt-3">
+                              <div className="flex items-center space-x-2">
+                                <svg className="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                </svg>
+                                <span className="text-xs text-gray-600 font-medium">Acudiente:</span>
+                              </div>
+                              <p className="text-xs text-gray-700 mt-1">{estudiante.padre?.nombre || 'No especificado'}</p>
+                              {estudiante.padre?.email && (
+                                <p className="text-xs text-blue-600 mt-1">{estudiante.padre.email}</p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-3 text-xs text-gray-500 text-center">
+                        Haz clic en la X para desenlazar un estudiante de este artículo
                       </div>
                     </div>
                   )}
