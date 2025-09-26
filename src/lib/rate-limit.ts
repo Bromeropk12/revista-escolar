@@ -1,37 +1,69 @@
 import { Ratelimit } from '@upstash/ratelimit'
-import { redis } from './redis'
+import { getRedis } from './redis'
+
+// Rate limiters con inicialización lazy
+let loginRateLimitInstance: Ratelimit | null = null
+let registerRateLimitInstance: Ratelimit | null = null
+let passwordChangeRateLimitInstance: Ratelimit | null = null
+let apiRateLimitInstance: Ratelimit | null = null
 
 // Rate limiting para login - 5 intentos por minuto
-export const loginRateLimit = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(5, '1 m'),
-  analytics: true,
-  prefix: 'ratelimit:login',
-})
+export const getLoginRateLimit = (): Ratelimit => {
+  if (!loginRateLimitInstance) {
+    loginRateLimitInstance = new Ratelimit({
+      redis: getRedis(),
+      limiter: Ratelimit.slidingWindow(5, '1 m'),
+      analytics: true,
+      prefix: 'ratelimit:login',
+    })
+  }
+  return loginRateLimitInstance
+}
 
 // Rate limiting para registro - 3 intentos por minuto
-export const registerRateLimit = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(3, '1 m'),
-  analytics: true,
-  prefix: 'ratelimit:register',
-})
+export const getRegisterRateLimit = (): Ratelimit => {
+  if (!registerRateLimitInstance) {
+    registerRateLimitInstance = new Ratelimit({
+      redis: getRedis(),
+      limiter: Ratelimit.slidingWindow(3, '1 m'),
+      analytics: true,
+      prefix: 'ratelimit:register',
+    })
+  }
+  return registerRateLimitInstance
+}
 
 // Rate limiting para cambio de contraseña - 3 intentos por hora
-export const passwordChangeRateLimit = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(3, '1 h'),
-  analytics: true,
-  prefix: 'ratelimit:password-change',
-})
+export const getPasswordChangeRateLimit = (): Ratelimit => {
+  if (!passwordChangeRateLimitInstance) {
+    passwordChangeRateLimitInstance = new Ratelimit({
+      redis: getRedis(),
+      limiter: Ratelimit.slidingWindow(3, '1 h'),
+      analytics: true,
+      prefix: 'ratelimit:password-change',
+    })
+  }
+  return passwordChangeRateLimitInstance
+}
 
 // Rate limiting general para API - 100 peticiones por minuto
-export const apiRateLimit = new Ratelimit({
-  redis,
-  limiter: Ratelimit.slidingWindow(100, '1 m'),
-  analytics: true,
-  prefix: 'ratelimit:api',
-})
+export const getApiRateLimit = (): Ratelimit => {
+  if (!apiRateLimitInstance) {
+    apiRateLimitInstance = new Ratelimit({
+      redis: getRedis(),
+      limiter: Ratelimit.slidingWindow(100, '1 m'),
+      analytics: true,
+      prefix: 'ratelimit:api',
+    })
+  }
+  return apiRateLimitInstance
+}
+
+// Para compatibilidad con código existente
+export const loginRateLimit = getLoginRateLimit()
+export const registerRateLimit = getRegisterRateLimit()
+export const passwordChangeRateLimit = getPasswordChangeRateLimit()
+export const apiRateLimit = getApiRateLimit()
 
 // Función helper para obtener IP del cliente
 export function getClientIP(request: Request): string {
