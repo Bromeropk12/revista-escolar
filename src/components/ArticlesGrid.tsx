@@ -83,7 +83,6 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                             quality={95}
                             loading="lazy"
-                            unoptimized
                             onError={(e) => {
                               console.error('Error loading image:', articulo.multimedia[0])
                               e.currentTarget.style.display = 'none'

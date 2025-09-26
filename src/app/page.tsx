@@ -1,15 +1,16 @@
 'use client'
 
-import { useState, useEffect, lazy, Suspense, useMemo, useCallback, memo } from 'react'
-import { supabase } from '@/lib/supabase'
+import { useState, lazy, Suspense, useMemo, memo } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Articulo } from '@/types/articulos'
 import { FadeIn, StaggerContainer, HoverEffect, ArticleSkeletonGrid } from '@/components/animations'
 import AdminHeader from '@/components/AdminHeader'
 import { motion, AnimatePresence } from 'framer-motion'
 import { AiOutlineInstagram, AiOutlineTwitter } from 'react-icons/ai'
 import { SiTiktok } from 'react-icons/si'
+import { useArticles, useArticlesStats } from '@/hooks/useArticles'
+import { Articulo } from '@/types/articulos'
+import Pagination from '@/components/Pagination'
 
 // Lazy load heavy components
 const VideoHero = lazy(() => import('@/components/VideoHero'))
@@ -18,79 +19,22 @@ const SearchSection = lazy(() => import('@/components/SearchSection'))
 const ArticlesGrid = lazy(() => import('@/components/ArticlesGrid'))
 
 const HomePage = memo(function HomePage() {
-   const [articulos, setArticulos] = useState<Articulo[]>([])
-   const [filteredArticulos, setFilteredArticulos] = useState<Articulo[]>([])
-   const [loading, setLoading] = useState(true)
-   const [selectedSeccion, setSelectedSeccion] = useState('todas')
-   const [searchTerm, setSearchTerm] = useState('')
-   const [error, setError] = useState<string | null>(null)
-   const [isMenuOpen, setIsMenuOpen] = useState(false)
+    const [selectedSeccion, setSelectedSeccion] = useState('todas')
+    const [searchTerm, setSearchTerm] = useState('')
+    const [currentPage, setCurrentPage] = useState(1)
+    const [isMenuOpen, setIsMenuOpen] = useState(false)
+    const pageSize = 10
 
-  useEffect(() => {
-    fetchArticulos()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    // Usar React Query para obtener artículos con paginación
+    const { data, isLoading: loading, error } = useArticles(selectedSeccion, searchTerm, currentPage, pageSize)
 
-  useEffect(() => {
-    filterArticulos()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [articulos, selectedSeccion, searchTerm])
+    // Extraer datos de la respuesta paginada
+    const articulos = data?.articles || []
+    const totalCount = data?.totalCount || 0
+    const totalPages = data?.totalPages || 1
 
-  const fetchArticulos = useCallback(async () => {
-    try {
-      let query = supabase
-        .from('articulos')
-        .select('*')
-        .eq('permiso_padre', false) // Solo artículos con permiso aprobado
-        .order('fecha', { ascending: false })
-
-      if (selectedSeccion !== 'todas') {
-        query = query.eq('seccion', selectedSeccion)
-      }
-
-      const { data, error } = await query
-
-      if (error) {
-        console.error('Error fetching articulos:', error)
-        setError('Error al cargar los artículos. Intente recargar la página.')
-        setArticulos([])
-      } else {
-        setArticulos(data || [])
-        setError(null)
-      }
-    } catch (error) {
-      console.error('Unexpected error fetching articles:', error)
-      setArticulos([])
-    } finally {
-      setLoading(false)
-    }
-  }, [selectedSeccion])
-
-  const filterArticulos = useCallback(() => {
-    let filtered = articulos
-
-    // Filtrar por sección
-    if (selectedSeccion !== 'todas') {
-      filtered = filtered.filter(articulo => articulo.seccion === selectedSeccion)
-    }
-
-    // Filtrar por término de búsqueda
-    if (searchTerm.trim()) {
-      const term = searchTerm.toLowerCase()
-      filtered = filtered.filter(articulo =>
-        articulo.titulo.toLowerCase().includes(term) ||
-        articulo.contenido.toLowerCase().includes(term) ||
-        articulo.autor.toLowerCase().includes(term)
-      )
-    }
-
-    setFilteredArticulos(filtered)
-  }, [articulos, selectedSeccion, searchTerm])
-
-  useEffect(() => {
-    fetchArticulos()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSeccion])
+    // Usar React Query para estadísticas
+    const { data: stats } = useArticlesStats()
 
   const secciones = useMemo(() => [
     { value: 'todas', label: 'Todas las Secciones' },
@@ -100,13 +44,13 @@ const HomePage = memo(function HomePage() {
     { value: 'creditos', label: 'Créditos y Reconocimientos' }
   ], [])
 
-  // Memoizar estadísticas calculadas
+  // Memoizar estadísticas calculadas usando datos de React Query
   const statsData = useMemo(() => [
-    { icon: '📚', number: filteredArticulos.length, label: 'Artículos' },
-    { icon: '👥', number: new Set(filteredArticulos.map(a => a.autor)).size, label: 'Autores' },
-    { icon: '📅', number: new Set(filteredArticulos.map(a => new Date(a.fecha).getMonth())).size, label: 'Meses' },
+    { icon: '📚', number: stats?.total || totalCount, label: 'Artículos' },
+    { icon: '👥', number: stats?.authors || new Set(articulos.map((a: Articulo) => a.autor)).size, label: 'Autores' },
+    { icon: '📅', number: stats?.months || new Set(articulos.map((a: Articulo) => new Date(a.fecha).getMonth())).size, label: 'Meses' },
     { icon: '⭐', number: '4.9', label: 'Calificación' }
-  ], [filteredArticulos])
+  ], [stats, articulos, totalCount])
 
   // Memoizar datos de la galería
   const galleryData = useMemo(() => [
@@ -432,17 +376,24 @@ const HomePage = memo(function HomePage() {
             ))}
           </div>
         }>
-          <ArticlesGrid articulos={filteredArticulos} loading={loading} />
+          <ArticlesGrid articulos={articulos} loading={loading} />
         </Suspense>
+
+        {/* Paginación */}
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
 
         {error && (
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-8">
             <p className="font-bold">Error</p>
-            <p>{error}</p>
+            <p>{error.message || 'Error desconocido'}</p>
           </div>
         )}
 
-        {filteredArticulos.length === 0 && !error && (
+        {totalCount === 0 && !error && (
           <motion.div
             className="text-center py-16"
             initial={{ opacity: 0, y: 30 }}

@@ -1,7 +1,5 @@
-'use client'
-
-import { useState, useEffect } from 'react'
-import { useParams } from 'next/navigation'
+import { notFound } from 'next/navigation'
+import { Metadata } from 'next'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -18,83 +16,80 @@ interface Articulo {
   fecha: string
 }
 
-export default function ArticuloDetallePage() {
-  const params = useParams()
-  const [articulo, setArticulo] = useState<Articulo | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+// Función para obtener datos en el servidor
+async function getArticulo(id: string): Promise<Articulo> {
+  const { data, error } = await supabase
+    .from('articulos')
+    .select('*')
+    .eq('id', id)
+    .eq('permiso_padre', false)
+    .single()
 
-  useEffect(() => {
-    if (params.id) {
-      fetchArticulo(params.id as string)
+  if (error || !data) {
+    notFound()
+  }
+
+  return data
+}
+
+// Generar metadata dinámica para SEO
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  try {
+    const { id } = await params
+    const articulo = await getArticulo(id)
+
+    const secciones = {
+      portafolios: 'Portafolios Estudiantiles',
+      experiencias: 'Experiencias Pedagógicas',
+      reflexiones: 'Reflexiones Críticas',
+      creditos: 'Créditos y Agradecimientos'
     }
-  }, [params.id])
 
-  const fetchArticulo = async (id: string) => {
-    try {
-      const { data, error } = await supabase
-        .from('articulos')
-        .select('*')
-        .eq('id', id)
-        .eq('permiso_padre', false)
-        .single()
-
-      if (error) {
-        if (error.code === 'PGRST116') {
-          setError('Artículo no encontrado')
-        } else {
-          setError('Error al cargar el artículo')
-        }
-        console.error('Error fetching articulo:', error)
-      } else {
-        setArticulo(data)
-      }
-    } catch (error) {
-      console.error('Unexpected error:', error)
-      setError('Ocurrió un error inesperado')
-    } finally {
-      setLoading(false)
+    return {
+      title: `${articulo.titulo} | Revista Académica Digital`,
+      description: articulo.contenido.substring(0, 160) + '...',
+      keywords: [
+        'revista académica',
+        'educación',
+        'estudiantes',
+        'talentos',
+        'colegio san francisco',
+        articulo.seccion,
+        articulo.autor
+      ],
+      authors: [{ name: articulo.autor }],
+      openGraph: {
+        title: articulo.titulo,
+        description: articulo.contenido.substring(0, 160) + '...',
+        type: 'article',
+        publishedTime: articulo.fecha,
+        authors: [articulo.autor],
+        section: secciones[articulo.seccion as keyof typeof secciones] || articulo.seccion,
+        tags: [articulo.seccion, articulo.autor],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: articulo.titulo,
+        description: articulo.contenido.substring(0, 160) + '...',
+      },
+    }
+  } catch {
+    return {
+      title: 'Artículo no encontrado | Revista Académica Digital',
+      description: 'El artículo solicitado no fue encontrado.',
     }
   }
+}
+
+export default async function ArticuloDetallePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const articulo = await getArticulo(id)
 
   const secciones = {
     portafolios: 'Portafolios Estudiantiles',
     experiencias: 'Experiencias Pedagógicas',
     reflexiones: 'Reflexiones Críticas',
     creditos: 'Créditos y Agradecimientos'
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
-          <p className="text-gray-600 text-lg font-medium">Cargando artículo...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (error || !articulo) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="max-w-4xl mx-auto py-8 px-4">
-          <div className="bg-red-50 border-2 border-red-600 text-red-700 px-6 py-4 font-bold mb-6">
-            <p className="text-lg">Error al cargar el artículo</p>
-            <p>{error || 'Artículo no encontrado'}</p>
-          </div>
-          <Link
-            href="/"
-            className="inline-flex items-center bg-black hover:bg-gray-800 text-white font-bold py-3 px-6 border-2 border-black transition-all duration-200"
-          >
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Volver a la Revista
-          </Link>
-        </div>
-      </div>
-    )
   }
 
   return (
