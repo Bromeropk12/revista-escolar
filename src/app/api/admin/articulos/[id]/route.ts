@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { extractFilePathFromUrl, deleteFilesFromStorage } from '@/lib/supabase'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -147,13 +148,45 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
   try {
     const { id } = await params
 
-    const { error } = await supabaseAdmin
+    // Primero obtener el artículo para acceder a los archivos multimedia
+    const { data: articulo, error: fetchError } = await supabaseAdmin
+      .from('articulos')
+      .select('multimedia')
+      .eq('id', id)
+      .single()
+
+    if (fetchError) {
+      console.error('Error fetching article:', fetchError)
+      return NextResponse.json({ error: 'Error al obtener artículo' }, { status: 500 })
+    }
+
+    // Si el artículo tiene archivos multimedia, eliminarlos del storage
+    if (articulo?.multimedia && Array.isArray(articulo.multimedia) && articulo.multimedia.length > 0) {
+      try {
+        // Extraer paths de los archivos desde las URLs
+        const filePaths = articulo.multimedia
+          .map((url: string) => extractFilePathFromUrl(url))
+          .filter((path: string | null): path is string => path !== null)
+
+        if (filePaths.length > 0) {
+          console.log('Deleting associated files:', filePaths)
+          await deleteFilesFromStorage(filePaths)
+        }
+      } catch (storageError) {
+        console.error('Error deleting files from storage:', storageError)
+        // No fallar la eliminación del artículo por error en storage
+        // Los archivos huérfanos pueden ser limpiados posteriormente
+      }
+    }
+
+    // Eliminar el artículo de la base de datos
+    const { error: deleteError } = await supabaseAdmin
       .from('articulos')
       .delete()
       .eq('id', id)
 
-    if (error) {
-      console.error('Error deleting article:', error)
+    if (deleteError) {
+      console.error('Error deleting article:', deleteError)
       return NextResponse.json({ error: 'Error al eliminar artículo' }, { status: 500 })
     }
 

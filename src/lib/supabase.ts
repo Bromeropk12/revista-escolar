@@ -17,4 +17,55 @@ export const createSupabaseAdmin = () => {
   return createClient(supabaseUrl, supabaseServiceRoleKey)
 }
 
+/**
+ * Extrae el path del archivo desde una URL pública de Supabase Storage
+ * @param publicUrl URL pública del archivo
+ * @returns Path relativo dentro del bucket o null si no es una URL válida
+ */
+export const extractFilePathFromUrl = (publicUrl: string): string | null => {
+  try {
+    // Las URLs públicas siguen el patrón: https://[project-ref].supabase.co/storage/v1/object/public/files/[path]
+    const url = new URL(publicUrl)
+    const pathParts = url.pathname.split('/storage/v1/object/public/files/')
+
+    if (pathParts.length === 2 && pathParts[1]) {
+      return pathParts[1]
+    }
+
+    return null
+  } catch (error) {
+    console.error('Error extracting file path from URL:', error)
+    return null
+  }
+}
+
+/**
+ * Elimina archivos del Storage de Supabase
+ * @param filePaths Array de paths de archivos a eliminar
+ * @returns Promise que resuelve cuando se completa la eliminación
+ */
+export const deleteFilesFromStorage = async (filePaths: string[]): Promise<void> => {
+  if (!filePaths.length) return
+
+  const supabaseAdmin = createSupabaseAdmin()
+
+  try {
+    console.log('Deleting files from Supabase Storage:', filePaths)
+
+    const { data, error } = await supabaseAdmin.storage
+      .from('files')
+      .remove(filePaths)
+
+    if (error) {
+      console.error('Error deleting files from storage:', error)
+      throw error
+    }
+
+    console.log('Successfully deleted files:', data)
+  } catch (error) {
+    console.error('Failed to delete files from storage:', error)
+    throw error
+  }
+}
+
 export default supabase
