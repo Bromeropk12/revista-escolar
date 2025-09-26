@@ -2,6 +2,8 @@ import NextAuth from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { createClient } from '@supabase/supabase-js'
 import bcrypt from 'bcryptjs'
+import { loginRateLimit, checkRateLimit, getClientIP } from '@/lib/rate-limit'
+import { securityLogger } from '@/lib/security-logger'
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -50,26 +52,54 @@ const authOptions = {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' }
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) {
+          // Log failed login attempt - missing credentials
+          await securityLogger.logLoginFailed(
+            credentials?.email || 'unknown',
+            'missing_credentials',
+            req?.headers?.['x-forwarded-for'] as string,
+            req?.headers?.['user-agent'] as string
+          )
           throw new Error('MISSING_CREDENTIALS')
+        }
+
+        const email = credentials.email.toLowerCase()
+        const clientIP = req?.headers?.['x-forwarded-for'] as string ||
+                        req?.headers?.['x-real-ip'] as string ||
+                        req?.headers?.['x-client-ip'] as string ||
+                        'unknown'
+        const userAgent = req?.headers?.['user-agent'] as string || 'unknown'
+
+        // Check rate limiting
+        const rateLimitResult = await checkRateLimit(loginRateLimit, clientIP, req as any)
+        if (!rateLimitResult.success) {
+          await securityLogger.logRateLimitExceeded(clientIP, clientIP, userAgent)
+          throw new Error('RATE_LIMIT_EXCEEDED')
         }
 
         const { data, error } = await supabaseAdmin
           .from('usuarios')
           .select('*')
-          .eq('email', credentials.email.toLowerCase())
+          .eq('email', email)
           .single()
 
         if (error || !data) {
+          // Log failed login attempt - email not found
+          await securityLogger.logLoginFailed(email, 'email_not_found', clientIP, userAgent)
           throw new Error('EMAIL_NOT_FOUND')
         }
 
         // Verificar la contraseña hasheada con bcrypt
         const isValidPassword = await bcrypt.compare(credentials.password, data.password)
         if (!isValidPassword) {
+          // Log failed login attempt - invalid password
+          await securityLogger.logLoginFailed(email, 'invalid_password', clientIP, userAgent)
           throw new Error('INVALID_PASSWORD')
         }
+
+        // Log successful login
+        await securityLogger.logLoginSuccess(data.id, email, clientIP, userAgent)
 
         // Actualizar último acceso
         await supabaseAdmin
