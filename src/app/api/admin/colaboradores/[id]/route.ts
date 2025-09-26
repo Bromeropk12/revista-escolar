@@ -1,0 +1,69 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth/next'
+import { authOptions } from '@/lib/auth'
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseAdmin = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+)
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const session = await getServerSession(authOptions)
+
+    if (!session || session.user.role !== 'admin') {
+      return NextResponse.json(
+        { error: 'No autorizado' },
+        { status: 401 }
+      )
+    }
+
+    const { id } = params
+
+    // Verificar que el colaborador existe y es admin
+    const { data: colaborador, error: colaboradorError } = await supabaseAdmin
+      .from('usuarios')
+      .select('id, nombre, email, foto_perfil, telefono, fecha_nacimiento, bio, ultimo_acceso, created_at, updated_at')
+      .eq('id', id)
+      .eq('role', 'admin')
+      .single()
+
+    if (colaboradorError || !colaborador) {
+      return NextResponse.json(
+        { error: 'Colaborador no encontrado' },
+        { status: 404 }
+      )
+    }
+
+    // Obtener los últimos 5 procesos (admin_action logs)
+    const { data: logs, error: logsError } = await supabaseAdmin
+      .from('security_logs')
+      .select('event_type, metadata, created_at')
+      .eq('user_id', id)
+      .eq('event_type', 'admin_action')
+      .order('created_at', { ascending: false })
+      .limit(5)
+
+    if (logsError) {
+      console.error('Error fetching logs:', logsError)
+      // No fallar si no hay logs, solo devolver vacío
+    }
+
+    return NextResponse.json({
+      success: true,
+      colaborador,
+      ultimos_procesos: logs || []
+    })
+
+  } catch (error) {
+    console.error('Colaborador profile fetch error:', error)
+    return NextResponse.json(
+      { error: 'Error interno del servidor' },
+      { status: 500 }
+    )
+  }
+}

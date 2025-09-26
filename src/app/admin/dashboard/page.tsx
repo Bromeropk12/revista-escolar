@@ -235,6 +235,31 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* Ver Colaboradores */}
+            <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
+              <div className="p-8">
+                <div className="text-center mb-6">
+                  <div className="bg-gray-100 p-4 rounded-full inline-block mb-4">
+                    <svg className="h-12 w-12 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                    </svg>
+                  </div>
+                  <h3 className="text-xl font-bold text-black mb-2 font-serif">
+                    Ver Colaboradores
+                  </h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">
+                    Administrar y ver perfiles de otros administradores
+                  </p>
+                </div>
+                <button
+                  onClick={() => router.push('/admin/colaboradores')}
+                  className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-6 border-2 border-purple-600 transition-all duration-200 uppercase tracking-wide"
+                >
+                  Ver Colaboradores
+                </button>
+              </div>
+            </div>
+
             {/* Probar Notificaciones */}
             <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
               <div className="p-8">
