@@ -4,6 +4,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import AdminHeader from '@/components/AdminHeader'
 
 interface Colaborador {
@@ -97,6 +98,18 @@ export default function ColaboradoresPage() {
             <p className="text-xl text-gray-700 max-w-2xl mx-auto">
               Gestiona y visualiza los perfiles de los administradores del sistema
             </p>
+          </div>
+
+          <div className="text-center mb-8">
+            <Link
+              href="/admin/dashboard"
+              className="inline-flex items-center bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-3 px-6 border-2 border-transparent hover:border-purple-300 transition-all duration-300 uppercase tracking-wide text-sm rounded-lg shadow-md hover:shadow-lg transform hover:scale-105"
+            >
+              <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              Volver al Dashboard
+            </Link>
           </div>
 
           {error && (

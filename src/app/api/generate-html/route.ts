@@ -110,17 +110,136 @@ function getLogoBase64(): string {
   }
 }
 
-function generateCoverTeasers(articulos: Articulo[]): string {
-  // Solo mostrar información básica sin elementos decorativos
+function generateCoverTeasers(articulos: any[]): string {
   const totalArticulos = articulos.length
   const totalAutores = new Set(articulos.map(a => a.autor)).size
 
+  // Análisis inteligente de contenido
+  const articulosPorSeccion = articulos.reduce((acc: any, articulo: any) => {
+    if (!acc[articulo.seccion]) acc[articulo.seccion] = []
+    acc[articulo.seccion].push(articulo)
+    return acc
+  }, {})
+
+  // Encontrar artículo más reciente por sección
+  const destacadosPorSeccion = Object.entries(articulosPorSeccion).map(([seccion, arts]: any) => {
+    const masReciente = arts.sort((a: any, b: any) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())[0]
+    return { seccion, articulo: masReciente }
+  })
+
+  // Extraer temas principales de los títulos (palabras clave)
+  const palabrasClave = articulos
+    .flatMap((a: any) => a.titulo.toLowerCase().split(/\s+/))
+    .filter((palabra: string) => palabra.length > 4) // Solo palabras significativas
+    .reduce((acc: any, palabra: string) => {
+      acc[palabra] = (acc[palabra] || 0) + 1
+      return acc
+    }, {})
+
+  const temasPrincipales = Object.entries(palabrasClave)
+    .sort(([,a]: any, [,b]: any) => b - a)
+    .slice(0, 3)
+    .map(([tema]: any) => tema.charAt(0).toUpperCase() + tema.slice(1))
+
+  // Contar multimedia disponible
+  const totalMultimedia = articulos.reduce((acc: number, a: any) => acc + (a.multimedia?.length || 0), 0)
+
+  // Estadísticas por sección
+  const statsPorSeccion = Object.entries(articulosPorSeccion).map(([seccion, arts]: any) => ({
+    seccion: seccion.charAt(0).toUpperCase() + seccion.slice(1),
+    cantidad: arts.length,
+    porcentaje: Math.round((arts.length / totalArticulos) * 100)
+  }))
+
+  // Grados representados
+  const gradosUnicos = new Set<number>()
+  articulos.forEach(articulo => {
+    if (articulo.articulos_estudiantes) {
+      articulo.articulos_estudiantes.forEach((ae: any) => {
+        if (ae.estudiantes?.grado) {
+          gradosUnicos.add(ae.estudiantes.grado)
+        }
+      })
+    }
+  })
+  const gradosRepresentados = Array.from(gradosUnicos).sort((a, b) => a - b)
+
   return `
-    <div class="cover-summary">
-      <div class="cover-stats-compact">
-        <span class="stat-compact">${totalArticulos} artículos</span>
-        <span class="stat-compact">${totalAutores} autores</span>
-        <span class="stat-compact">Edición ${new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</span>
+    <div class="cover-layout">
+      <div class="cover-content">
+        <!-- Columna 1 -->
+        <div class="cover-column">
+          <!-- Estadísticas principales -->
+          <div class="cover-stats">
+            <div class="stat-item">
+              <span class="stat-number">${totalArticulos}</span>
+              <span class="stat-label">Artículos</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">${totalAutores}</span>
+              <span class="stat-label">Autores</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number">${totalMultimedia}</span>
+              <span class="stat-label">Multimedia</span>
+            </div>
+          </div>
+
+          <!-- Temas destacados -->
+          <div class="cover-themes">
+            <h3 class="themes-title">Temas Destacados</h3>
+            <div class="themes-list">
+              ${temasPrincipales.map((tema: string) => `<span class="theme-tag">${tema}</span>`).join('')}
+            </div>
+          </div>
+
+          <!-- Estadísticas por sección -->
+          <div class="cover-section-stats">
+            <h3 class="stats-title">Distribución por Secciones</h3>
+            <div class="section-stats-grid">
+              ${statsPorSeccion.map((stat: any) => `
+                <div class="section-stat-item">
+                  <div class="section-name">${stat.seccion}</div>
+                  <div class="section-count">${stat.cantidad} artículos</div>
+                  <div class="section-percentage">${stat.porcentaje}%</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna 2 -->
+        <div class="cover-column">
+          <!-- Artículos destacados por sección -->
+          <div class="cover-highlights">
+            <h3 class="highlights-title">Lo Más Reciente</h3>
+            <div class="highlights-grid">
+              ${destacadosPorSeccion.slice(0, 3).map(({ seccion, articulo }: any) => `
+                <div class="highlight-item">
+                  <div class="highlight-section">${seccion.charAt(0).toUpperCase() + seccion.slice(1)}</div>
+                  <div class="highlight-title">${articulo.titulo.substring(0, 60)}${articulo.titulo.length > 60 ? '...' : ''}</div>
+                  <div class="highlight-author">Por ${articulo.autor}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Grados representados -->
+          ${gradosRepresentados.length > 0 ? `
+            <div class="cover-grades">
+              <h3 class="grades-title">Grados Participantes</h3>
+              <div class="grades-list">
+                ${gradosRepresentados.map((grado: number) => `<span class="grade-badge">${grado}°</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- Información de edición -->
+          <div class="edition-info">
+            <div class="edition-badge">Edición ${new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}</div>
+            <div class="edition-subtitle">Revista Académica Digital</div>
+          </div>
+        </div>
       </div>
     </div>
   `
@@ -132,7 +251,16 @@ export async function GET() {
 
     const { data: articulos, error } = await supabase
       .from('articulos')
-      .select('*')
+      .select(`
+        *,
+        articulos_estudiantes (
+          estudiante_id,
+          estudiantes (
+            grado,
+            curso
+          )
+        )
+      `)
       .eq('permiso_padre', false)
       .order('orden', { ascending: true, nullsFirst: false })
       .order('fecha', { ascending: true })
@@ -167,20 +295,20 @@ export async function GET() {
 
     // Calcular layout dinámico basado en cantidad de artículos
     const totalArticulos = articulos.length
-    let columnas = 3 // default
+    let columnas = 3 // default para PC
 
-    if (totalArticulos <= 3) {
+    if (totalArticulos <= 2) {
       columnas = 1
-    } else if (totalArticulos <= 8) {
+    } else if (totalArticulos <= 6) {
       columnas = 2
-    } else if (totalArticulos <= 15) {
+    } else if (totalArticulos <= 12) {
       columnas = 3
     } else {
       columnas = 4
     }
 
-    // Ajustar espaciado basado en columnas
-    const columnGap = columnas === 1 ? '20px' : columnas === 2 ? '30px' : columnas === 3 ? '40px' : '35px'
+    // Ajustar espaciado basado en columnas para mejor legibilidad
+    const columnGap = columnas === 1 ? '20px' : columnas === 2 ? '25px' : columnas === 3 ? '30px' : '25px'
 
     // Obtener logo como base64
     const logoBase64 = getLogoBase64()
@@ -315,22 +443,267 @@ export async function GET() {
         font-weight: 600;
       }
 
-      .cover-summary {
-        margin-top: 8px;
+      .cover-layout {
+        max-width: 100%;
+        margin: 0 auto;
       }
 
-      .cover-stats-compact {
+      .cover-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+        margin-top: 15px;
+      }
+
+      .cover-column {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .cover-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .stat-item {
+        text-align: center;
+        padding: 15px;
+        background: rgba(255,255,255,0.9);
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .stat-number {
+        display: block;
+        font-family: 'Libre Baskerville', serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: #dc2626;
+        line-height: 1;
+        margin-bottom: 5px;
+      }
+
+      .stat-label {
+        font-family: 'Crimson Text', serif;
+        font-size: 14px;
+        color: #666;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .cover-themes {
+        background: rgba(255,255,255,0.95);
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .themes-title {
+        font-family: 'Libre Baskerville', serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 15px;
+        text-align: center;
+        border-bottom: 2px solid #dc2626;
+        padding-bottom: 8px;
+      }
+
+      .themes-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+
+      .theme-tag {
+        background: #dc2626;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
         font-family: 'Crimson Text', serif;
         font-size: 12px;
+        font-weight: 500;
+        text-transform: capitalize;
+      }
+
+      .cover-highlights {
+        background: rgba(255,255,255,0.95);
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .highlights-title {
+        font-family: 'Libre Baskerville', serif;
+        font-size: 18px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 15px;
+        text-align: center;
+        border-bottom: 2px solid #dc2626;
+        padding-bottom: 8px;
+      }
+
+      .highlights-grid {
+        display: grid;
+        gap: 12px;
+      }
+
+      .highlight-item {
+        padding: 12px;
+        background: #f9f9f9;
+        border-radius: 6px;
+        border-left: 3px solid #dc2626;
+      }
+
+      .highlight-section {
+        font-family: 'Crimson Text', serif;
+        font-size: 11px;
+        color: #dc2626;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+      }
+
+      .highlight-title {
+        font-family: 'Libre Baskerville', serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: #000;
+        line-height: 1.3;
+        margin-bottom: 4px;
+      }
+
+      .highlight-author {
+        font-family: 'Crimson Text', serif;
+        font-size: 11px;
         color: #666;
-        flex-wrap: wrap;
+        font-style: italic;
+      }
+
+      .cover-section-stats {
+        background: rgba(255,255,255,0.95);
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .stats-title {
+        font-family: 'Libre Baskerville', serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 15px;
+        text-align: center;
+        border-bottom: 2px solid #dc2626;
+        padding-bottom: 8px;
+      }
+
+      .section-stats-grid {
+        display: grid;
         gap: 10px;
       }
 
-      .stat-compact {
+      .section-stat-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: #f9f9f9;
+        border-radius: 6px;
+        border-left: 3px solid #dc2626;
+      }
+
+      .section-name {
+        font-family: 'Crimson Text', serif;
+        font-size: 14px;
+        font-weight: 600;
+        color: #000;
+      }
+
+      .section-count {
+        font-family: 'Crimson Text', serif;
+        font-size: 12px;
+        color: #666;
+      }
+
+      .section-percentage {
+        font-family: 'Libre Baskerville', serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: #dc2626;
+      }
+
+      .cover-grades {
+        background: rgba(255,255,255,0.95);
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .grades-title {
+        font-family: 'Libre Baskerville', serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #000;
+        margin-bottom: 15px;
+        text-align: center;
+        border-bottom: 2px solid #dc2626;
+        padding-bottom: 8px;
+      }
+
+      .grades-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+
+      .grade-badge {
+        background: #dc2626;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 15px;
+        font-family: 'Crimson Text', serif;
+        font-size: 12px;
+        font-weight: 600;
+        text-align: center;
+        min-width: 35px;
+      }
+
+      .edition-info {
+        text-align: center;
+        background: rgba(255,255,255,0.95);
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid #e5e7eb;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+
+      .edition-badge {
+        font-family: 'Libre Baskerville', serif;
+        font-size: 16px;
+        font-weight: 700;
+        color: #dc2626;
+        margin-bottom: 8px;
+        display: block;
+      }
+
+      .edition-subtitle {
+        font-family: 'Crimson Text', serif;
+        font-size: 14px;
+        color: #666;
         font-weight: 500;
       }
 
@@ -340,9 +713,11 @@ export async function GET() {
         padding: 50px 40px;
         max-width: 1200px;
         margin: 0 auto;
-        column-count: ${columnas};
-        column-gap: ${columnGap};
-        column-rule: 1px solid #e5e7eb;
+        display: grid;
+        grid-template-columns: repeat(${columnas}, 1fr);
+        gap: ${columnGap};
+        border-left: 1px solid #e5e7eb;
+        border-right: 1px solid #e5e7eb;
       }
 
       .article {
@@ -377,7 +752,7 @@ export async function GET() {
 
       /* Secciones */
       .section-break {
-        column-span: all;
+        grid-column: 1 / -1;
         margin: 40px 0 20px 0;
         border-top: 3px solid #dc2626;
         padding-top: 20px;
@@ -385,7 +760,7 @@ export async function GET() {
       }
 
       .section-header {
-        column-span: all;
+        grid-column: 1 / -1;
         text-align: center;
         margin-bottom: 25px;
         padding: 15px 0;
@@ -646,9 +1021,9 @@ export async function GET() {
 
         .articles-container {
           padding: 0;
-          column-count: ${Math.min(columnas, 3)};
-          column-gap: 20px;
-          column-rule: 1px solid #ccc;
+          grid-template-columns: repeat(${Math.min(columnas, 3)}, 1fr);
+          gap: 20px;
+          border: none;
         }
 
         .article {
@@ -729,8 +1104,17 @@ export async function GET() {
       /* Responsive */
       @media (max-width: 1024px) {
         .articles-container {
-          column-count: ${Math.min(columnas, 2)};
-          column-gap: 30px;
+          grid-template-columns: repeat(${Math.min(columnas, 2)}, 1fr);
+          gap: 30px;
+        }
+
+        .cover-content {
+          grid-template-columns: 1fr 1fr;
+          gap: 20px;
+        }
+
+        .edition-info {
+          grid-column: 1 / -1;
         }
       }
 
@@ -769,18 +1153,53 @@ export async function GET() {
           font-size: 12px;
         }
 
-        .cover-summary {
-          margin-top: 5px;
+        .cover-content {
+          grid-template-columns: 1fr;
+          gap: 15px;
         }
 
-        .cover-stats-compact {
-          font-size: 11px;
-          gap: 8px;
+        .cover-stats {
+          flex-direction: row;
+          justify-content: space-around;
+        }
+
+        .stat-item {
+          flex: 1;
+          padding: 10px;
+        }
+
+        .stat-number {
+          font-size: 24px;
+        }
+
+        .stat-label {
+          font-size: 12px;
+        }
+
+        .cover-themes,
+        .cover-highlights,
+        .edition-info {
+          padding: 15px;
+        }
+
+        .themes-title,
+        .highlights-title {
+          font-size: 16px;
+        }
+
+        .edition-badge {
+          font-size: 14px;
+        }
+
+        .edition-subtitle {
+          font-size: 12px;
         }
 
         .articles-container {
           padding: 20px 15px;
-          column-count: 1;
+          grid-template-columns: 1fr;
+          gap: 20px;
+          border: none;
         }
 
         .article-title {
