@@ -22,17 +22,17 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <motion.div
             key={i}
-            className="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100"
+            className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100"
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: i * 0.1 }}
           >
             <div className="aspect-[16/10] bg-gray-300 animate-pulse"></div>
-            <div className="p-8 space-y-4">
+            <div className="p-6 space-y-4">
               <div className="h-4 bg-gray-300 rounded animate-pulse"></div>
               <div className="h-6 bg-gray-300 rounded animate-pulse"></div>
               <div className="h-4 bg-gray-300 rounded animate-pulse w-3/4"></div>
@@ -49,7 +49,7 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
 
   return (
     <FadeIn delay={0.6}>
-      <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {articulos.map((articulo, index) => (
           <motion.div
             key={articulo.id}
@@ -59,7 +59,7 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
           >
             <HoverEffect>
               <motion.article
-                className="group relative bg-white rounded-3xl shadow-xl hover:shadow-2xl transform transition-all duration-700 overflow-hidden border border-gray-100 cursor-pointer h-[500px]"
+                className="group relative bg-white rounded-2xl shadow-lg hover:shadow-xl transform transition-all duration-700 overflow-hidden border border-gray-100 cursor-pointer h-[500px]"
                 whileHover={{ y: -15, scale: 1.03 }}
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -71,9 +71,9 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                 <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-500/10 to-transparent rounded-full transform -translate-x-12 translate-y-12"></div>
 
                 {/* Multimedia con diseño mejorado */}
-                {articulo.multimedia && articulo.multimedia.length > 0 && (
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-t-3xl">
-                    {articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl">
+                  {articulo.multimedia && articulo.multimedia.length > 0 ? (
+                    articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                       <div className="relative w-full h-full">
                         <Image
                           src={articulo.multimedia[0]}
@@ -151,15 +151,28 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                           <p className="text-sm text-gray-500 font-medium">Contenido académico</p>
                         </motion.div>
                       </div>
-                    )}
-                  </div>
-                )}
+                    )
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-red-50 to-blue-50">
+                      <motion.div
+                        className="text-center"
+                        whileHover={{ rotate: 360 }}
+                        transition={{ duration: 1 }}
+                      >
+                        <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <p className="text-sm text-gray-500 font-medium">Contenido académico</p>
+                      </motion.div>
+                    </div>
+                  )}
+                </div>
 
                 {/* Contenido principal con diseño mejorado */}
-                <div className="relative p-8">
+                <div className="relative p-6">
                   {/* Título con diseño destacado */}
                   <motion.h2
-                    className="text-2xl md:text-3xl font-bold text-black mb-4 font-serif leading-tight line-clamp-2 group-hover:text-red-600 transition-colors duration-300"
+                    className="text-xl md:text-2xl font-bold text-black mb-4 font-serif leading-tight line-clamp-2 group-hover:text-red-600 transition-colors duration-300"
                     whileHover={{ scale: 1.02 }}
                     transition={{ duration: 0.3 }}
                   >
@@ -168,7 +181,7 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
 
                   {/* Extracto con mejor tipografía */}
                   <motion.p
-                    className="text-gray-700 mb-6 line-clamp-3 leading-relaxed text-base"
+                    className="text-gray-700 mb-6 line-clamp-3 leading-relaxed text-sm"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.2 + index * 0.1 }}
@@ -189,7 +202,7 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                         </span>
                       </div>
                       <div>
-                        <p className="text-sm font-semibold text-gray-800">{articulo.autor}</p>
+                        <p className="text-xs font-semibold text-gray-800">{articulo.autor}</p>
                         <p className="text-xs text-gray-500">Autor</p>
                       </div>
                     </motion.div>
@@ -201,7 +214,7 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                     >
                       <Link
                         href={`/${articulo.id}`}
-                        className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-6 py-3 rounded-2xl font-bold text-sm transition-all duration-300 flex items-center space-x-2 shadow-lg hover:shadow-xl"
+                        className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-4 py-2 rounded-2xl font-bold text-sm transition-all duration-300 flex items-center space-x-2 shadow-lg hover:shadow-xl"
                       >
                         <span>Leer más</span>
                         <motion.span
@@ -217,7 +230,7 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
 
                 {/* Efecto de borde animado */}
                 <motion.div
-                  className="absolute inset-0 border-2 border-red-500 rounded-3xl opacity-0 group-hover:opacity-100 pointer-events-none"
+                  className="absolute inset-0 border-2 border-red-500 rounded-2xl opacity-0 group-hover:opacity-100 pointer-events-none"
                   initial={{ scale: 0.95 }}
                   whileHover={{ scale: 1.02 }}
                   transition={{ duration: 0.4 }}
