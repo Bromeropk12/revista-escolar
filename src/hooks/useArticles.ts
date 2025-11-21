@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { supabase } from '@/lib/supabase'
+import { supabase, createSupabaseAdmin } from '@/lib/supabase'
 import { Articulo } from '@/types/articulos'
 
 // Hook para obtener todos los artículos con filtros y paginación
@@ -7,8 +7,22 @@ export function useArticles(seccion: string = 'todas', searchTerm: string = '', 
   return useQuery({
     queryKey: ['articles', seccion, searchTerm, page, pageSize],
     queryFn: async (): Promise<{ articles: Articulo[], totalCount: number, totalPages: number, currentPage: number }> => {
+      // Usar admin client en desarrollo para evitar problemas de RLS
+      const client = process.env.NODE_ENV === 'development' ? createSupabaseAdmin() : supabase
+
+      // Verificar que la tabla existe
+      const { error: testError } = await client
+        .from('articulos')
+        .select('id')
+        .limit(1)
+
+      if (testError) {
+        console.error('La tabla articulos no existe o hay un problema de conexión:', testError)
+        throw new Error('Base de datos no configurada. Ejecuta el script database-setup-complete.sql en Supabase.')
+      }
+
       // Primero obtener el conteo total para la paginación
-      let countQuery = supabase
+      let countQuery = client
         .from('articulos')
         .select('*', { count: 'exact', head: true })
         .eq('permiso_padre', false)
@@ -20,8 +34,9 @@ export function useArticles(seccion: string = 'todas', searchTerm: string = '', 
       const { count: totalCount, error: countError } = await countQuery
 
       if (countError) {
-        console.error('Error counting articles:', countError)
-        throw new Error('Error al contar los artículos')
+        console.error('Error counting articles:', countError, 'Query details:', { seccion, searchTerm })
+        console.error('Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL)
+        throw new Error(`Error al contar los artículos: ${countError.message || 'Unknown error'}`)
       }
 
       // Calcular paginación
@@ -30,7 +45,7 @@ export function useArticles(seccion: string = 'todas', searchTerm: string = '', 
       const to = from + pageSize - 1
 
       // Obtener artículos paginados
-      let query = supabase
+      let query = client
         .from('articulos')
         .select('*')
         .eq('permiso_padre', false)
@@ -76,7 +91,10 @@ export function useArticle(id: string) {
   return useQuery({
     queryKey: ['article', id],
     queryFn: async (): Promise<Articulo | null> => {
-      const { data, error } = await supabase
+      // Usar admin client en desarrollo para evitar problemas de RLS
+      const client = process.env.NODE_ENV === 'development' ? createSupabaseAdmin() : supabase
+
+      const { data, error } = await client
         .from('articulos')
         .select(`
           *,
@@ -121,7 +139,10 @@ export function useArticlesStats() {
   return useQuery({
     queryKey: ['articles-stats'],
     queryFn: async () => {
-      const { data, error } = await supabase
+      // Usar admin client en desarrollo para evitar problemas de RLS
+      const client = process.env.NODE_ENV === 'development' ? createSupabaseAdmin() : supabase
+
+      const { data, error } = await client
         .from('articulos')
         .select('autor, fecha, seccion')
         .eq('permiso_padre', false)

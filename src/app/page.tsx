@@ -19,22 +19,22 @@ const SearchSection = lazy(() => import('@/components/SearchSection'))
 const ArticlesGrid = lazy(() => import('@/components/ArticlesGrid'))
 
 const HomePage = memo(function HomePage() {
-    const [selectedSeccion, setSelectedSeccion] = useState('todas')
-    const [searchTerm, setSearchTerm] = useState('')
-    const [currentPage, setCurrentPage] = useState(1)
-    const [isMenuOpen, setIsMenuOpen] = useState(false)
-    const pageSize = 10
+  const [selectedSeccion, setSelectedSeccion] = useState('todas')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const pageSize = 10
 
-    // Usar React Query para obtener artículos con paginación
-    const { data, isLoading: loading, error } = useArticles(selectedSeccion, searchTerm, currentPage, pageSize)
+  // Usar React Query para obtener artículos con paginación
+  const { data, isLoading: loading, error } = useArticles(selectedSeccion, searchTerm, currentPage, pageSize)
 
-    // Extraer datos de la respuesta paginada
-    const articulos = data?.articles || []
-    const totalCount = data?.totalCount || 0
-    const totalPages = data?.totalPages || 1
+  // Extraer datos de la respuesta paginada
+  const articulos = data?.articles || []
+  const totalCount = data?.totalCount || 0
+  const totalPages = data?.totalPages || 1
 
-    // Usar React Query para estadísticas
-    const { data: stats } = useArticlesStats()
+  // Usar React Query para estadísticas
+  const { data: stats } = useArticlesStats()
 
   const secciones = useMemo(() => [
     { value: 'todas', label: 'Todas las Secciones' },
@@ -456,13 +456,15 @@ const HomePage = memo(function HomePage() {
                   transition={{ duration: 0.2 }}
                 >
                   <HoverEffect>
-                    <Image
-                      src="/logo.jpeg"
-                      alt="Logo Colegio San Francisco IED"
-                      width={80}
-                      height={80}
-                      className="h-20 w-auto mx-auto md:mx-0 mb-6 object-contain filter brightness-0 invert"
-                    />
+                    <div className="bg-white p-2 rounded-xl inline-block mb-6">
+                      <Image
+                        src="/logo.jpeg"
+                        alt="Logo Colegio San Francisco IED"
+                        width={80}
+                        height={80}
+                        className="h-20 w-auto object-contain"
+                      />
+                    </div>
                   </HoverEffect>
                   <motion.h3
                     className="text-3xl font-bold font-serif mb-3"
