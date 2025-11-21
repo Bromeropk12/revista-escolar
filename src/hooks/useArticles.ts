@@ -10,10 +10,11 @@ export function useArticles(seccion: string = 'todas', page: number = 1, pageSiz
       // Usar cliente público de Supabase
       const client = supabase
 
-      // Verificar que la tabla existe
+      // Verificar que la tabla existe y hay acceso
       const { error: testError } = await client
         .from('articulos')
         .select('id')
+        .eq('permiso_padre', false)
         .limit(1)
 
       if (testError) {
@@ -34,7 +35,7 @@ export function useArticles(seccion: string = 'todas', page: number = 1, pageSiz
       const { count: totalCount, error: countError } = await countQuery
 
       if (countError) {
-        console.error('Error counting articles:', countError, 'Query details:', { seccion })
+        console.error('Error counting articles:', JSON.stringify(countError, null, 2), 'Query details:', { seccion })
         console.error('Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL)
         throw new Error(`Error al contar los artículos: ${countError.message || 'Unknown error'}`)
       }
@@ -137,7 +138,7 @@ export function useArticlesStats() {
         .eq('permiso_padre', false)
 
       if (error) {
-        console.error('Error fetching articles stats:', error)
+        console.error('Error fetching articles stats:', JSON.stringify(error, null, 2))
         throw new Error('Error al cargar estadísticas')
       }
 

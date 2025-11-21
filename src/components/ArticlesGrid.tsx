@@ -22,23 +22,30 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <motion.div
             key={i}
-            className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100"
+            className="bg-white rounded-3xl shadow-md overflow-hidden border border-gray-100 h-[580px] flex flex-col"
             initial={{ opacity: 0, y: 50 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: i * 0.1 }}
           >
-            <div className="aspect-[16/10] bg-gray-300 animate-pulse"></div>
-            <div className="p-6 space-y-4">
-              <div className="h-4 bg-gray-300 rounded animate-pulse"></div>
+            <div className="h-[220px] bg-gray-300 animate-pulse flex-shrink-0"></div>
+            <div className="p-7 space-y-5 flex flex-col flex-grow">
+              <div className="h-8 bg-gray-300 rounded animate-pulse"></div>
               <div className="h-6 bg-gray-300 rounded animate-pulse"></div>
               <div className="h-4 bg-gray-300 rounded animate-pulse w-3/4"></div>
-              <div className="flex justify-between items-center pt-4">
-                <div className="w-10 h-10 bg-gray-300 rounded-full animate-pulse"></div>
-                <div className="h-10 bg-gray-300 rounded-2xl animate-pulse w-24"></div>
+              <div className="flex-grow"></div>
+              <div className="flex items-center justify-between pt-5 border-t border-gray-100 mt-auto">
+                <div className="flex items-center space-x-3">
+                  <div className="w-14 h-14 bg-gray-300 rounded-full animate-pulse flex-shrink-0"></div>
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 bg-gray-300 rounded animate-pulse w-24"></div>
+                    <div className="h-2 bg-gray-300 rounded animate-pulse w-16"></div>
+                  </div>
+                </div>
+                <div className="h-11 bg-gray-300 rounded-full animate-pulse w-32"></div>
               </div>
             </div>
           </motion.div>
@@ -49,7 +56,7 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
 
   return (
     <FadeIn delay={0.6}>
-      <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
         {articulos.map((articulo, index) => (
           <motion.div
             key={articulo.id}
@@ -59,19 +66,24 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
           >
             <HoverEffect>
               <motion.article
-                className="group relative bg-white rounded-2xl shadow-lg hover:shadow-xl transform transition-all duration-700 overflow-hidden border border-gray-100 cursor-pointer h-[500px]"
-                whileHover={{ y: -15, scale: 1.03 }}
+                className="group relative bg-gradient-to-br from-white via-white to-gray-50/30 rounded-[28px] shadow-lg hover:shadow-2xl transform transition-all duration-500 overflow-hidden border border-gray-200/60 cursor-pointer flex flex-col h-[580px]"
+                whileHover={{ y: -12, scale: 1.02 }}
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: index * 0.15 }}
                 onClick={() => window.location.href = `/${articulo.id}`}
               >
-                {/* Elementos decorativos de fondo */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-red-500/10 to-transparent rounded-full transform translate-x-16 -translate-y-16"></div>
-                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-blue-500/10 to-transparent rounded-full transform -translate-x-12 translate-y-12"></div>
+                {/* Brillo sutil en la esquina superior */}
+                <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-red-500/10 via-red-400/5 to-transparent rounded-full transform translate-x-24 -translate-y-24 blur-3xl group-hover:from-red-500/15 transition-all duration-700"></div>
 
-                {/* Multimedia con diseño mejorado */}
-                <div className="relative aspect-[16/10] overflow-hidden rounded-t-2xl">
+                {/* Efecto de luz inferior */}
+                <div className="absolute bottom-0 left-0 w-40 h-40 bg-gradient-to-tr from-blue-500/5 via-purple-400/5 to-transparent rounded-full transform -translate-x-20 translate-y-20 blur-2xl"></div>
+
+                {/* Multimedia con diseño premium */}
+                <div className="relative h-[220px] overflow-hidden flex-shrink-0 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
+                  {/* Efecto de brillo en imagen */}
+                  <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
+
                   {articulo.multimedia && articulo.multimedia.length > 0 ? (
                     articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                       <div className="relative w-full h-full">
@@ -79,7 +91,7 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                           src={articulo.multimedia[0]}
                           alt={articulo.titulo}
                           fill
-                          className="object-cover transform transition-all duration-1000 group-hover:scale-110 group-hover:rotate-1"
+                          className="object-cover transform transition-all duration-700 group-hover:scale-110 group-hover:brightness-110"
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                           quality={95}
                           loading="lazy"
@@ -88,39 +100,44 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                             e.currentTarget.style.display = 'none'
                           }}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-500" />
+                        {/* Overlay con gradiente más sofisticado */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-80 group-hover:opacity-50 transition-opacity duration-500" />
 
-                        {/* Overlay con información */}
-                        <div className="absolute bottom-4 left-4 right-4">
-                          <motion.div
-                            className="bg-white/90 backdrop-blur-sm rounded-2xl p-4"
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.3 + index * 0.1 }}
+                        {/* Badge de categoría con glassmorphism */}
+                        <div className="absolute top-5 left-5">
+                          <motion.span
+                            className="inline-flex items-center text-xs font-bold px-4 py-2.5 text-white rounded-full shadow-xl backdrop-blur-md border border-white/20"
+                            style={{ backgroundColor: 'rgba(122, 134, 208, 0.9)' }}
+                            whileHover={{ scale: 1.08, y: -2 }}
+                            transition={{ duration: 0.2, type: "spring", stiffness: 300 }}
                           >
-                            <motion.span
-                              className="inline-block text-xs font-bold px-3 py-1 text-white rounded-full mb-2 shadow-lg"
-                              style={{ backgroundColor: 'rgb(122, 134, 208)' }}
-                              whileHover={{ scale: 1.05 }}
-                              transition={{ duration: 0.2 }}
-                            >
-                              {secciones.find(s => s.value === articulo.seccion)?.label}
-                            </motion.span>
-                            <div className="flex items-center justify-between text-xs text-gray-600">
-                              <span className="font-medium">{articulo.autor}</span>
-                              <span>
-                                {new Date(articulo.fecha).toLocaleDateString('es-ES', {
-                                  day: 'numeric',
-                                  month: 'short',
-                                  year: 'numeric'
-                                })}
-                              </span>
-                            </div>
+                            <span className="w-1.5 h-1.5 bg-white rounded-full mr-2 animate-pulse"></span>
+                            {secciones.find(s => s.value === articulo.seccion)?.label}
+                          </motion.span>
+                        </div>
+
+                        {/* Fecha con diseño mejorado */}
+                        <div className="absolute top-5 right-5">
+                          <motion.div
+                            className="bg-white/95 backdrop-blur-md rounded-xl px-3.5 py-2 shadow-lg border border-gray-100"
+                            whileHover={{ scale: 1.05, y: -2 }}
+                            transition={{ duration: 0.2 }}
+                          >
+                            <p className="text-xs font-bold text-gray-800 flex items-center">
+                              <svg className="w-3.5 h-3.5 mr-1.5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+                              </svg>
+                              {new Date(articulo.fecha).toLocaleDateString('es-ES', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric'
+                              })}
+                            </p>
                           </motion.div>
                         </div>
                       </div>
                     ) : articulo.multimedia[0].match(/\.(mp4|webm|ogg)$/i) ? (
-                      <div className="relative w-full h-full bg-gradient-to-br from-gray-900 to-black flex items-center justify-center">
+                      <div className="relative w-full h-full bg-gradient-to-br from-gray-900 via-black to-gray-900 flex items-center justify-center">
                         <motion.div
                           className="text-center text-white"
                           whileHover={{ scale: 1.05 }}
@@ -129,97 +146,108 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                           <motion.div
                             animate={{ scale: [1, 1.1, 1] }}
                             transition={{ duration: 2, repeat: Infinity }}
-                            className="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center mx-auto mb-4"
+                            className="w-20 h-20 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-2xl"
                           >
-                            <svg className="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <svg className="w-9 h-9 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
                               <path d="M8 5v14l11-7z" />
                             </svg>
                           </motion.div>
-                          <p className="text-sm font-medium">Video disponible</p>
+                          <p className="text-sm font-bold tracking-wide">Video disponible</p>
                         </motion.div>
                       </div>
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 via-gray-50 to-white">
                         <motion.div
                           className="text-center"
                           whileHover={{ rotate: 360 }}
                           transition={{ duration: 1 }}
                         >
-                          <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          <svg className="w-20 h-20 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                           </svg>
-                          <p className="text-sm text-gray-500 font-medium">Contenido académico</p>
+                          <p className="text-sm text-gray-500 font-bold">Contenido académico</p>
                         </motion.div>
                       </div>
                     )
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-red-50 to-blue-50">
+                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-red-50 via-red-25 to-white">
                       <motion.div
                         className="text-center"
                         whileHover={{ rotate: 360 }}
                         transition={{ duration: 1 }}
                       >
-                        <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        <svg className="w-20 h-20 text-red-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                         </svg>
-                        <p className="text-sm text-gray-500 font-medium">Contenido académico</p>
+                        <p className="text-sm text-red-400 font-bold">Contenido académico</p>
                       </motion.div>
                     </div>
                   )}
                 </div>
 
-                {/* Contenido principal con diseño mejorado */}
-                <div className="relative p-6">
-                  {/* Título con diseño destacado */}
+                {/* Contenido principal con espaciado premium */}
+                <div className="relative p-7 flex flex-col flex-grow">
+                  {/* Título con mejor tipografía */}
                   <motion.h2
-                    className="text-xl md:text-2xl font-bold text-black mb-4 font-serif leading-tight line-clamp-2 group-hover:text-red-600 transition-colors duration-300"
-                    whileHover={{ scale: 1.02 }}
+                    className="text-[22px] font-bold text-gray-900 mb-4 font-serif leading-snug line-clamp-2 group-hover:text-red-600 transition-colors duration-300 h-[60px]"
+                    whileHover={{ x: 2 }}
                     transition={{ duration: 0.3 }}
                   >
                     {articulo.titulo}
                   </motion.h2>
 
-                  {/* Extracto con mejor tipografía */}
+                  {/* Extracto con mejor legibilidad */}
                   <motion.p
-                    className="text-gray-700 mb-6 line-clamp-3 leading-relaxed text-sm"
+                    className="text-gray-600 mb-5 line-clamp-3 leading-relaxed text-[15px] h-[66px]"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.2 + index * 0.1 }}
                   >
-                    {articulo.contenido.substring(0, 180)}...
+                    {articulo.contenido.substring(0, 145)}...
                   </motion.p>
 
-                  {/* Información adicional y CTA */}
-                  <div className="flex items-center justify-between pt-6 border-t border-gray-100">
+                  {/* Espaciador flexible */}
+                  <div className="flex-grow"></div>
+
+                  {/* Footer con diseño premium */}
+                  <div className="flex items-center justify-between pt-6 border-t border-gray-200/80 mt-auto gap-4">
                     <motion.div
-                      className="flex items-center space-x-3"
-                      whileHover={{ scale: 1.02 }}
+                      className="flex items-center space-x-3 flex-1 min-w-0"
+                      whileHover={{ scale: 1.03 }}
                       transition={{ duration: 0.2 }}
                     >
-                      <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center">
-                        <span className="text-white text-sm font-bold">
+                      {/* Avatar con gradiente y sombra */}
+                      <div className="w-14 h-14 bg-gradient-to-br from-red-500 via-red-600 to-red-700 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg ring-4 ring-red-100 group-hover:ring-red-200 transition-all duration-300">
+                        <span className="text-white text-lg font-bold">
                           {articulo.autor.charAt(0).toUpperCase()}
                         </span>
                       </div>
-                      <div>
-                        <p className="text-xs font-semibold text-gray-800">{articulo.autor}</p>
-                        <p className="text-xs text-gray-500">Autor</p>
+
+                      {/* Información del autor */}
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-gray-900 truncate mb-0.5">{articulo.autor}</p>
+                        <p className="text-xs text-gray-500 font-medium">Autor del artículo</p>
                       </div>
                     </motion.div>
 
+                    {/* Botón CTA mejorado */}
                     <motion.div
-                      whileHover={{ x: 8, scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      transition={{ duration: 0.2 }}
+                      whileHover={{ x: 6, scale: 1.05 }}
+                      whileTap={{ scale: 0.97 }}
+                      transition={{ duration: 0.2, type: "spring", stiffness: 400 }}
                     >
                       <Link
                         href={`/${articulo.id}`}
-                        className="bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-4 py-2 rounded-2xl font-bold text-sm transition-all duration-300 flex items-center space-x-2 shadow-lg hover:shadow-xl"
+                        className="group/btn relative bg-gradient-to-r from-red-600 via-red-600 to-red-700 hover:from-red-700 hover:via-red-700 hover:to-red-800 text-white px-6 py-3 rounded-full font-bold text-sm transition-all duration-300 flex items-center space-x-2.5 shadow-lg hover:shadow-2xl whitespace-nowrap overflow-hidden"
                       >
-                        <span>Leer más</span>
+                        {/* Efecto de brillo en el botón */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:translate-x-full transition-transform duration-700"></div>
+
+                        <span className="relative z-10">Leer más</span>
                         <motion.span
+                          className="relative z-10"
                           animate={{ x: [0, 4, 0] }}
-                          transition={{ duration: 2, repeat: Infinity }}
+                          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
                         >
                           →
                         </motion.span>
@@ -228,11 +256,18 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                   </div>
                 </div>
 
-                {/* Efecto de borde animado */}
+                {/* Borde animado con gradiente */}
                 <motion.div
-                  className="absolute inset-0 border-2 border-red-500 rounded-2xl opacity-0 group-hover:opacity-100 pointer-events-none"
-                  initial={{ scale: 0.95 }}
-                  whileHover={{ scale: 1.02 }}
+                  className="absolute inset-0 rounded-[28px] opacity-0 group-hover:opacity-100 pointer-events-none"
+                  style={{
+                    background: 'linear-gradient(135deg, rgba(220, 38, 38, 0.4) 0%, rgba(239, 68, 68, 0.3) 50%, rgba(220, 38, 38, 0.4) 100%)',
+                    padding: '2px',
+                    WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                    WebkitMaskComposite: 'xor',
+                    maskComposite: 'exclude'
+                  }}
+                  initial={{ scale: 0.98, opacity: 0 }}
+                  whileHover={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 0.4 }}
                 />
               </motion.article>

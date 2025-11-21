@@ -141,7 +141,7 @@ CREATE POLICY "auth_all_padres" ON padres FOR ALL USING (auth.role() = 'authenti
 CREATE POLICY "auth_all_estudiantes" ON estudiantes FOR ALL USING (auth.role() = 'authenticated');
 
 -- Artículos: público para artículos sin permiso padre, autenticado para todo
-CREATE POLICY "public_read_articulos" ON articulos FOR SELECT USING (permiso_padre = false);
+CREATE POLICY "anon_read_articulos" ON articulos FOR SELECT USING (auth.role() = 'anon' AND permiso_padre = false);
 CREATE POLICY "auth_all_articulos" ON articulos FOR ALL USING (auth.role() = 'authenticated');
 
 -- Relaciones artículo-estudiante: solo autenticados
