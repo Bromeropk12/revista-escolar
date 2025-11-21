@@ -20,13 +20,12 @@ const ArticlesGrid = lazy(() => import('@/components/ArticlesGrid'))
 
 const HomePage = memo(function HomePage() {
   const [selectedSeccion, setSelectedSeccion] = useState('todas')
-  const [searchTerm, setSearchTerm] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const pageSize = 10
 
   // Usar React Query para obtener artículos con paginación
-  const { data, isLoading: loading, error } = useArticles(selectedSeccion, searchTerm, currentPage, pageSize)
+  const { data, isLoading: loading, error } = useArticles(selectedSeccion, currentPage, pageSize)
 
   // Extraer datos de la respuesta paginada
   const articulos = data?.articles || []
@@ -344,9 +343,7 @@ const HomePage = memo(function HomePage() {
           </div>
         }>
           <SearchSection
-            searchTerm={searchTerm}
             selectedSeccion={selectedSeccion}
-            onSearchChange={setSearchTerm}
             onSeccionChange={setSelectedSeccion}
           />
         </Suspense>
@@ -410,7 +407,7 @@ const HomePage = memo(function HomePage() {
                 </svg>
               </motion.div>
               <p className="text-gray-700 text-xl font-medium">
-                {searchTerm ? 'No se encontraron artículos que coincidan con tu búsqueda.' : 'No hay artículos disponibles en esta sección.'}
+                No hay artículos disponibles en esta sección.
               </p>
               <motion.p
                 className="text-gray-500 mt-4"

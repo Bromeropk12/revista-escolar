@@ -1,11 +1,10 @@
 -- =====================================================
--- SCRIPT COMPLETO PARA CONFIGURAR LA BASE DE DATOS
--- Sistema de Revista Escolar con Permisos de Padres
--- Y Sistema de Perfil Completo para Administradores
+-- CONFIGURACIÓN DE BASE DE DATOS - REVISTA ESCOLAR
+-- Script optimizado para deployment rápido
 -- =====================================================
 
 -- =====================================================
--- PASO 1: CREAR TABLAS BASE
+-- TABLAS PRINCIPALES
 -- =====================================================
 
 -- Tabla de padres
@@ -61,10 +60,6 @@ CREATE TABLE IF NOT EXISTS articulos (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- =====================================================
--- PASO 2: MIGRACIÓN PARA SISTEMA DE PERMISOS
--- =====================================================
-
 -- Relaciona artículos con estudiantes específicos
 CREATE TABLE IF NOT EXISTS articulos_estudiantes (
     id SERIAL PRIMARY KEY,
@@ -74,7 +69,7 @@ CREATE TABLE IF NOT EXISTS articulos_estudiantes (
     UNIQUE(articulo_id, estudiante_id)
 );
 
--- Registra solicitudes de permiso individuales
+-- Sistema de permisos de padres
 CREATE TABLE IF NOT EXISTS permisos_padres (
     id SERIAL PRIMARY KEY,
     articulo_id UUID NOT NULL REFERENCES articulos(id) ON DELETE CASCADE,
@@ -89,115 +84,7 @@ CREATE TABLE IF NOT EXISTS permisos_padres (
     UNIQUE(articulo_id, estudiante_id, padre_id)
 );
 
--- =====================================================
--- PASO 3: ÍNDICES PARA OPTIMIZACIÓN
--- =====================================================
-
-CREATE INDEX IF NOT EXISTS idx_usuarios_email ON usuarios(email);
-CREATE INDEX IF NOT EXISTS idx_padres_email ON padres(email);
-CREATE INDEX IF NOT EXISTS idx_estudiantes_padre ON estudiantes(padre_id);
-CREATE INDEX IF NOT EXISTS idx_estudiantes_grado_curso ON estudiantes(grado, curso);
-CREATE INDEX IF NOT EXISTS idx_articulos_fecha ON articulos(fecha);
-CREATE INDEX IF NOT EXISTS idx_articulos_estudiantes_articulo ON articulos_estudiantes(articulo_id);
-CREATE INDEX IF NOT EXISTS idx_articulos_estudiantes_estudiante ON articulos_estudiantes(estudiante_id);
-CREATE INDEX IF NOT EXISTS idx_permisos_padres_articulo ON permisos_padres(articulo_id);
-CREATE INDEX IF NOT EXISTS idx_permisos_padres_estudiante ON permisos_padres(estudiante_id);
-CREATE INDEX IF NOT EXISTS idx_permisos_padres_padre ON permisos_padres(padre_id);
-CREATE INDEX IF NOT EXISTS idx_permisos_padres_estado ON permisos_padres(estado);
-
--- =====================================================
--- PASO 4: HABILITAR RLS (Row Level Security)
--- =====================================================
-
--- Habilitar RLS en todas las tablas
-ALTER TABLE usuarios ENABLE ROW LEVEL SECURITY;
-ALTER TABLE padres ENABLE ROW LEVEL SECURITY;
-ALTER TABLE estudiantes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE articulos ENABLE ROW LEVEL SECURITY;
-ALTER TABLE articulos_estudiantes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE permisos_padres ENABLE ROW LEVEL SECURITY;
-
--- Políticas básicas para desarrollo (permitir todo para usuarios autenticados)
--- Nota: En producción, crear políticas más restrictivas
-
--- Políticas para usuarios - permitir acceso sin autenticación para login
-CREATE POLICY "Enable read access for anon users on usuarios" ON usuarios
-FOR SELECT USING (auth.role() = 'anon');
-
-CREATE POLICY "Enable insert for anon users on usuarios" ON usuarios
-FOR INSERT WITH CHECK (auth.role() = 'anon');
-
-CREATE POLICY "Enable all operations for authenticated users on usuarios" ON usuarios
-FOR ALL USING (auth.role() = 'authenticated');
-
--- Políticas para padres
-CREATE POLICY "Enable read access for authenticated users on padres" ON padres
-FOR SELECT USING (auth.role() = 'authenticated');
-
-CREATE POLICY "Enable insert for authenticated users on padres" ON padres
-FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-
-CREATE POLICY "Enable update for authenticated users on padres" ON padres
-FOR UPDATE USING (auth.role() = 'authenticated');
-
--- Políticas para estudiantes
-CREATE POLICY "Enable all operations for authenticated users on estudiantes" ON estudiantes
-FOR ALL USING (auth.role() = 'authenticated');
-
--- Políticas para artículos
-CREATE POLICY "Enable read access for all users on articulos" ON articulos
-FOR SELECT USING (permiso_padre = false OR auth.role() = 'authenticated');
-
-CREATE POLICY "Enable all operations for authenticated users on articulos" ON articulos
-FOR ALL USING (auth.role() = 'authenticated');
-
--- Políticas para relaciones artículo-estudiante
-CREATE POLICY "Enable all operations for authenticated users on articulos_estudiantes" ON articulos_estudiantes
-FOR ALL USING (auth.role() = 'authenticated');
-
--- Políticas para permisos de padres
-CREATE POLICY "Enable all operations for authenticated users on permisos_padres" ON permisos_padres
-FOR ALL USING (auth.role() = 'authenticated');
-
--- =====================================================
--- PASO 5: FUNCIONES Y TRIGGERS
--- =====================================================
-
--- Función para actualizar updated_at
-CREATE OR REPLACE FUNCTION update_updated_at_column()
-RETURNS TRIGGER AS $$
-BEGIN
-    NEW.updated_at = NOW();
-    RETURN NEW;
-END;
-$$ language 'plpgsql' SET search_path = public;
-
--- Triggers para updated_at
-CREATE TRIGGER update_usuarios_updated_at
-    BEFORE UPDATE ON usuarios
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE TRIGGER update_padres_updated_at
-    BEFORE UPDATE ON padres
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE TRIGGER update_estudiantes_updated_at
-    BEFORE UPDATE ON estudiantes
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE TRIGGER update_articulos_updated_at
-    BEFORE UPDATE ON articulos
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
-CREATE TRIGGER update_permisos_padres_updated_at
-    BEFORE UPDATE ON permisos_padres
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
--- =====================================================
--- PASO 6: TABLA PARA HISTORIAL DE RECORDATORIOS
--- =====================================================
-
--- Tabla para almacenar el historial de envíos de recordatorios
+-- Historial de recordatorios enviados
 CREATE TABLE IF NOT EXISTS recordatorios_enviados (
     id SERIAL PRIMARY KEY,
     permiso_id INTEGER NOT NULL REFERENCES permisos_padres(id) ON DELETE CASCADE,
@@ -208,93 +95,88 @@ CREATE TABLE IF NOT EXISTS recordatorios_enviados (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Índices para optimización
+-- =====================================================
+-- ÍNDICES DE OPTIMIZACIÓN
+-- =====================================================
+
+CREATE INDEX IF NOT EXISTS idx_usuarios_email ON usuarios(email);
+CREATE INDEX IF NOT EXISTS idx_padres_email ON padres(email);
+CREATE INDEX IF NOT EXISTS idx_estudiantes_padre ON estudiantes(padre_id);
+CREATE INDEX IF NOT EXISTS idx_estudiantes_grado_curso ON estudiantes(grado, curso);
+CREATE INDEX IF NOT EXISTS idx_articulos_fecha ON articulos(fecha);
+CREATE INDEX IF NOT EXISTS idx_articulos_permiso ON articulos(permiso_padre);
+CREATE INDEX IF NOT EXISTS idx_articulos_estudiantes_articulo ON articulos_estudiantes(articulo_id);
+CREATE INDEX IF NOT EXISTS idx_articulos_estudiantes_estudiante ON articulos_estudiantes(estudiante_id);
+CREATE INDEX IF NOT EXISTS idx_permisos_padres_articulo ON permisos_padres(articulo_id);
+CREATE INDEX IF NOT EXISTS idx_permisos_padres_estudiante ON permisos_padres(estudiante_id);
+CREATE INDEX IF NOT EXISTS idx_permisos_padres_padre ON permisos_padres(padre_id);
+CREATE INDEX IF NOT EXISTS idx_permisos_padres_estado ON permisos_padres(estado);
 CREATE INDEX IF NOT EXISTS idx_recordatorios_permiso ON recordatorios_enviados(permiso_id);
 CREATE INDEX IF NOT EXISTS idx_recordatorios_fecha ON recordatorios_enviados(fecha_envio);
-CREATE INDEX IF NOT EXISTS idx_recordatorios_tipo ON recordatorios_enviados(tipo);
 
--- Habilitar RLS
+-- =====================================================
+-- ROW LEVEL SECURITY (RLS)
+-- =====================================================
+
+-- Habilitar RLS en todas las tablas
+ALTER TABLE usuarios ENABLE ROW LEVEL SECURITY;
+ALTER TABLE padres ENABLE ROW LEVEL SECURITY;
+ALTER TABLE estudiantes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE articulos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE articulos_estudiantes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE permisos_padres ENABLE ROW LEVEL SECURITY;
 ALTER TABLE recordatorios_enviados ENABLE ROW LEVEL SECURITY;
 
 -- Políticas de seguridad
-CREATE POLICY "Enable all operations for authenticated users on recordatorios_enviados" ON recordatorios_enviados
-FOR ALL USING (auth.role() = 'authenticated');
 
--- Trigger para updated_at (aunque no tenemos updated_at en esta tabla, mantenemos consistencia)
-CREATE TRIGGER update_recordatorios_enviados_created_at
-    BEFORE INSERT ON recordatorios_enviados
-    FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
--- =====================================================
--- PASO 6.5: TABLA PARA LOGS DE SEGURIDAD
--- =====================================================
+-- Usuarios: acceso público para login, autenticado para todo lo demás
+CREATE POLICY "anon_read_usuarios" ON usuarios FOR SELECT USING (auth.role() = 'anon');
+CREATE POLICY "anon_insert_usuarios" ON usuarios FOR INSERT WITH CHECK (auth.role() = 'anon');
+CREATE POLICY "auth_all_usuarios" ON usuarios FOR ALL USING (auth.role() = 'authenticated');
 
--- Tabla para almacenar logs de eventos de seguridad
-CREATE TABLE IF NOT EXISTS security_logs (
-    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
-    event_type VARCHAR(50) NOT NULL CHECK (event_type IN (
-        'login_success', 'login_failed', 'logout', 'password_change',
-        'password_reset_request', 'password_reset_complete', 'account_locked',
-        'suspicious_activity', 'rate_limit_exceeded', 'admin_action'
-    )),
-    user_id UUID REFERENCES usuarios(id) ON DELETE SET NULL,
-    email VARCHAR(255),
-    ip_address INET,
-    user_agent TEXT,
-    metadata JSONB DEFAULT '{}',
-    severity VARCHAR(20) DEFAULT 'info' CHECK (severity IN ('low', 'medium', 'high', 'critical')),
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
+-- Padres: solo usuarios autenticados
+CREATE POLICY "auth_all_padres" ON padres FOR ALL USING (auth.role() = 'authenticated');
 
--- Índices para optimización de logs de seguridad
-CREATE INDEX IF NOT EXISTS idx_security_logs_event_type ON security_logs(event_type);
-CREATE INDEX IF NOT EXISTS idx_security_logs_user_id ON security_logs(user_id);
-CREATE INDEX IF NOT EXISTS idx_security_logs_email ON security_logs(email);
-CREATE INDEX IF NOT EXISTS idx_security_logs_created_at ON security_logs(created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_security_logs_ip_address ON security_logs(ip_address);
-CREATE INDEX IF NOT EXISTS idx_security_logs_severity ON security_logs(severity);
+-- Estudiantes: solo usuarios autenticados
+CREATE POLICY "auth_all_estudiantes" ON estudiantes FOR ALL USING (auth.role() = 'authenticated');
 
--- Habilitar RLS
-ALTER TABLE security_logs ENABLE ROW LEVEL SECURITY;
+-- Artículos: público para artículos sin permiso padre, autenticado para todo
+CREATE POLICY "public_read_articulos" ON articulos FOR SELECT USING (permiso_padre = false);
+CREATE POLICY "auth_all_articulos" ON articulos FOR ALL USING (auth.role() = 'authenticated');
 
--- Políticas de seguridad - solo administradores pueden leer logs
-CREATE POLICY "Enable read access for admin users on security_logs" ON security_logs
-FOR SELECT USING (
-    auth.role() = 'authenticated' AND
-    EXISTS (SELECT 1 FROM usuarios WHERE id = auth.uid() AND role = 'admin')
-);
+-- Relaciones artículo-estudiante: solo autenticados
+CREATE POLICY "auth_all_articulos_estudiantes" ON articulos_estudiantes FOR ALL USING (auth.role() = 'authenticated');
 
-CREATE POLICY "Enable insert for authenticated users on security_logs" ON security_logs
-FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+-- Permisos de padres: solo autenticados
+CREATE POLICY "auth_all_permisos_padres" ON permisos_padres FOR ALL USING (auth.role() = 'authenticated');
 
--- Políticas para usuarios autenticados (solo pueden insertar sus propios logs)
-CREATE POLICY "Users can insert their own security logs" ON security_logs
-FOR INSERT WITH CHECK (auth.uid() = user_id OR user_id IS NULL);
+-- Recordatorios: solo autenticados
+CREATE POLICY "auth_all_recordatorios" ON recordatorios_enviados FOR ALL USING (auth.role() = 'authenticated');
 
 -- =====================================================
--- PASO 8: CONFIGURACIÓN DE STORAGE (INSTRUCCIONES)
+-- FUNCIONES Y TRIGGERS
 -- =====================================================
 
--- INSTRUCCIONES PARA CONFIGURAR STORAGE EN SUPABASE DASHBOARD:
---
--- 1. Ir a Storage en el Dashboard de Supabase
--- 2. Crear un nuevo bucket llamado 'profile-photos'
--- 3. Marcar como "Public bucket"
--- 4. Crear las siguientes políticas en SQL Editor:
+-- Función para actualizar updated_at automáticamente
+CREATE OR REPLACE FUNCTION update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ language 'plpgsql';
 
--- CREATE POLICY "Profile photos are publicly accessible" ON storage.objects
--- FOR SELECT USING (bucket_id = 'profile-photos');
---
--- CREATE POLICY "Users can upload their own profile photos" ON storage.objects
--- FOR INSERT WITH CHECK (bucket_id = 'profile-photos' AND auth.uid()::text = (storage.foldername(name))[1]);
---
--- CREATE POLICY "Users can update their own profile photos" ON storage.objects
--- FOR UPDATE USING (bucket_id = 'profile-photos' AND auth.uid()::text = (storage.foldername(name))[1]);
---
--- CREATE POLICY "Users can delete their own profile photos" ON storage.objects
--- FOR DELETE USING (bucket_id = 'profile-photos' AND auth.uid()::text = (storage.foldername(name))[1]);
+-- Triggers para mantener updated_at actualizado
+CREATE TRIGGER update_usuarios_updated_at BEFORE UPDATE ON usuarios FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_padres_updated_at BEFORE UPDATE ON padres FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_estudiantes_updated_at BEFORE UPDATE ON estudiantes FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_articulos_updated_at BEFORE UPDATE ON articulos FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_permisos_padres_updated_at BEFORE UPDATE ON permisos_padres FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+
 
 -- =====================================================
--- PASO 9: VERIFICACIÓN FINAL
+-- VERIFICACIÓN Y ESTADÍSTICAS
 -- =====================================================
 
 SELECT
@@ -303,9 +185,18 @@ SELECT
     (SELECT COUNT(*) FROM padres) as total_padres,
     (SELECT COUNT(*) FROM estudiantes) as total_estudiantes,
     (SELECT COUNT(*) FROM articulos) as total_articulos,
+    (SELECT COUNT(*) FROM articulos WHERE permiso_padre = false) as articulos_publicos,
     (SELECT COUNT(*) FROM articulos_estudiantes) as total_articulos_estudiantes,
     (SELECT COUNT(*) FROM permisos_padres) as total_permisos,
     (SELECT COUNT(*) FROM recordatorios_enviados) as total_recordatorios;
+
+SELECT
+    'Artículos por sección' as info,
+    seccion,
+    COUNT(*) as cantidad,
+    COUNT(CASE WHEN permiso_padre = false THEN 1 END) as publicos
+FROM articulos
+GROUP BY seccion;
 
 SELECT
     'Permisos por estado' as info,
@@ -314,14 +205,4 @@ SELECT
 FROM permisos_padres
 GROUP BY estado;
 
-SELECT
-    'Campos de perfil de usuarios' as info,
-    column_name,
-    data_type,
-    is_nullable
-FROM information_schema.columns
-WHERE table_name = 'usuarios'
-AND column_name IN ('foto_perfil', 'telefono', 'fecha_nacimiento', 'bio', 'ultimo_acceso')
-ORDER BY ordinal_position;
-
-SELECT '✅ BASE DE DATOS CONFIGURADA COMPLETAMENTE - Sistema de revista escolar con perfil de administradores listo para usar' as resultado_final;
+SELECT '✅ BASE DE DATOS CONFIGURADA COMPLETAMENTE - Sistema de revista escolar listo para usar' as resultado_final;

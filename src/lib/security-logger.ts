@@ -27,6 +27,17 @@ export interface SecurityLogData {
 class SecurityLogger {
   private async logToDatabase(logData: SecurityLogData): Promise<void> {
     try {
+      // Check if security_logs table exists by attempting a simple query
+      const { error: testError } = await supabase
+        .from('security_logs')
+        .select('id')
+        .limit(1)
+
+      // If table doesn't exist, skip database logging
+      if (testError && testError.code === '42P01') { // PostgreSQL table doesn't exist error
+        return // Silently skip - security logging is optional
+      }
+
       const { error } = await supabase
         .from('security_logs')
         .insert({
@@ -139,9 +150,9 @@ class SecurityLogger {
   // Helper to extract request info
   extractRequestInfo(request: Request): { ipAddress: string; userAgent: string } {
     const ipAddress = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-                     request.headers.get('x-real-ip') ||
-                     request.headers.get('x-client-ip') ||
-                     'unknown'
+      request.headers.get('x-real-ip') ||
+      request.headers.get('x-client-ip') ||
+      'unknown'
 
     const userAgent = request.headers.get('user-agent') || 'unknown'
 

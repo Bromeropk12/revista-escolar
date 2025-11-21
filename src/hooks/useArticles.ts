@@ -1,14 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
-import { supabase, createSupabaseAdmin } from '@/lib/supabase'
+import { supabase } from '@/lib/supabase'
 import { Articulo } from '@/types/articulos'
 
 // Hook para obtener todos los artículos con filtros y paginación
-export function useArticles(seccion: string = 'todas', searchTerm: string = '', page: number = 1, pageSize: number = 10) {
+export function useArticles(seccion: string = 'todas', page: number = 1, pageSize: number = 10) {
   return useQuery({
-    queryKey: ['articles', seccion, searchTerm, page, pageSize],
+    queryKey: ['articles', seccion, page, pageSize],
     queryFn: async (): Promise<{ articles: Articulo[], totalCount: number, totalPages: number, currentPage: number }> => {
-      // Usar admin client en desarrollo para evitar problemas de RLS
-      const client = process.env.NODE_ENV === 'development' ? createSupabaseAdmin() : supabase
+      // Usar cliente público de Supabase
+      const client = supabase
 
       // Verificar que la tabla existe
       const { error: testError } = await client
@@ -34,7 +34,7 @@ export function useArticles(seccion: string = 'todas', searchTerm: string = '', 
       const { count: totalCount, error: countError } = await countQuery
 
       if (countError) {
-        console.error('Error counting articles:', countError, 'Query details:', { seccion, searchTerm })
+        console.error('Error counting articles:', countError, 'Query details:', { seccion })
         console.error('Supabase URL:', process.env.NEXT_PUBLIC_SUPABASE_URL)
         throw new Error(`Error al contar los artículos: ${countError.message || 'Unknown error'}`)
       }
@@ -63,19 +63,8 @@ export function useArticles(seccion: string = 'todas', searchTerm: string = '', 
         throw new Error('Error al cargar los artículos')
       }
 
-      // Filtrar por término de búsqueda si existe
-      let filteredData = data || []
-      if (searchTerm.trim()) {
-        const term = searchTerm.toLowerCase()
-        filteredData = filteredData.filter(articulo =>
-          articulo.titulo.toLowerCase().includes(term) ||
-          articulo.contenido.toLowerCase().includes(term) ||
-          articulo.autor.toLowerCase().includes(term)
-        )
-      }
-
       return {
-        articles: filteredData,
+        articles: data || [],
         totalCount: totalCount || 0,
         totalPages: totalPages,
         currentPage: page
@@ -91,8 +80,8 @@ export function useArticle(id: string) {
   return useQuery({
     queryKey: ['article', id],
     queryFn: async (): Promise<Articulo | null> => {
-      // Usar admin client en desarrollo para evitar problemas de RLS
-      const client = process.env.NODE_ENV === 'development' ? createSupabaseAdmin() : supabase
+      // Usar cliente público de Supabase
+      const client = supabase
 
       const { data, error } = await client
         .from('articulos')
@@ -139,8 +128,8 @@ export function useArticlesStats() {
   return useQuery({
     queryKey: ['articles-stats'],
     queryFn: async () => {
-      // Usar admin client en desarrollo para evitar problemas de RLS
-      const client = process.env.NODE_ENV === 'development' ? createSupabaseAdmin() : supabase
+      // Usar cliente público de Supabase
+      const client = supabase
 
       const { data, error } = await client
         .from('articulos')

@@ -4,16 +4,12 @@ import { motion } from 'framer-motion'
 import { FadeIn, StaggerContainer, HoverEffect } from './animations'
 
 interface SearchSectionProps {
-  searchTerm: string
   selectedSeccion: string
-  onSearchChange: (term: string) => void
   onSeccionChange: (seccion: string) => void
 }
 
 export default function SearchSection({
-  searchTerm,
   selectedSeccion,
-  onSearchChange,
   onSeccionChange
 }: SearchSectionProps) {
   const secciones = [
@@ -84,8 +80,8 @@ export default function SearchSection({
                 <HoverEffect key={seccion.value}>
                   <motion.div
                     className={`relative p-6 rounded-3xl border-2 transition-all duration-500 cursor-pointer overflow-hidden ${selectedSeccion === seccion.value
-                        ? `bg-gradient-to-br ${seccion.gradient} text-white border-transparent shadow-2xl scale-105`
-                        : `${seccion.bgColor} border-gray-200 hover:border-red-300 hover:shadow-xl`
+                      ? `bg-gradient-to-br ${seccion.gradient} text-white border-transparent shadow-2xl scale-105`
+                      : `${seccion.bgColor} border-gray-200 hover:border-red-300 hover:shadow-xl`
                       }`}
                     onClick={() => onSeccionChange(seccion.value)}
                     whileHover={{

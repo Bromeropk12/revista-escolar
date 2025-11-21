@@ -39,18 +39,28 @@ export async function GET(
       )
     }
 
-    // Obtener los últimos 5 procesos (admin_action logs)
-    const { data: logs, error: logsError } = await supabaseAdmin
-      .from('security_logs')
-      .select('event_type, metadata, created_at')
-      .eq('user_id', id)
-      .eq('event_type', 'admin_action')
-      .order('created_at', { ascending: false })
-      .limit(5)
+    // Obtener los últimos 5 procesos (admin_action logs) - opcional si no existe tabla
+    let logs: any[] = []
+    try {
+      const { data: logsData, error: logsError } = await supabaseAdmin
+        .from('security_logs')
+        .select('event_type, metadata, created_at')
+        .eq('user_id', id)
+        .eq('event_type', 'admin_action')
+        .order('created_at', { ascending: false })
+        .limit(5)
 
-    if (logsError) {
-      console.error('Error fetching logs:', logsError)
-      // No fallar si no hay logs, solo devolver vacío
+      if (logsError) {
+        // Si la tabla no existe, continuar sin logs
+        if (logsError.code !== '42P01') { // No es error de tabla inexistente
+          console.error('Error fetching logs:', logsError)
+        }
+      } else {
+        logs = logsData || []
+      }
+    } catch (error) {
+      // Silently continue if security_logs table doesn't exist
+      console.warn('Security logs not available:', error)
     }
 
     return NextResponse.json({
