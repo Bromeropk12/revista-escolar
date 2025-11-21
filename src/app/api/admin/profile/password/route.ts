@@ -3,7 +3,6 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { createClient } from '@supabase/supabase-js'
 import bcrypt from 'bcryptjs'
-import { passwordChangeRateLimit, checkRateLimit } from '@/lib/rate-limit'
 import { validatePassword } from '@/lib/password-policy'
 import { securityLogger } from '@/lib/security-logger'
 
@@ -25,20 +24,10 @@ export async function PUT(request: NextRequest) {
 
     // Extraer información del cliente para logging
     const clientIP = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-                     request.headers.get('x-real-ip') ||
-                     request.headers.get('x-client-ip') ||
-                     'unknown'
+      request.headers.get('x-real-ip') ||
+      request.headers.get('x-client-ip') ||
+      'unknown'
     const userAgent = request.headers.get('user-agent') || 'unknown'
-
-    // Rate limiting para cambio de contraseña
-    const rateLimitResult = await checkRateLimit(passwordChangeRateLimit, session.user.id, request)
-    if (!rateLimitResult.success) {
-      await securityLogger.logRateLimitExceeded(session.user.id, clientIP, userAgent)
-      return NextResponse.json(
-        { error: 'Demasiados intentos de cambio de contraseña. Inténtalo más tarde.' },
-        { status: 429 }
-      )
-    }
 
     const body = await request.json()
     const { currentPassword, newPassword } = body

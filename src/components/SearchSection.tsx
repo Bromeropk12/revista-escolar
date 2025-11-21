@@ -68,43 +68,6 @@ export default function SearchSection({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.4 }}
         >
-          {/* Campo de búsqueda */}
-          <div className="text-center mb-10">
-            <motion.h2
-              className="text-3xl md:text-4xl font-bold text-black mb-6 font-serif"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.5 }}
-            >
-              Descubre Nuestro Contenido
-            </motion.h2>
-            <div className="max-w-2xl mx-auto">
-              <motion.div
-                className="relative"
-                whileHover={{ scale: 1.02 }}
-                transition={{ duration: 0.2 }}
-              >
-                <motion.input
-                  type="text"
-                  placeholder="Buscar artículos, autores, temas..."
-                  value={searchTerm}
-                  onChange={(e) => onSearchChange(e.target.value)}
-                  className="w-full px-8 py-6 text-xl border-2 border-gray-300 bg-gray-50 text-gray-800 placeholder-gray-500 focus:border-red-600 focus:bg-white shadow-xl font-medium rounded-2xl transition-all duration-300"
-                  whileFocus={{ scale: 1.02, boxShadow: "0 0 0 4px rgba(220, 38, 38, 0.1)" }}
-                  transition={{ duration: 0.2 }}
-                />
-                <motion.div
-                  className="absolute right-6 top-6"
-                  whileHover={{ scale: 1.2, rotate: 10 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </motion.div>
-              </motion.div>
-            </div>
-          </div>
 
           {/* Filtro de secciones */}
           <div className="text-center">
@@ -120,11 +83,10 @@ export default function SearchSection({
               {secciones.map((seccion, index) => (
                 <HoverEffect key={seccion.value}>
                   <motion.div
-                    className={`relative p-6 rounded-3xl border-2 transition-all duration-500 cursor-pointer overflow-hidden ${
-                      selectedSeccion === seccion.value
+                    className={`relative p-6 rounded-3xl border-2 transition-all duration-500 cursor-pointer overflow-hidden ${selectedSeccion === seccion.value
                         ? `bg-gradient-to-br ${seccion.gradient} text-white border-transparent shadow-2xl scale-105`
                         : `${seccion.bgColor} border-gray-200 hover:border-red-300 hover:shadow-xl`
-                    }`}
+                      }`}
                     onClick={() => onSeccionChange(seccion.value)}
                     whileHover={{
                       scale: selectedSeccion === seccion.value ? 1.05 : 1.08,
@@ -165,9 +127,8 @@ export default function SearchSection({
                       </motion.div>
 
                       <motion.h4
-                        className={`text-lg md:text-xl font-bold leading-tight ${
-                          selectedSeccion === seccion.value ? 'text-white' : 'text-gray-800'
-                        }`}
+                        className={`text-lg md:text-xl font-bold leading-tight ${selectedSeccion === seccion.value ? 'text-white' : 'text-gray-800'
+                          }`}
                         whileHover={{ scale: 1.05 }}
                         transition={{ duration: 0.2 }}
                       >
@@ -175,9 +136,8 @@ export default function SearchSection({
                       </motion.h4>
 
                       <motion.p
-                        className={`text-sm leading-relaxed ${
-                          selectedSeccion === seccion.value ? 'text-white/90' : 'text-gray-600'
-                        }`}
+                        className={`text-sm leading-relaxed ${selectedSeccion === seccion.value ? 'text-white/90' : 'text-gray-600'
+                          }`}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 1.0 + index * 0.1 }}

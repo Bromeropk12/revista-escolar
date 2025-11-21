@@ -2,7 +2,6 @@ import NextAuth from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { createClient } from '@supabase/supabase-js'
 import bcrypt from 'bcryptjs'
-import { loginRateLimit, checkRateLimit, getClientIP } from '@/lib/rate-limit'
 import { securityLogger } from '@/lib/security-logger'
 
 const supabaseAdmin = createClient(
@@ -66,17 +65,10 @@ const authOptions = {
 
         const email = credentials.email.toLowerCase()
         const clientIP = req?.headers?.['x-forwarded-for'] as string ||
-                        req?.headers?.['x-real-ip'] as string ||
-                        req?.headers?.['x-client-ip'] as string ||
-                        'unknown'
+          req?.headers?.['x-real-ip'] as string ||
+          req?.headers?.['x-client-ip'] as string ||
+          'unknown'
         const userAgent = req?.headers?.['user-agent'] as string || 'unknown'
-
-        // Check rate limiting
-        const rateLimitResult = await checkRateLimit(loginRateLimit, clientIP, req as any)
-        if (!rateLimitResult.success) {
-          await securityLogger.logRateLimitExceeded(clientIP, clientIP, userAgent)
-          throw new Error('RATE_LIMIT_EXCEEDED')
-        }
 
         const { data, error } = await supabaseAdmin
           .from('usuarios')
