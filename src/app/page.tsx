@@ -22,7 +22,7 @@ const HomePage = memo(function HomePage() {
   const [selectedSeccion, setSelectedSeccion] = useState('todas')
   const [currentPage, setCurrentPage] = useState(1)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const pageSize = 10
+  const pageSize = 12
 
   // Usar React Query para obtener artículos con paginación
   const { data, isLoading: loading, error } = useArticles(selectedSeccion, currentPage, pageSize)
