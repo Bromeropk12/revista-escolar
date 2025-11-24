@@ -61,6 +61,7 @@ interface FormData {
   autor: string
   permiso_padre: boolean
   estudiantes: string[]
+  canvaEmbed: string
 }
 
 interface SortableItemProps {
@@ -160,7 +161,8 @@ export default function ArticulosPage() {
     multimediaExistentes: [],
     autor: '',
     permiso_padre: false,
-    estudiantes: []
+    estudiantes: [],
+    canvaEmbed: ''
   })
 
   // Sensores para drag and drop
@@ -312,10 +314,15 @@ export default function ArticulosPage() {
         return
       }
 
-      // Combinar multimedia existente con nuevos archivos
+      // Combinar multimedia existente con nuevos archivos y embed de Canva
       let multimediaFinal: string[] = [...formData.multimediaExistentes]
 
-      // Contar imágenes y vídeos existentes
+      // Agregar embed de Canva si existe y es sección portafolios
+      if (formData.seccion === 'portafolios' && formData.canvaEmbed.trim()) {
+        multimediaFinal.push(formData.canvaEmbed.trim())
+      }
+
+      // Contar imágenes y vídeos existentes (excluyendo embeds)
       const imagenesExistentes = multimediaFinal.filter(url => url.match(/\.(jpg|jpeg|png|gif|webp)$/i)).length
       const videosExistentes = multimediaFinal.filter(url => url.match(/\.(mp4|webm|ogg|avi|mov)$/i)).length
 
@@ -436,15 +443,18 @@ export default function ArticulosPage() {
 
   const handleEdit = (articulo: Articulo) => {
     setEditingArticulo(articulo)
+    // Buscar si hay un embed de Canva en multimedia
+    const canvaEmbed = articulo.multimedia?.find(item => item.includes('<iframe') && item.includes('canva.com')) || ''
     setFormData({
       titulo: articulo.titulo,
       contenido: articulo.contenido,
       seccion: articulo.seccion,
       multimedia: [], // Archivos nuevos, mantenerá los existentes
-      multimediaExistentes: articulo.multimedia || [], // URLs existentes
+      multimediaExistentes: articulo.multimedia?.filter(item => !item.includes('<iframe') || !item.includes('canva.com')) || [], // URLs existentes sin el embed
       autor: articulo.autor,
       permiso_padre: articulo.permiso_padre,
-      estudiantes: articulo.estudiantes?.map((ae) => ae.estudiante_id) || []
+      estudiantes: articulo.estudiantes?.map((ae) => ae.estudiante_id) || [],
+      canvaEmbed: canvaEmbed
     })
     setShowForm(true)
 
@@ -465,7 +475,8 @@ export default function ArticulosPage() {
       multimediaExistentes: [],
       autor: '',
       permiso_padre: false,
-      estudiantes: []
+      estudiantes: [],
+      canvaEmbed: ''
     })
     setEditingArticulo(null)
     setShowForm(false)
@@ -592,6 +603,25 @@ export default function ArticulosPage() {
                   required
                 />
               </div>
+
+              {/* Campo de embed de Canva - solo visible para portafolios */}
+              {formData.seccion === 'portafolios' && (
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                    Portafolio de Canva (Opcional)
+                  </label>
+                  <textarea
+                    value={formData.canvaEmbed}
+                    onChange={(e) => setFormData({...formData, canvaEmbed: e.target.value})}
+                    rows={6}
+                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium resize-vertical font-mono text-sm"
+                    placeholder="Pega aquí el código de embed completo de Canva (incluyendo <div> e <iframe>)..."
+                  />
+                  <p className="text-xs text-gray-600 mt-1">
+                    Copia y pega el código HTML completo que exportas desde Canva. El embed se mostrará automáticamente en el artículo.
+                  </p>
+                </div>
+              )}
 
               {/* Mostrar multimedia existente al editar */}
               {editingArticulo && formData.multimediaExistentes.length > 0 && (

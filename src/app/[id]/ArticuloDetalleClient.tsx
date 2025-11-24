@@ -117,10 +117,10 @@ export default function ArticuloDetalleClient({ articulo }: ArticuloDetalleClien
                       key={index}
                       whileHover={{ scale: 1.01 }}
                       whileTap={{ scale: 0.99 }}
-                      className="group relative aspect-video w-full overflow-hidden rounded-2xl shadow-lg bg-gray-100"
+                      className="group relative w-full overflow-hidden rounded-2xl shadow-lg bg-gray-100"
                     >
                       {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
-                        <div className="relative w-full h-full">
+                        <div className="relative aspect-video w-full">
                           <Image
                             src={media}
                             alt={`Imagen ${index + 1} del artículo`}
@@ -142,7 +142,7 @@ export default function ArticuloDetalleClient({ articulo }: ArticuloDetalleClien
                           </div>
                         </div>
                       ) : media.match(/\.(mp4|webm|ogg)$/i) ? (
-                        <div className="relative w-full h-full">
+                        <div className="relative aspect-video w-full">
                           <video
                             src={media}
                             className="absolute inset-0 w-full h-full object-cover"
@@ -162,8 +162,16 @@ export default function ArticuloDetalleClient({ articulo }: ArticuloDetalleClien
                             </svg>
                           </div>
                         </div>
+                      ) : media.includes('<iframe') && media.includes('canva.com') ? (
+                        // Embed de Canva
+                        <div className="w-full bg-white p-4 rounded-2xl">
+                          <div
+                            dangerouslySetInnerHTML={{ __html: media }}
+                            className="canva-embed-container"
+                          />
+                        </div>
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                        <div className="w-full aspect-video flex items-center justify-center bg-gray-200 rounded-2xl">
                           <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                           </svg>
