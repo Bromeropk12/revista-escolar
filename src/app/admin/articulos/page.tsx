@@ -464,6 +464,14 @@ export default function ArticulosPage() {
     } else {
       setEstudiantesSeleccionados([])
     }
+
+    // Scroll automático hacia arriba donde está el formulario
+    setTimeout(() => {
+      window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+      })
+    }, 100) // Pequeño delay para asegurar que el formulario se renderice
   }
 
   const resetForm = () => {
