@@ -54,6 +54,31 @@ const CanvaEmbed = memo(function CanvaEmbed({
       )
     }
 
+    // Corregir atributos conflictivos en iframes
+    // Remover allowfullscreen ya que allow tiene precedencia
+    processed = processed.replace(/allowfullscreen\s*=\s*["'][^"']*["']/gi, '')
+    processed = processed.replace(/\s+allowfullscreen(?:\s*=?\s*["'][^"']*["'])?/gi, '')
+
+    // Asegurar que el atributo allow tenga los permisos correctos
+    processed = processed.replace(
+      /allow\s*=\s*["']([^"']*)["']/gi,
+      (match, permissions) => {
+        // Si ya incluye fullscreen, mantenerlo; si no, agregarlo
+        if (!permissions.includes('fullscreen')) {
+          return `allow="${permissions} fullscreen"`
+        }
+        return match
+      }
+    )
+
+    // Si no hay atributo allow, agregarlo con fullscreen
+    if (!processed.includes('allow=')) {
+      processed = processed.replace(
+        /<iframe([^>]*)>/gi,
+        '<iframe$1 allow="fullscreen">'
+      )
+    }
+
     // Cache el resultado
     processedHtmlRef.current = processed
     return processed
