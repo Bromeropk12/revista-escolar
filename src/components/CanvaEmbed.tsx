@@ -12,10 +12,11 @@ interface CanvaEmbedProps {
 
 /**
  * Componente optimizado para embeds de Canva con lazy loading inteligente
- * - Lazy loading con Intersection Observer
+ * - Lazy loading con Intersection Observer (una vez visible, permanece visible)
  * - Cache inteligente para evitar recargas
  * - Animaciones desactivadas para mejor UX
- * - Placeholders optimizados mientras carga
+ * - Placeholders optimizados para móvil y desktop mientras carga
+ * - Estados de carga diferenciados por dispositivo
  */
 const CanvaEmbed = memo(function CanvaEmbed({
   htmlContent,
@@ -27,6 +28,7 @@ const CanvaEmbed = memo(function CanvaEmbed({
   const [isLoaded, setIsLoaded] = useState(false)
   const [hasError, setHasError] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
+  const observerRef = useRef<IntersectionObserver | null>(null)
   const { prefersReducedMotion } = useDeviceType()
 
   // Cache global para embeds ya procesados
@@ -57,15 +59,17 @@ const CanvaEmbed = memo(function CanvaEmbed({
     return processed
   }
 
-  // Intersection Observer para lazy loading
+  // Intersection Observer para lazy loading - Una vez visible, permanece visible
   useEffect(() => {
-    if (priority || !containerRef.current) return
+    if (priority || isVisible || !containerRef.current) return
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting && !isVisible) {
             setIsVisible(true)
+            // Desconectar el observer una vez que se active
+            observer.disconnect()
           }
         })
       },
@@ -76,8 +80,13 @@ const CanvaEmbed = memo(function CanvaEmbed({
     )
 
     observer.observe(containerRef.current)
+    observerRef.current = observer
 
-    return () => observer.disconnect()
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect()
+      }
+    }
   }, [priority, isVisible, isMobile])
 
   // Manejar carga del embed
@@ -91,55 +100,66 @@ const CanvaEmbed = memo(function CanvaEmbed({
     return () => clearTimeout(timer)
   }, [isVisible, isLoaded, isMobile])
 
-  // Placeholder optimizado mientras carga
-  if (!isLoaded || hasError) {
+  // Placeholder optimizado mientras carga o no es visible
+  if (!isVisible || !isLoaded || hasError) {
     return (
       <div
         ref={containerRef}
-        className="relative w-full h-full bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 flex items-center justify-center overflow-hidden"
+        className={`relative w-full h-full flex items-center justify-center overflow-hidden ${
+          isMobile
+            ? 'bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50'
+            : 'bg-gradient-to-br from-slate-50 via-gray-50 to-zinc-50 border border-gray-200 rounded-lg'
+        }`}
       >
         {/* Patrón de fondo sutil */}
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-4 left-4 w-8 h-8 border-2 border-blue-300 rounded"></div>
-          <div className="absolute top-8 right-8 w-6 h-6 border-2 border-purple-300 rounded-full"></div>
-          <div className="absolute bottom-6 left-6 w-4 h-4 bg-indigo-300 rounded"></div>
+          <div className={`absolute top-4 left-4 ${isMobile ? 'w-8 h-8' : 'w-12 h-12'} border-2 border-blue-300 rounded`}></div>
+          <div className={`absolute top-8 right-8 ${isMobile ? 'w-6 h-6' : 'w-10 h-10'} border-2 border-purple-300 rounded-full`}></div>
+          <div className={`absolute bottom-6 left-6 ${isMobile ? 'w-4 h-4' : 'w-6 h-6'} bg-indigo-300 rounded`}></div>
         </div>
 
-        <div className="text-center p-4 relative z-10">
+        <div className={`text-center ${isMobile ? 'p-4' : 'p-6'} relative z-10`}>
           {hasError ? (
             // Estado de error
-            <div className="space-y-2">
-              <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mx-auto">
-                <svg className="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div className="space-y-3">
+              <div className={`${isMobile ? 'w-12 h-12' : 'w-16 h-16'} bg-red-100 rounded-lg flex items-center justify-center mx-auto`}>
+                <svg className={`${isMobile ? 'w-6 h-6' : 'w-8 h-8'} text-red-500`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
                 </svg>
               </div>
-              <p className="text-xs font-bold text-red-700">Error al cargar</p>
-              <p className="text-xs text-red-500">Toca para reintentar</p>
+              <p className={`${isMobile ? 'text-xs' : 'text-sm'} font-bold text-red-700`}>Error al cargar</p>
+              <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-red-500`}>Haz clic para reintentar</p>
             </div>
           ) : (
             // Estado de carga
-            <div className="space-y-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center mx-auto shadow-lg">
-                <svg className="w-6 h-6 text-white animate-pulse" fill="currentColor" viewBox="0 0 24 24">
+            <div className="space-y-4">
+              <div className={`${isMobile ? 'w-12 h-12' : 'w-16 h-16'} bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center mx-auto shadow-lg`}>
+                <svg className={`${isMobile ? 'w-6 h-6' : 'w-8 h-8'} text-white ${prefersReducedMotion ? '' : 'animate-pulse'}`} fill="currentColor" viewBox="0 0 24 24">
                   <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                 </svg>
               </div>
-              <div className="space-y-1">
-                <p className="text-sm font-bold text-gray-700">Cargando preview</p>
-                <p className="text-xs text-gray-500">Portafolio Canva</p>
+              <div className="space-y-2">
+                <p className={`${isMobile ? 'text-sm' : 'text-lg'} font-bold text-gray-700`}>
+                  {isVisible ? 'Cargando preview' : 'Preview disponible'}
+                </p>
+                <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-gray-500`}>Portafolio Canva</p>
+                {!isVisible && (
+                  <p className={`${isMobile ? 'text-xs' : 'text-sm'} text-blue-600 font-medium`}>
+                    Se cargará al hacer scroll
+                  </p>
+                )}
               </div>
               {/* Barra de progreso sutil */}
-              <div className="w-20 h-1 bg-gray-200 rounded-full mx-auto overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-blue-500 to-purple-600 rounded-full animate-pulse"></div>
+              <div className={`${isMobile ? 'w-20' : 'w-32'} h-1 bg-gray-200 rounded-full mx-auto overflow-hidden`}>
+                <div className={`h-full bg-gradient-to-r from-blue-500 to-purple-600 rounded-full ${prefersReducedMotion ? '' : 'animate-pulse'}`}></div>
               </div>
             </div>
           )}
         </div>
 
         {/* Overlay con título */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-3">
-          <p className="text-white text-xs font-bold truncate">{title}</p>
+        <div className={`absolute bottom-0 left-0 right-0 ${isMobile ? 'bg-gradient-to-t from-black/60 to-transparent p-3' : 'bg-gradient-to-t from-gray-800/80 to-transparent p-4'}`}>
+          <p className={`${isMobile ? 'text-white text-xs' : 'text-white text-sm'} font-bold truncate`}>{title}</p>
         </div>
       </div>
     )
