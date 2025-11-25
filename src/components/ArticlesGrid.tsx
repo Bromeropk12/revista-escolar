@@ -6,6 +6,7 @@ import Image from 'next/image'
 import { Articulo } from '@/types/articulos'
 import { FadeIn, StaggerContainer, HoverEffect } from './animations'
 import { useDeviceType } from '@/hooks/useDeviceType'
+import CanvaEmbed from './CanvaEmbed'
 
 interface ArticlesGridProps {
   articulos: Articulo[]
@@ -96,38 +97,12 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
 
                   {articulo.multimedia && articulo.multimedia.length > 0 ? (
                     articulo.multimedia[0].includes('<iframe') && articulo.multimedia[0].includes('canva.com') ? (
-                      <div className="relative w-full h-full bg-white overflow-hidden">
-                        {isMobile ? (
-                          // Versión optimizada para móviles - embed real con escala reducida
-                          <div
-                            className="canva-preview-container w-full h-full transform scale-[0.25] origin-top-left"
-                            style={{ width: '400%', height: '400%' }}
-                          >
-                            <div
-                              dangerouslySetInnerHTML={{ __html: articulo.multimedia[0] }}
-                              className="pointer-events-none"
-                            />
-                          </div>
-                        ) : (
-                          // Versión completa para desktop
-                          <div
-                            className="canva-preview-container w-full h-full transform scale-[0.3] origin-top-left"
-                            style={{ width: '333%', height: '333%' }}
-                          >
-                            <div
-                              dangerouslySetInnerHTML={{ __html: articulo.multimedia[0] }}
-                              className="pointer-events-none"
-                            />
-                          </div>
-                        )}
-                        {/* Overlay con información */}
-                        <div className={`absolute inset-0 bg-gradient-to-t ${isMobile ? 'from-black/70' : 'from-black/60 via-transparent to-transparent'} flex items-end p-3 ${isMobile ? '' : 'md:p-4'}`}>
-                          <div className="text-white">
-                            <p className={`font-bold ${isMobile ? 'text-xs' : 'text-sm'}`}>Portafolio Canva</p>
-                            <p className={`opacity-90 ${isMobile ? 'text-xs' : 'text-xs'}`}>Vista previa interactiva</p>
-                          </div>
-                        </div>
-                      </div>
+                      <CanvaEmbed
+                        htmlContent={articulo.multimedia[0]}
+                        title={articulo.titulo}
+                        isMobile={isMobile}
+                        priority={index < 2} // Priorizar primeros 2 elementos
+                      />
                     ) : articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                       <div className="relative w-full h-full">
                         <Image
