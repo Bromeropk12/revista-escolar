@@ -4,7 +4,13 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
-import { GalleryImage } from '@/lib/gallery'
+
+interface GalleryImage {
+  id: string
+  url: string
+  title?: string
+  description?: string
+}
 
 interface LightboxProps {
   images: GalleryImage[]

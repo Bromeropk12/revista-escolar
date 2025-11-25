@@ -5,7 +5,13 @@ import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { FadeIn, StaggerContainer, HoverEffect } from './animations'
-import { GalleryImage } from '@/lib/gallery'
+
+interface GalleryImage {
+  id: string
+  url: string
+  title?: string
+  description?: string
+}
 
 export default function GallerySection() {
   const router = useRouter()

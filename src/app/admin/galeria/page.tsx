@@ -5,7 +5,13 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { useNotifications } from '@/components/NotificationProvider'
-import { GalleryImage } from '@/lib/gallery'
+
+interface GalleryImage {
+  id: string
+  url: string
+  title?: string
+  description?: string
+}
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useSortable } from '@dnd-kit/sortable'
