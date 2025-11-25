@@ -1,14 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getGalleryImages, saveGalleryImages, addGalleryImage, updateGalleryImage, deleteGalleryImage, reorderGalleryImages } from '@/lib/gallery'
+import { createClient } from '@supabase/supabase-js'
+
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
+const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey)
 
 // GET - Obtener todas las imágenes de la galería
 export async function GET() {
   try {
-    const images = await getGalleryImages()
-    return NextResponse.json({ images })
+    const { data, error } = await supabaseAdmin
+      .from('galeria')
+      .select('*')
+      .order('orden', { ascending: true })
+
+    if (error) {
+      console.error('Error fetching gallery images:', error)
+      return NextResponse.json({ error: 'Error al obtener imágenes de la galería' }, { status: 500 })
+    }
+
+    return NextResponse.json({ images: data || [] })
   } catch (error) {
     console.error('Error fetching gallery images:', error)
-    return NextResponse.json({ error: 'Error al obtener imágenes de la galería' }, { status: 500 })
+    return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 })
   }
 }
 
@@ -22,13 +35,32 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'La URL de la imagen es obligatoria' }, { status: 400 })
     }
 
-    const newImage = await addGalleryImage({ url: url.trim(), title: title?.trim(), description: description?.trim() })
+    // Obtener el orden máximo actual
+    const { data: maxOrderData } = await supabaseAdmin
+      .from('galeria')
+      .select('orden')
+      .order('orden', { ascending: false })
+      .limit(1)
 
-    if (!newImage) {
+    const nextOrder = maxOrderData && maxOrderData.length > 0 ? maxOrderData[0].orden + 1 : 0
+
+    const { data, error } = await supabaseAdmin
+      .from('galeria')
+      .insert([{
+        url: url.trim(),
+        titulo: title?.trim() || null,
+        descripcion: description?.trim() || null,
+        orden: nextOrder
+      }])
+      .select()
+      .single()
+
+    if (error) {
+      console.error('Error adding gallery image:', error)
       return NextResponse.json({ error: 'Error al agregar la imagen' }, { status: 500 })
     }
 
-    return NextResponse.json({ image: newImage })
+    return NextResponse.json({ image: data })
   } catch (error) {
     console.error('Error adding gallery image:', error)
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 })
@@ -45,8 +77,19 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ error: 'Se requiere un array de imágenes' }, { status: 400 })
     }
 
-    const success = await reorderGalleryImages(images)
-    if (!success) {
+    // Actualizar el orden de todas las imágenes
+    const updatePromises = images.map((image, index) =>
+      supabaseAdmin
+        .from('galeria')
+        .update({ orden: index })
+        .eq('id', image.id)
+    )
+
+    const results = await Promise.all(updatePromises)
+    const hasError = results.some(result => result.error)
+
+    if (hasError) {
+      console.error('Error reordering gallery images')
       return NextResponse.json({ error: 'Error al reordenar las imágenes' }, { status: 500 })
     }
 

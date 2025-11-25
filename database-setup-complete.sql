@@ -56,6 +56,18 @@ CREATE TABLE IF NOT EXISTS articulos (
     multimedia TEXT[],
     permiso_padre BOOLEAN NOT NULL DEFAULT false,
     orden INTEGER,
+    canva_url TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Tabla de galería
+CREATE TABLE IF NOT EXISTS galeria (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    url TEXT NOT NULL,
+    titulo VARCHAR(255),
+    descripcion TEXT,
+    orden INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
@@ -113,6 +125,7 @@ CREATE INDEX IF NOT EXISTS idx_permisos_padres_padre ON permisos_padres(padre_id
 CREATE INDEX IF NOT EXISTS idx_permisos_padres_estado ON permisos_padres(estado);
 CREATE INDEX IF NOT EXISTS idx_recordatorios_permiso ON recordatorios_enviados(permiso_id);
 CREATE INDEX IF NOT EXISTS idx_recordatorios_fecha ON recordatorios_enviados(fecha_envio);
+CREATE INDEX IF NOT EXISTS idx_galeria_orden ON galeria(orden);
 
 -- =====================================================
 -- ROW LEVEL SECURITY (RLS)
@@ -126,6 +139,7 @@ ALTER TABLE articulos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE articulos_estudiantes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE permisos_padres ENABLE ROW LEVEL SECURITY;
 ALTER TABLE recordatorios_enviados ENABLE ROW LEVEL SECURITY;
+ALTER TABLE galeria ENABLE ROW LEVEL SECURITY;
 
 -- Políticas de seguridad
 
@@ -152,6 +166,10 @@ CREATE POLICY "auth_all_permisos_padres" ON permisos_padres FOR ALL USING (auth.
 
 -- Recordatorios: solo autenticados
 CREATE POLICY "auth_all_recordatorios" ON recordatorios_enviados FOR ALL USING (auth.role() = 'authenticated');
+
+-- Galería: público para lectura, autenticado para escritura
+CREATE POLICY "anon_read_galeria" ON galeria FOR SELECT USING (auth.role() = 'anon');
+CREATE POLICY "auth_all_galeria" ON galeria FOR ALL USING (auth.role() = 'authenticated');
 
 -- =====================================================
 -- FUNCIONES Y TRIGGERS
@@ -188,7 +206,8 @@ SELECT
     (SELECT COUNT(*) FROM articulos WHERE permiso_padre = false) as articulos_publicos,
     (SELECT COUNT(*) FROM articulos_estudiantes) as total_articulos_estudiantes,
     (SELECT COUNT(*) FROM permisos_padres) as total_permisos,
-    (SELECT COUNT(*) FROM recordatorios_enviados) as total_recordatorios;
+    (SELECT COUNT(*) FROM recordatorios_enviados) as total_recordatorios,
+    (SELECT COUNT(*) FROM galeria) as total_galeria;
 
 SELECT
     'Artículos por sección' as info,

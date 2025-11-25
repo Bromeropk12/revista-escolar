@@ -193,6 +193,17 @@ export default function GaleriaAdminPage() {
       description: image.description || ''
     })
     setShowForm(true)
+
+    // Scroll automático al formulario
+    setTimeout(() => {
+      const formElement = document.querySelector('.gallery-form')
+      if (formElement) {
+        formElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        })
+      }
+    }, 100)
   }
 
   const handleDelete = async (id: string) => {
@@ -296,7 +307,7 @@ export default function GaleriaAdminPage() {
 
       <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
         {showForm && (
-          <div className="bg-white border-2 border-gray-300 shadow-lg p-8 mb-8">
+          <div className="gallery-form bg-white border-2 border-gray-300 shadow-lg p-8 mb-8">
             <div className="mb-6">
               <h2 className="text-3xl font-bold text-black mb-2 font-serif">
                 {editingImage ? 'Editar Imagen' : 'Nueva Imagen'}
