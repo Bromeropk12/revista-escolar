@@ -18,7 +18,15 @@ export async function GET() {
       return NextResponse.json({ error: 'Error al obtener imágenes de la galería' }, { status: 500 })
     }
 
-    return NextResponse.json({ images: data || [] })
+    // Transformar los datos para que coincidan con la interfaz del frontend
+    const transformedImages = (data || []).map(img => ({
+      id: img.id,
+      url: img.url,
+      title: img.titulo,
+      description: img.descripcion
+    }))
+
+    return NextResponse.json({ images: transformedImages })
   } catch (error) {
     console.error('Error fetching gallery images:', error)
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 })
@@ -60,7 +68,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Error al agregar la imagen' }, { status: 500 })
     }
 
-    return NextResponse.json({ image: data })
+    // Transformar la respuesta para que coincida con la interfaz del frontend
+    const transformedImage = {
+      id: data.id,
+      url: data.url,
+      title: data.titulo,
+      description: data.descripcion
+    }
+
+    return NextResponse.json({ image: transformedImage })
   } catch (error) {
     console.error('Error adding gallery image:', error)
     return NextResponse.json({ error: 'Error interno del servidor' }, { status: 500 })
