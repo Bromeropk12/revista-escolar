@@ -247,6 +247,55 @@ export default function ArticulosPage() {
     await fetchCursos(grado)
   }
 
+  // Función para extraer el path del archivo de la URL de Supabase
+  const extractFilePathFromUrl = (url: string): string | null => {
+    try {
+      // URL típica: https://[project].supabase.co/storage/v1/object/public/files/articulos/1234567890-imagen.jpg
+      const urlParts = url.split('/storage/v1/object/public/files/')
+      if (urlParts.length === 2) {
+        return urlParts[1]
+      }
+      return null
+    } catch (error) {
+      console.error('Error extracting file path:', error)
+      return null
+    }
+  }
+
+  // Función para eliminar archivo del storage
+  const deleteFileFromStorage = async (fileUrl: string): Promise<boolean> => {
+    try {
+      const filePath = extractFilePathFromUrl(fileUrl)
+      if (!filePath) {
+        console.error('Could not extract file path from URL:', fileUrl)
+        return false
+      }
+
+      const response = await fetch('/api/admin/delete-file', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ filePath })
+      })
+
+      const data = await response.json()
+
+      if (response.ok) {
+        console.log('File deleted successfully:', filePath)
+        return true
+      } else {
+        console.error('Error deleting file:', data.error)
+        addNotification('error', 'Error al Eliminar Archivo', data.error || 'No se pudo eliminar el archivo del storage')
+        return false
+      }
+    } catch (error) {
+      console.error('Error deleting file from storage:', error)
+      addNotification('error', 'Error Inesperado', 'Error al eliminar el archivo del storage')
+      return false
+    }
+  }
+
   const handleCursoChange = async (curso: number) => {
     setCursoSeleccionado(curso)
     setEstudiantesDisponibles([])
@@ -653,9 +702,32 @@ export default function ArticulosPage() {
                             id={`media-${index}`}
                             media={media}
                             index={index}
-                            onRemove={(indexToRemove) => {
-                              const nuevasExistentes = formData.multimediaExistentes.filter((_, i) => i !== indexToRemove)
-                              setFormData({...formData, multimediaExistentes: nuevasExistentes})
+                            onRemove={async (indexToRemove) => {
+                              const mediaToRemove = formData.multimediaExistentes[indexToRemove]
+
+                              // Solo mostrar confirmación para archivos reales (no embeds de Canva)
+                              const isCanvaEmbed = mediaToRemove.includes('<iframe') && mediaToRemove.includes('canva.com')
+
+                              if (!isCanvaEmbed) {
+                                const confirmed = await showConfirm(
+                                  '¿Estás seguro de eliminar este archivo multimedia? Esta acción también lo eliminará permanentemente del storage.',
+                                  async () => {
+                                    // Intentar eliminar del storage primero
+                                    const deleted = await deleteFileFromStorage(mediaToRemove)
+                                    if (deleted) {
+                                      // Solo remover del array si se eliminó del storage
+                                      const nuevasExistentes = formData.multimediaExistentes.filter((_, i) => i !== indexToRemove)
+                                      setFormData({...formData, multimediaExistentes: nuevasExistentes})
+                                      addNotification('success', 'Archivo Eliminado', 'El archivo ha sido eliminado exitosamente del storage')
+                                    }
+                                  }
+                                )
+                              } else {
+                                // Para embeds de Canva, solo remover del array sin confirmación
+                                const nuevasExistentes = formData.multimediaExistentes.filter((_, i) => i !== indexToRemove)
+                                setFormData({...formData, multimediaExistentes: nuevasExistentes})
+                                addNotification('success', 'Embed Removido', 'El embed de Canva ha sido removido del artículo')
+                              }
                             }}
                           />
                         ))}
