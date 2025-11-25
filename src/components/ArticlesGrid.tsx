@@ -85,7 +85,26 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                   <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
 
                   {articulo.multimedia && articulo.multimedia.length > 0 ? (
-                    articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                    articulo.multimedia[0].includes('<iframe') && articulo.multimedia[0].includes('canva.com') ? (
+                      <div className="relative w-full h-full bg-white overflow-hidden">
+                        <div
+                          className="canva-preview-container w-full h-full transform scale-[0.3] origin-top-left"
+                          style={{ width: '333%', height: '333%' }}
+                        >
+                          <div
+                            dangerouslySetInnerHTML={{ __html: articulo.multimedia[0] }}
+                            className="pointer-events-none"
+                          />
+                        </div>
+                        {/* Overlay con información */}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-4">
+                          <div className="text-white">
+                            <p className="text-sm font-bold">Portafolio Canva</p>
+                            <p className="text-xs opacity-90">Vista previa interactiva</p>
+                          </div>
+                        </div>
+                      </div>
+                    ) : articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                       <div className="relative w-full h-full">
                         <Image
                           src={articulo.multimedia[0]}

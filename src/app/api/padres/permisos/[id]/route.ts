@@ -84,11 +84,6 @@ export async function GET(
       query = query.eq('padre_id', padreId)
     }
 
-    // TODO: Implementar verificación de token único por padre
-    // if (token) {
-    //   // Verificar token y obtener padre_id
-    // }
-
     const { data, error } = await query.order('fecha_solicitud', { ascending: false })
 
     if (error) {

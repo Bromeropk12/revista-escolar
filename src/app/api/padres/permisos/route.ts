@@ -9,8 +9,7 @@ const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey)
 // GET - Obtener permisos pendientes (para padres)
 export async function GET(request: NextRequest) {
   try {
-    // En un escenario real, obtendríamos el ID del padre desde la autenticación
-    // Por ahora, devolveremos todos los permisos pendientes para demo
+    //devolveremos todos los permisos pendientes para demo
     const { data, error } = await supabaseAdmin
       .from('permisos_padres')
       .select(`
