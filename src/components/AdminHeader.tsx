@@ -16,6 +16,7 @@ export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) 
    const pathname = usePathname()
    const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
    const [isSigningOut, setIsSigningOut] = useState(false)
+   const [imageLoaded, setImageLoaded] = useState(false)
    const menuRef = useRef<HTMLDivElement>(null)
 
   // Cerrar menú al hacer click fuera
@@ -95,23 +96,64 @@ export default function AdminHeader({ variant = 'floating' }: AdminHeaderProps) 
         >
           {/* Avatar */}
           <div className="relative">
-            {session.user.foto_perfil ? (
-              <Image
-                src={session.user.foto_perfil}
-                alt="Foto de perfil"
-                width={40}
-                height={40}
-                className="w-10 h-10 rounded-full object-cover border-2 border-red-200"
-              />
-            ) : (
-              <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center border-2 border-red-200">
-                <span className="text-white font-bold text-lg">
-                  {session.user.nombre?.charAt(0)?.toUpperCase() || 'A'}
-                </span>
-              </div>
-            )}
+            <AnimatePresence mode="wait">
+              {session.user.foto_perfil ? (
+                <motion.div
+                  key="profile-image"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="relative"
+                >
+                  <Image
+                    src={session.user.foto_perfil}
+                    alt="Foto de perfil"
+                    width={40}
+                    height={40}
+                    className={`w-10 h-10 rounded-full object-cover border-2 border-red-200 transition-opacity duration-300 ${
+                      imageLoaded ? 'opacity-100' : 'opacity-0'
+                    }`}
+                    onLoad={() => setImageLoaded(true)}
+                    onError={() => setImageLoaded(true)}
+                  />
+                  {!imageLoaded && (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="absolute inset-0 w-10 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center border-2 border-red-200"
+                    >
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                        className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
+                      />
+                    </motion.div>
+                  )}
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="default-avatar"
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.8 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="w-10 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center border-2 border-red-200"
+                >
+                  <span className="text-white font-bold text-lg">
+                    {session.user.nombre?.charAt(0)?.toUpperCase() || 'A'}
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
             {/* Indicador online */}
-            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"></div>
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ delay: 0.5, type: "spring", stiffness: 300 }}
+              className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 border-2 border-white rounded-full"
+            />
           </div>
 
           {/* Info básica - solo en desktop y floating */}

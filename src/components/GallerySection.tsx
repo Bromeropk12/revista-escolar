@@ -37,10 +37,6 @@ export default function GallerySection() {
     fetchGalleryImages()
   }, [])
 
-  const getIconForIndex = (index: number) => {
-    const icons = ['🏢', '📚', '🎭', '🎨', '⚽', '🔬']
-    return icons[index] || '📸'
-  }
 
   if (loading) {
     return (
@@ -115,13 +111,6 @@ export default function GallerySection() {
 
                 {/* Contenido */}
                 <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                  <motion.div
-                    className="text-3xl mb-3"
-                    whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
-                    transition={{ duration: 0.5 }}
-                  >
-                    {getIconForIndex(index)}
-                  </motion.div>
                   <motion.h3
                     className="text-xl md:text-2xl font-bold mb-2 font-serif"
                     whileHover={{ scale: 1.05 }}
