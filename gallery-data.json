@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://i.ytimg.com/vi/GeNDpJieTzc/maxresdefault.jpg",
+    "title": "Colegio (Cancha)",
+    "description": "Es una imagen real del colegio",
+    "id": "1764088851888"
+  },
+  {
+    "id": "1",
+    "url": "/hero/hero1.jpg",
+    "title": "Instalaciones Modernas",
+    "description": "Espacios diseñados para fomentar la innovación y el pensamiento crítico"
+  },
+  {
+    "id": "2",
+    "url": "/hero/hero2.jpg",
+    "title": "Aprendizaje Activo",
+    "description": "Estudiantes comprometidos en experiencias pedagógicas transformadoras"
+  },
+  {
+    "id": "3",
+    "url": "/hero/hero3.jpg",
+    "title": "Creatividad en Acción",
+    "description": "Eventos culturales que celebran el talento artístico de nuestra comunidad"
+  },
+  {
+    "id": "4",
+    "url": "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=800&h=600&fit=crop",
+    "title": "Biblioteca Digital",
+    "description": "Acceso ilimitado a recursos educativos digitales"
+  },
+  {
+    "id": "5",
+    "url": "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&h=600&fit=crop",
+    "title": "Laboratorio de Ciencias",
+    "description": "Equipamiento moderno para experimentación científica"
+  },
+  {
+    "id": "6",
+    "url": "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?w=800&h=600&fit=crop",
+    "title": "Arte y Música",
+    "description": "Espacios dedicados al desarrollo artístico y musical"
+  },
+  {
+    "id": "7",
+    "url": "https://images.unsplash.com/photo-1544717297-fa95b6ee9643?w=800&h=600&fit=crop",
+    "title": "Deportes y Recreación",
+    "description": "Instalaciones deportivas para el desarrollo integral"
+  },
+  {
+    "id": "8",
+    "url": "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=800&h=600&fit=crop",
+    "title": "Aula Interactiva",
+    "description": "Tecnología avanzada al servicio del aprendizaje"
+  }
+]
