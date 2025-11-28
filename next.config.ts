@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
     dangerouslyAllowSVG: false,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     // Configuración específica para imágenes de Canva
-    qualities: [75, 85, 90, 95],
+    qualities: [75, 80, 85, 90, 95],
     remotePatterns: [
       {
         protocol: 'https',

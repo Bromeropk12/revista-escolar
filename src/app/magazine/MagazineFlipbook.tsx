@@ -107,7 +107,7 @@ function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = tr
                   src={primeraImagen}
                   alt={`Imagen del artículo ${articulo.titulo}`}
                   fill
-                  className="object-cover"
+                  className="object-contain"
                   sizes="(max-width: 768px) 100vw, 50vw"
                   quality={80}
                 />
@@ -146,10 +146,71 @@ function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = tr
 // Componente principal del flipbook
 export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
   const [currentPage, setCurrentPage] = useState(0)
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const flipBookRef = useRef<any>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
 
   const onFlip = useCallback((e: any) => {
     setCurrentPage(e.data)
+  }, [])
+
+  // Funciones para pantalla completa
+  const enterFullscreen = useCallback(async () => {
+    try {
+      if (containerRef.current) {
+        if (containerRef.current.requestFullscreen) {
+          await containerRef.current.requestFullscreen()
+        } else if ((containerRef.current as any).webkitRequestFullscreen) {
+          await (containerRef.current as any).webkitRequestFullscreen()
+        } else if ((containerRef.current as any).mozRequestFullScreen) {
+          await (containerRef.current as any).mozRequestFullScreen()
+        } else if ((containerRef.current as any).msRequestFullscreen) {
+          await (containerRef.current as any).msRequestFullscreen()
+        }
+        setIsFullscreen(true)
+      }
+    } catch (error) {
+      console.error('Error entering fullscreen:', error)
+    }
+  }, [])
+
+  const exitFullscreen = useCallback(async () => {
+    try {
+      if (document.exitFullscreen) {
+        await document.exitFullscreen()
+      } else if ((document as any).webkitExitFullscreen) {
+        await (document as any).webkitExitFullscreen()
+      } else if ((document as any).mozCancelFullScreen) {
+        await (document as any).mozCancelFullScreen()
+      } else if ((document as any).msExitFullscreen) {
+        await (document as any).msExitFullscreen()
+      }
+      setIsFullscreen(false)
+    } catch (error) {
+      console.error('Error exiting fullscreen:', error)
+    }
+  }, [])
+
+  // Escuchar cambios en el estado de pantalla completa
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement ||
+                     !!(document as any).webkitFullscreenElement ||
+                     !!(document as any).mozFullScreenElement ||
+                     !!(document as any).msFullscreenElement)
+    }
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
+    document.addEventListener('webkitfullscreenchange', handleFullscreenChange)
+    document.addEventListener('mozfullscreenchange', handleFullscreenChange)
+    document.addEventListener('MSFullscreenChange', handleFullscreenChange)
+
+    return () => {
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
+      document.removeEventListener('webkitfullscreenchange', handleFullscreenChange)
+      document.removeEventListener('mozfullscreenchange', handleFullscreenChange)
+      document.removeEventListener('MSFullscreenChange', handleFullscreenChange)
+    }
   }, [])
 
   // Navegación por teclado
@@ -191,7 +252,7 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-100 to-gray-200">
+    <div ref={containerRef} className="min-h-screen bg-gradient-to-b from-gray-100 to-gray-200">
       {/* Header */}
       <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 py-4">
@@ -209,8 +270,30 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
               <h1 className="text-2xl font-bold text-gray-900">Revista Académica Digital</h1>
               <p className="text-sm text-gray-600">Programa Talentos - Colegio San Francisco IED</p>
             </div>
-            <div className="text-sm font-semibold bg-gradient-to-r from-red-600 to-red-500 text-white px-4 py-2 rounded-full">
-              Página {currentPage + 1} de {pages.length}
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={isFullscreen ? exitFullscreen : enterFullscreen}
+                className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold py-2 px-4 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 flex items-center space-x-2"
+              >
+                {isFullscreen ? (
+                  <>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    <span>Salir</span>
+                  </>
+                ) : (
+                  <>
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+                    </svg>
+                    <span>Pantalla Completa</span>
+                  </>
+                )}
+              </button>
+              <div className="text-sm font-semibold bg-gradient-to-r from-red-600 to-red-500 text-white px-4 py-2 rounded-full">
+                Página {currentPage + 1} de {pages.length}
+              </div>
             </div>
           </div>
         </div>
@@ -222,12 +305,12 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
           <HTMLFlipBook
             ref={flipBookRef}
             width={800}
-            height={600}
+            height={900}
             size="stretch"
             minWidth={400}
             maxWidth={1000}
-            minHeight={500}
-            maxHeight={800}
+            minHeight={700}
+            maxHeight={1200}
             maxShadowOpacity={0.5}
             showCover={true}
             mobileScrollSupport={true}
