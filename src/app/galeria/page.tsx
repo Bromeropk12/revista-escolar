@@ -112,17 +112,7 @@ function Lightbox({ images, currentIndex, onClose, onNext, onPrev }: LightboxPro
 
         {/* Image info */}
         <div className="absolute bottom-6 left-6 right-6 text-white">
-          <div className="bg-black/50 backdrop-blur-sm rounded-lg p-4">
-            <h3 className="text-xl font-bold mb-2">
-              {currentImage.title || `Imagen ${currentIndex + 1}`}
-            </h3>
-            {currentImage.description && (
-              <p className="text-gray-300">{currentImage.description}</p>
-            )}
-            <div className="text-sm text-gray-400 mt-2">
-              {currentIndex + 1} de {images.length}
-            </div>
-          </div>
+        
         </div>
       </motion.div>
     </AnimatePresence>
