@@ -125,6 +125,34 @@ const CanvaEmbed = memo(function CanvaEmbed({
     return () => clearTimeout(timer)
   }, [isVisible, isLoaded, isMobile])
 
+  // Detectar errores en imágenes dentro del embed
+  useEffect(() => {
+    if (!isLoaded) return
+
+    const container = document.querySelector('.canva-preview-container')
+    if (!container) return
+
+    const images = container.querySelectorAll('img')
+    images.forEach((img) => {
+      img.addEventListener('error', () => {
+        console.warn('Canva image failed to load:', img.src)
+        // Reemplazar imagen fallida con placeholder
+        img.src = 'data:image/svg+xml;base64,' + btoa(`
+          <svg width="400" height="300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" fill="#f3f4f6"/>
+            <text x="200" y="140" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#6b7280">
+              Vista previa no disponible
+            </text>
+            <text x="200" y="165" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#9ca3af">
+              El contenido de Canva ha expirado
+            </text>
+          </svg>
+        `)
+        img.style.objectFit = 'contain'
+      })
+    })
+  }, [isLoaded])
+
   // Placeholder optimizado mientras carga o no es visible
   if (!isVisible || !isLoaded || hasError) {
     return (

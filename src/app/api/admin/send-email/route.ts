@@ -28,7 +28,8 @@ export async function POST(request: NextRequest) {
           id,
           titulo,
           autor,
-          fecha
+          fecha,
+          multimedia
         ),
         estudiantes (
           id,
@@ -53,6 +54,12 @@ export async function POST(request: NextRequest) {
     const articulo = Array.isArray(permiso.articulos) ? permiso.articulos[0] : permiso.articulos
     const estudiante = Array.isArray(permiso.estudiantes) ? permiso.estudiantes[0] : permiso.estudiantes
     const padre = Array.isArray(permiso.padres) ? permiso.padres[0] : permiso.padres
+
+    // Analizar contenido multimedia
+    const multimedia: string[] = articulo?.multimedia || []
+    const hasCanvaEmbed = multimedia.some((item: string) => item.includes('<iframe') && item.includes('canva.com'))
+    const imageCount = multimedia.filter((item: string) => item.match(/\.(jpg|jpeg|png|gif|webp)$/i)).length
+    const videoCount = multimedia.filter((item: string) => item.match(/\.(mp4|webm|ogg|avi|mov)$/i)).length
 
     if (!articulo || !estudiante || !padre) {
       return NextResponse.json({ error: 'Datos incompletos del permiso' }, { status: 400 })
@@ -190,6 +197,17 @@ export async function POST(request: NextRequest) {
                    month: 'long',
                    day: 'numeric'
                })}</p>
+               ${multimedia.length > 0 ? `
+               <div style="margin-top: 15px; padding: 10px; background-color: #f8f9fa; border-radius: 5px;">
+                   <p><strong>📎 Contenido multimedia incluido:</strong></p>
+                   <ul style="margin: 5px 0; padding-left: 20px;">
+                       ${hasCanvaEmbed ? '<li>🎨 <strong>Portafolio interactivo de Canva</strong> (requiere revisión especial)</li>' : ''}
+                       ${imageCount > 0 ? `<li>🖼️ ${imageCount} imagen(es)</li>` : ''}
+                       ${videoCount > 0 ? `<li>🎥 ${videoCount} video(s)</li>` : ''}
+                   </ul>
+                   ${hasCanvaEmbed ? '<p style="color: #856404; font-weight: bold; margin-top: 10px;">⚠️ Este artículo incluye contenido interactivo que debe ser revisado completamente.</p>' : ''}
+               </div>
+               ` : ''}
            </div>
 
            <div class="important-note">
@@ -220,7 +238,7 @@ export async function POST(request: NextRequest) {
            <p>Atentamente,</p>
            <p><strong>Dirección del Colegio San Francisco IED</strong></p>
            <p>📧 contacto@colegiosanfrancisco.edu.co</p>
-           <p>📞 (1) 123-4567</p>
+           <p>📞 (601) 7178689</p>
        </div>
 
        <div class="footer">

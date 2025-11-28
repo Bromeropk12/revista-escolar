@@ -92,10 +92,15 @@ function SortableItem({ id, media, index, onRemove }: SortableItemProps) {
     <div
       ref={setNodeRef}
       style={style}
-      {...attributes}
-      {...listeners}
       className="relative border-2 border-gray-200 p-2 bg-white rounded-lg cursor-move hover:border-blue-300 transition-colors"
     >
+      {/* Drag handle - separate from the content */}
+      <div
+        {...attributes}
+        {...listeners}
+        className="absolute top-1 left-1 w-4 h-4 bg-gray-400 rounded cursor-move opacity-50 hover:opacity-100"
+        title="Arrastrar para reordenar"
+      />
       {isImage ? (
         <Image
           src={media}
@@ -118,11 +123,17 @@ function SortableItem({ id, media, index, onRemove }: SortableItemProps) {
       )}
       <button
         type="button"
-        onClick={(e) => {
+        onMouseDown={(e) => {
+          e.preventDefault()
           e.stopPropagation()
           onRemove(index)
         }}
-        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-700"
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+        }}
+        className="absolute -top-2 -right-2 bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-700 z-10 cursor-pointer select-none"
+        style={{ touchAction: 'none' }}
       >
         ×
       </button>

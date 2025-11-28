@@ -38,8 +38,7 @@ export async function GET(request: NextRequest) {
         padre:padres (
           id,
           nombre,
-          email,
-          whatsapp
+          email
         )
       `)
       .eq('estado', 'pendiente')

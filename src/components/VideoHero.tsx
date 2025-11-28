@@ -14,7 +14,7 @@ export default function VideoHero() {
           loop
           playsInline
           className="absolute inset-0 w-full h-full object-cover"
-          poster="/hero/hero1.jpg"
+          poster="/logo.jpeg"
         >
           <source src="/hero-video.mp4" type="video/mp4" />
           Tu navegador no soporta el elemento de video.
