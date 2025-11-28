@@ -87,6 +87,8 @@ function SortableItem({ id, media, index, onRemove }: SortableItemProps) {
 
   const isImage = media.match(/\.(jpg|jpeg|png|gif|webp)$/i)
   const isVideo = media.match(/\.(mp4|webm|ogg|avi|mov)$/i)
+  const isCanvaEmbed = media.includes('<iframe') && media.includes('canva.com')
+  const isFileUrl = media.startsWith('http://') || media.startsWith('https://')
 
   return (
     <div
@@ -116,9 +118,32 @@ function SortableItem({ id, media, index, onRemove }: SortableItemProps) {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
         </div>
+      ) : isCanvaEmbed ? (
+        <div className="w-full h-20 bg-blue-50 flex items-center justify-center rounded border border-blue-200">
+          <div className="text-center">
+            <svg className="w-6 h-6 text-blue-600 mx-auto mb-1" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+            <span className="text-xs text-blue-700 font-medium">Canva</span>
+          </div>
+        </div>
+      ) : isFileUrl ? (
+        <div className="w-full h-20 bg-green-50 flex items-center justify-center rounded border border-green-200">
+          <div className="text-center">
+            <svg className="w-6 h-6 text-green-600 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span className="text-xs text-green-700 font-medium">Archivo</span>
+          </div>
+        </div>
       ) : (
-        <div className="w-full h-20 bg-gray-200 flex items-center justify-center rounded">
-          <span className="text-xs text-gray-600">Archivo</span>
+        <div className="w-full h-20 bg-gray-50 flex items-center justify-center rounded border border-gray-200">
+          <div className="text-center">
+            <svg className="w-6 h-6 text-gray-500 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span className="text-xs text-gray-600 font-medium">Contenido</span>
+          </div>
         </div>
       )}
       <button
@@ -261,14 +286,26 @@ export default function ArticulosPage() {
   // Función para extraer el path del archivo de la URL de Supabase
   const extractFilePathFromUrl = (url: string): string | null => {
     try {
+      // Verificar que sea una URL válida
+      if (!url || typeof url !== 'string') {
+        return null
+      }
+
       // URL típica: https://[project].supabase.co/storage/v1/object/public/files/articulos/1234567890-imagen.jpg
       const urlParts = url.split('/storage/v1/object/public/files/')
-      if (urlParts.length === 2) {
+      if (urlParts.length === 2 && urlParts[1]) {
         return urlParts[1]
       }
+
+      // Intentar con el patrón alternativo
+      const altPattern = url.split('/storage/v1/object/public/')
+      if (altPattern.length === 2 && altPattern[1]) {
+        return altPattern[1]
+      }
+
       return null
     } catch (error) {
-      console.error('Error extracting file path:', error)
+      console.error('Error extracting file path from URL:', error)
       return null
     }
   }
@@ -276,9 +313,16 @@ export default function ArticulosPage() {
   // Función para eliminar archivo del storage
   const deleteFileFromStorage = async (fileUrl: string): Promise<boolean> => {
     try {
+      // Verificar que sea una URL válida de Supabase
+      if (!fileUrl || typeof fileUrl !== 'string' || !fileUrl.includes('supabase.co')) {
+        console.warn('Invalid Supabase URL provided:', fileUrl)
+        return false
+      }
+
       const filePath = extractFilePathFromUrl(fileUrl)
       if (!filePath) {
-        console.error('Could not extract file path from URL:', fileUrl)
+        console.error('Could not extract file path from Supabase URL:', fileUrl)
+        addNotification('error', 'Error al Procesar URL', 'La URL del archivo no es válida')
         return false
       }
 
@@ -714,10 +758,19 @@ export default function ArticulosPage() {
                             onRemove={async (indexToRemove) => {
                               const mediaToRemove = formData.multimediaExistentes[indexToRemove]
 
-                              // Solo mostrar confirmación para archivos reales (no embeds de Canva)
+                              // Verificar si es un embed de Canva (contiene HTML con iframe)
                               const isCanvaEmbed = mediaToRemove.includes('<iframe') && mediaToRemove.includes('canva.com')
 
-                              if (!isCanvaEmbed) {
+                              // Verificar si es una URL de archivo (contiene protocolo http/https)
+                              const isFileUrl = mediaToRemove.startsWith('http://') || mediaToRemove.startsWith('https://')
+
+                              if (isCanvaEmbed) {
+                                // Para embeds de Canva, solo remover del array sin confirmación
+                                const nuevasExistentes = formData.multimediaExistentes.filter((_, i) => i !== indexToRemove)
+                                setFormData({...formData, multimediaExistentes: nuevasExistentes})
+                                addNotification('success', 'Embed Removido', 'El embed de Canva ha sido removido del artículo')
+                              } else if (isFileUrl) {
+                                // Solo mostrar confirmación para archivos reales en URLs
                                 const confirmed = await showConfirm(
                                   '¿Estás seguro de eliminar este archivo multimedia? Esta acción también lo eliminará permanentemente del storage.',
                                   async () => {
@@ -732,10 +785,15 @@ export default function ArticulosPage() {
                                   }
                                 )
                               } else {
-                                // Para embeds de Canva, solo remover del array sin confirmación
-                                const nuevasExistentes = formData.multimediaExistentes.filter((_, i) => i !== indexToRemove)
-                                setFormData({...formData, multimediaExistentes: nuevasExistentes})
-                                addNotification('success', 'Embed Removido', 'El embed de Canva ha sido removido del artículo')
+                                // Para contenido que no es ni Canva ni URL (fallback)
+                                const confirmed = await showConfirm(
+                                  '¿Estás seguro de eliminar este elemento multimedia?',
+                                  () => {
+                                    const nuevasExistentes = formData.multimediaExistentes.filter((_, i) => i !== indexToRemove)
+                                    setFormData({...formData, multimediaExistentes: nuevasExistentes})
+                                    addNotification('success', 'Elemento Removido', 'El elemento multimedia ha sido removido del artículo')
+                                  }
+                                )
                               }
                             }}
                           />
