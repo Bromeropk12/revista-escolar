@@ -49,9 +49,9 @@ export default function DashboardPage() {
             e.preventDefault()
             router.push('/admin/padres')
             break
-          case 'o':
+          case 'g':
             e.preventDefault()
-            router.push('/admin/orden')
+            router.push('/admin/galeria')
             break
           case 'g':
             e.preventDefault()
@@ -128,10 +128,6 @@ export default function DashboardPage() {
                 <span className="ml-2">Gestionar Padres</span>
               </span>
               <span className="flex items-center">
-                <kbd className="px-2 py-1 bg-gray-100 border rounded text-xs">Ctrl+O</kbd>
-                <span className="ml-2">Ordenar Artículos</span>
-              </span>
-              <span className="flex items-center">
                 <kbd className="px-2 py-1 bg-gray-100 border rounded text-xs">Ctrl+G</kbd>
                 <span className="ml-2">Gestión de Galería</span>
               </span>
@@ -142,7 +138,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {/* Gestión de Artículos */}
             <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
               <div className="p-8">
@@ -218,55 +214,6 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Ordenar Artículos */}
-            <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <div className="p-8">
-                <div className="text-center mb-6">
-                  <div className="bg-gray-100 p-4 rounded-full inline-block mb-4">
-                    <svg className="h-12 w-12 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
-                    </svg>
-                  </div>
-                  <h3 className="text-xl font-bold text-black mb-2 font-serif">
-                    Ordenar Artículos
-                  </h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">
-                    Organizar el orden de aparición de los artículos en el PDF
-                  </p>
-                </div>
-                <button
-                  onClick={() => router.push('/admin/orden')}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 border-2 border-blue-600 transition-all duration-200 uppercase tracking-wide"
-                >
-                  Ordenar Artículos
-                </button>
-              </div>
-            </div>
-
-            {/* Generar PDF */}
-            <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
-              <div className="p-8">
-                <div className="text-center mb-6">
-                  <div className="bg-gray-100 p-4 rounded-full inline-block mb-4">
-                    <svg className="h-12 w-12 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-xl font-bold text-black mb-2 font-serif">
-                    Generar Revista HTML
-                  </h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">
-                    Crear versión web imprimible de la revista académica completa
-                  </p>
-                </div>
-                <button
-                  onClick={() => window.open('/api/generate-html', '_blank')}
-                  className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-6 border-2 border-red-600 transition-all duration-200 uppercase tracking-wide"
-                >
-                  Generar HTML
-                </button>
-              </div>
-            </div>
 
             {/* Ver Colaboradores */}
             <div className="bg-white border-2 border-gray-300 shadow-lg hover:shadow-xl transition-shadow duration-300">
