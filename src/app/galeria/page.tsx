@@ -105,6 +105,7 @@ function Lightbox({ images, currentIndex, onClose, onNext, onPrev }: LightboxPro
               height={800}
               className="max-w-full max-h-[80vh] object-contain"
               quality={95}
+              unoptimized={currentImage.url.includes('media.canva.com') || currentImage.url.includes('canva.com')}
             />
           </motion.div>
         </motion.div>
@@ -242,6 +243,7 @@ export default function GaleriaPage() {
                   className="object-cover transition-transform duration-500 group-hover:scale-110"
                   sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                   quality={85}
+                  unoptimized={image.url.includes('media.canva.com') || image.url.includes('canva.com')}
                 />
 
                 {/* Overlay */}

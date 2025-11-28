@@ -54,6 +54,7 @@ function SortableGalleryItem({ image, index, isMain, onEdit, onDelete }: Sortabl
             alt={image.title || `Imagen ${index + 1}`}
             fill
             className="object-cover rounded-lg"
+            unoptimized={image.url.includes('media.canva.com') || image.url.includes('canva.com')}
             onError={(e) => {
               e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEyIDEyTTEyIDEybTEyIDEyIiBzdHJva2U9IiM5Q0E0QUYiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+'
             }}

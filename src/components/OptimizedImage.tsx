@@ -34,6 +34,30 @@ export default function OptimizedImage({
   style,
   ...props
 }: OptimizedImageProps) {
+  // Verificar si es una URL de Canva que puede causar problemas
+  const isCanvaUrl = src.includes('media.canva.com') || src.includes('canva.com')
+
+  // Para URLs de Canva, usar configuración simple sin optimización
+  if (isCanvaUrl) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        width={width || 800} // Ancho por defecto para Canva
+        height={height || 600} // Alto por defecto para Canva (relación 4:3)
+        fill={fill}
+        priority={priority}
+        className={className}
+        onLoad={onLoad}
+        onError={onError}
+        style={style}
+        unoptimized={true} // Sin optimización para evitar bloqueos
+        {...props}
+      />
+    )
+  }
+
+  // Para otras URLs, usar la lógica de optimización normal
   const optimized = useOptimizedImage({
     src,
     alt,
@@ -62,7 +86,7 @@ export default function OptimizedImage({
     )
   }
 
-  // Usar Next.js Image con optimizaciones
+  // Usar Next.js Image con optimizaciones para URLs no problemáticas
   return (
     <Image
       src={optimized.src}
