@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     dangerouslyAllowSVG: false,
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    // Configuración específica para imágenes de Canva
+    qualities: [75, 85, 90, 95],
     remotePatterns: [
       {
         protocol: 'https',
@@ -25,6 +27,11 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'ejuuojqpnkgqudeblasz.supabase.co',
+      },
+      {
+        protocol: 'https',
+        hostname: 'media.canva.com',
+        pathname: '/v2/image-resize/**',
       },
     ],
   },

@@ -43,8 +43,7 @@ export default function OptimizedImage({
       <Image
         src={src}
         alt={alt}
-        width={width || 800} // Ancho por defecto para Canva
-        height={height || 600} // Alto por defecto para Canva (relación 4:3)
+        {...(fill ? {} : { width: width || 800, height: height || 600 })} // Solo width/height si no es fill
         fill={fill}
         priority={priority}
         className={className}
