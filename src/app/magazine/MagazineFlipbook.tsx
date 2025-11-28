@@ -43,6 +43,13 @@ interface CoverPageProps {
   isBackCover?: boolean
 }
 
+interface SectionCoverProps {
+  section: string
+  pageNumber: number
+  totalPages: number
+  isVisible?: boolean
+}
+
 // Componente para una página individual con virtualización de contenido
 function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = true, onOpenMediaModal }: PageProps) {
   const secciones = {
@@ -374,6 +381,124 @@ function CoverPage({ pageNumber, totalPages, isVisible = true, isBackCover = fal
   )
 }
 
+// Componente para carátula de sección
+function SectionCover({ section, pageNumber, totalPages, isVisible = true }: SectionCoverProps) {
+  const sectionData = {
+    'portafolios': {
+      title: 'Portafolios',
+      subtitle: 'Estudiantiles',
+      description: 'Descubre las mejores creaciones académicas de nuestros estudiantes',
+      gradient: 'from-purple-600 via-blue-600 to-indigo-700',
+      icon: '🎨',
+      pattern: 'M0,0 L100,0 L100,100 L0,100 Z'
+    },
+    'experiencias': {
+      title: 'Experiencias',
+      subtitle: 'Pedagógicas',
+      description: 'Innovación educativa y metodologías transformadoras',
+      gradient: 'from-green-600 via-teal-600 to-cyan-700',
+      icon: '🚀',
+      pattern: 'M0,0 L100,0 L100,100 L0,100 Z'
+    },
+    'reflexiones': {
+      title: 'Reflexiones',
+      subtitle: 'Críticas',
+      description: 'Pensamiento profundo sobre educación y sociedad',
+      gradient: 'from-orange-600 via-red-600 to-pink-700',
+      icon: '💭',
+      pattern: 'M0,0 L100,0 L100,100 L0,100 Z'
+    },
+    'creditos': {
+      title: 'Créditos y',
+      subtitle: 'Agradecimientos',
+      description: 'Reconocimiento a quienes hacen posible esta revista',
+      gradient: 'from-yellow-600 via-amber-600 to-orange-700',
+      icon: '🙏',
+      pattern: 'M0,0 L100,0 L100,100 L0,100 Z'
+    },
+    'galeria': {
+      title: 'Galería',
+      subtitle: 'Institucional',
+      description: 'Momentos que definen nuestra comunidad educativa',
+      gradient: 'from-rose-600 via-pink-600 to-purple-700',
+      icon: '📸',
+      pattern: 'M0,0 L100,0 L100,100 L0,100 Z'
+    }
+  }
+
+  const data = sectionData[section as keyof typeof sectionData] || sectionData.portafolios
+
+  if (!isVisible) {
+    return (
+      <div className="magazine-page bg-gray-50 p-8 h-full flex flex-col items-center justify-center">
+        <div className="text-center">
+          <div className="animate-pulse">
+            <div className="h-16 bg-gray-300 rounded w-3/4 mx-auto mb-4"></div>
+            <div className="h-8 bg-gray-300 rounded w-1/2 mx-auto mb-6"></div>
+            <div className="h-4 bg-gray-300 rounded w-2/3 mx-auto"></div>
+          </div>
+          <p className="text-gray-500 text-sm mt-4">Cargando sección...</p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className={`magazine-page bg-gradient-to-br ${data.gradient} p-8 h-full flex flex-col items-center justify-center text-white relative overflow-hidden`}>
+      {/* Elementos decorativos de fondo */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="absolute top-10 left-10 w-32 h-32 border-4 border-white rounded-full"></div>
+        <div className="absolute bottom-10 right-10 w-24 h-24 border-4 border-white rounded-full"></div>
+        <div className="absolute top-1/2 left-1/4 w-16 h-16 bg-white rounded-full"></div>
+        <div className="absolute bottom-1/3 right-1/4 w-20 h-20 border-2 border-white rounded-full"></div>
+      </div>
+
+      <div className="relative z-10 text-center max-w-4xl">
+        {/* Icono grande */}
+        <div className="mb-8">
+          <div className="text-8xl mb-6 animate-bounce">{data.icon}</div>
+        </div>
+
+        {/* Título principal */}
+        <h1 className="text-6xl md:text-7xl font-bold mb-4 font-serif leading-tight">
+          {data.title}
+        </h1>
+
+        {/* Subtítulo */}
+        <h2 className="text-4xl md:text-5xl font-bold mb-8 font-serif text-white/90">
+          {data.subtitle}
+        </h2>
+
+        {/* Línea decorativa */}
+        <div className="w-48 h-1 bg-gradient-to-r from-white to-white/50 mx-auto mb-8 rounded-full"></div>
+
+        {/* Descripción */}
+        <p className="text-xl md:text-2xl mb-8 text-white/90 leading-relaxed max-w-2xl mx-auto">
+          {data.description}
+        </p>
+
+        {/* Elementos decorativos adicionales */}
+        <div className="flex justify-center space-x-8 mt-12">
+          <div className="w-16 h-16 border-2 border-white/30 rounded-full flex items-center justify-center">
+            <div className="w-8 h-8 bg-white/20 rounded-full"></div>
+          </div>
+          <div className="w-16 h-16 border-2 border-white/30 rounded-full flex items-center justify-center">
+            <div className="w-8 h-8 bg-white/20 rounded-full"></div>
+          </div>
+          <div className="w-16 h-16 border-2 border-white/30 rounded-full flex items-center justify-center">
+            <div className="w-8 h-8 bg-white/20 rounded-full"></div>
+          </div>
+        </div>
+      </div>
+
+      {/* Número de página */}
+      <div className="absolute bottom-8 right-8 text-white/60 text-sm">
+        Página {pageNumber} de {totalPages}
+      </div>
+    </div>
+  )
+}
+
 // Componente principal del flipbook
 export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
   const [currentPage, setCurrentPage] = useState(0)
@@ -486,49 +611,95 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
     return () => window.removeEventListener('keydown', handleKeyPress)
   }, [currentPage, articulos.length, mediaModal.isOpen, closeMediaModal])
 
-  // Crear páginas: portada + artículos + contraportada
-  const pages = []
+  // Crear páginas organizadas por secciones
   const VISIBLE_RANGE = 2 // Número de páginas visibles alrededor del actual
-  const totalPages = articulos.length + 2 // +2 para portada y contraportada
+
+  // Definir orden de secciones
+  const sectionOrder = ['portafolios', 'experiencias', 'reflexiones', 'creditos', 'galeria']
+
+  // Agrupar artículos por sección
+  const articlesBySection = articulos.reduce((acc, articulo) => {
+    const section = articulo.seccion
+    if (!acc[section]) {
+      acc[section] = []
+    }
+    acc[section].push(articulo)
+    return acc
+  }, {} as Record<string, typeof articulos>)
+
+  // Calcular total de páginas
+  let totalPages = 1 // Portada
+  sectionOrder.forEach(sectionKey => {
+    const sectionArticles = articlesBySection[sectionKey] || []
+    if (sectionArticles.length > 0) {
+      totalPages += 1 + sectionArticles.length // Carátula + artículos
+    }
+  })
+  totalPages += 1 // Contraportada
+
+  // Crear páginas
+  const pages = []
+  let currentPageNumber = 1
 
   // Portada
   pages.push(
     <div key="cover" className="magazine-page-single">
       <CoverPage
-        pageNumber={1}
+        pageNumber={currentPageNumber}
         totalPages={totalPages}
         isVisible={Math.abs(0 - currentPage) <= VISIBLE_RANGE}
         isBackCover={false}
       />
     </div>
   )
+  currentPageNumber++
 
-  // Páginas de artículos
-  for (let i = 0; i < articulos.length; i++) {
-    const pageIndex = i + 1 // +1 porque la portada es la página 0
-    const isVisible = Math.abs(pageIndex - currentPage) <= VISIBLE_RANGE
+  // Crear páginas por sección
+  sectionOrder.forEach(sectionKey => {
+    const sectionArticles = articlesBySection[sectionKey] || []
 
-    pages.push(
-      <div key={i} className="magazine-page-single">
-        <MagazinePage
-          articulo={articulos[i]}
-          pageNumber={pageIndex + 1} // +1 porque empezamos desde página 1
-          totalPages={totalPages}
-          isEven={pageIndex % 2 === 0}
-          isVisible={isVisible}
-          onOpenMediaModal={openMediaModal}
-        />
-      </div>
-    )
-  }
+    if (sectionArticles.length > 0) {
+      // Carátula de sección
+      pages.push(
+        <div key={`section-${sectionKey}`} className="magazine-page-single">
+          <SectionCover
+            section={sectionKey}
+            pageNumber={currentPageNumber}
+            totalPages={totalPages}
+            isVisible={Math.abs(pages.length - currentPage) <= VISIBLE_RANGE}
+          />
+        </div>
+      )
+      currentPageNumber++
+
+      // Artículos de la sección
+      sectionArticles.forEach((articulo, index) => {
+        const isVisible = Math.abs(pages.length - currentPage) <= VISIBLE_RANGE
+
+        pages.push(
+          <div key={`article-${sectionKey}-${index}`} className="magazine-page-single">
+            <MagazinePage
+              articulo={articulo}
+              pageNumber={currentPageNumber}
+              totalPages={totalPages}
+              isEven={(currentPageNumber - 1) % 2 === 0}
+              isVisible={isVisible}
+              onOpenMediaModal={openMediaModal}
+            />
+          </div>
+        )
+        currentPageNumber++
+      })
+    }
+  })
 
   // Contraportada
   pages.push(
     <div key="back-cover" className="magazine-page-single">
       <CoverPage
-        pageNumber={totalPages}
+        pageNumber={currentPageNumber}
         totalPages={totalPages}
-        isVisible={Math.abs(totalPages - 1 - currentPage) <= VISIBLE_RANGE}
+        isVisible={Math.abs(pages.length - currentPage) <= VISIBLE_RANGE}
         isBackCover={true}
       />
     </div>
