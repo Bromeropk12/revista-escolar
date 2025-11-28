@@ -273,7 +273,7 @@ export async function POST(request: NextRequest) {
       <p>Su autorización es fundamental para mantener los estándares éticos y la transparencia en nuestra institución.</p>
 
       <p>📧 <strong>Correo de contacto:</strong> colsanfied@gmail.com <br>
-         📞 <strong>Teléfono:</strong> (1) 123-4567</p>
+         📞 <strong>Teléfono:</strong> (601) 7178689</p>
 
       <p>Atentamente,<br><strong>Dirección del Colegio San Francisco IED</strong></p>
     </div>
