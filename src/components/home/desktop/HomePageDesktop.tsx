@@ -35,7 +35,6 @@ export default function HomePageDesktop() {
     loading,
     error,
     secciones,
-    statsData,
     galleryData,
     sectionFilters,
     setSelectedSeccion,

@@ -26,7 +26,6 @@ export interface HomePageData {
 
   // Datos memoizados
   secciones: Array<{ value: string; label: string }>
-  statsData: Array<{ icon: string; number: number | string; label: string }>
   galleryData: Array<{
     src: string
     title: string
@@ -81,12 +80,6 @@ export function useHomePageData(): HomePageData {
     { value: 'creditos', label: 'Créditos y Reconocimientos' }
   ], [])
 
-  const statsData = useMemo(() => [
-    { icon: '📚', number: stats?.total || totalCount, label: 'Artículos' },
-    { icon: '👥', number: stats?.authors || new Set(articulos.map((a: Articulo) => a.autor)).size, label: 'Autores' },
-    { icon: '📅', number: stats?.months || new Set(articulos.map((a: Articulo) => new Date(a.fecha).getMonth())).size, label: 'Meses' },
-    { icon: '⭐', number: '4.9', label: 'Calificación' }
-  ], [stats, articulos, totalCount])
 
   const galleryData = useMemo(() => [
     {
@@ -170,7 +163,6 @@ export function useHomePageData(): HomePageData {
 
     // Datos memoizados
     secciones,
-    statsData,
     galleryData,
     sectionFilters,
 
