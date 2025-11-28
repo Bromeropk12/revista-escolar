@@ -34,6 +34,13 @@ interface PageProps {
   isVisible?: boolean
 }
 
+interface CoverPageProps {
+  pageNumber: number
+  totalPages: number
+  isVisible?: boolean
+  isBackCover?: boolean
+}
+
 // Componente para una página individual con virtualización de contenido
 function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = true }: PageProps) {
   const secciones = {
@@ -143,6 +150,144 @@ function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = tr
   )
 }
 
+// Componente para la portada
+function CoverPage({ pageNumber, totalPages, isVisible = true, isBackCover = false }: CoverPageProps) {
+  if (!isVisible) {
+    return (
+      <div className="magazine-page bg-gray-50 p-8 h-full flex flex-col items-center justify-center">
+        <div className="text-center">
+          <div className="animate-pulse">
+            <div className="h-32 bg-gray-300 rounded w-32 mx-auto mb-4"></div>
+            <div className="h-6 bg-gray-300 rounded w-3/4 mx-auto mb-6"></div>
+            <div className="h-4 bg-gray-300 rounded w-1/2 mx-auto"></div>
+          </div>
+          <p className="text-gray-500 text-sm mt-4">Cargando portada...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (isBackCover) {
+    return (
+      <div className="magazine-page bg-gradient-to-br from-red-600 via-red-700 to-red-800 p-8 h-full flex flex-col items-center justify-center text-white relative overflow-hidden">
+        {/* Elementos decorativos de fondo */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-10 left-10 w-32 h-32 bg-white rounded-full"></div>
+          <div className="absolute bottom-10 right-10 w-24 h-24 bg-white rounded-full"></div>
+          <div className="absolute top-1/2 left-1/4 w-16 h-16 bg-white rounded-full"></div>
+        </div>
+
+        <div className="relative z-10 text-center">
+          <div className="mb-8">
+            <OptimizedImage
+              src="/logo.jpeg"
+              alt="Logo Colegio San Francisco IED"
+              width={120}
+              height={120}
+              className="mx-auto mb-6 drop-shadow-lg"
+            />
+          </div>
+
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 font-serif text-white">
+            ¡Gracias por leer!
+          </h1>
+
+          <div className="w-32 h-1 bg-white mx-auto mb-6 rounded-full"></div>
+
+          <p className="text-xl mb-4 text-red-100">
+            Revista Académica Digital
+          </p>
+          <p className="text-lg mb-8 text-red-100">
+            Programa Talentos
+          </p>
+
+          <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6 border border-white/20">
+            <p className="text-sm text-red-100 leading-relaxed">
+              "La educación es el arma más poderosa que puedes usar para cambiar el mundo."
+            </p>
+            <p className="text-xs text-white mt-2 font-semibold">
+              - Nelson Mandela
+            </p>
+          </div>
+        </div>
+
+        <div className="absolute bottom-8 right-8 text-xs text-red-200">
+          Página {pageNumber} de {totalPages}
+        </div>
+      </div>
+    )
+  }
+
+  // Portada
+  return (
+    <div className="magazine-page bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 p-8 h-full flex flex-col items-center justify-center text-white relative overflow-hidden">
+      {/* Elementos decorativos de fondo */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="absolute top-20 left-20 w-40 h-40 bg-white rounded-full"></div>
+        <div className="absolute bottom-20 right-20 w-32 h-32 bg-white rounded-full"></div>
+        <div className="absolute top-1/3 right-1/4 w-20 h-20 bg-white rounded-full"></div>
+        <div className="absolute bottom-1/3 left-1/4 w-16 h-16 bg-white rounded-full"></div>
+      </div>
+
+      <div className="relative z-10 text-center">
+        <div className="mb-8">
+          <OptimizedImage
+            src="/logo.jpeg"
+            alt="Logo Colegio San Francisco IED"
+            width={160}
+            height={160}
+            className="mx-auto mb-6 drop-shadow-2xl"
+          />
+        </div>
+
+        <h1 className="text-5xl md:text-6xl font-bold mb-4 font-serif text-white leading-tight">
+          Revista
+        </h1>
+        <h2 className="text-3xl md:text-4xl font-bold mb-6 font-serif text-blue-100">
+          Académica Digital
+        </h2>
+
+        <div className="w-48 h-1 bg-gradient-to-r from-white to-blue-200 mx-auto mb-8 rounded-full"></div>
+
+        <p className="text-2xl mb-4 text-blue-100 font-semibold">
+          Programa Talentos
+        </p>
+        <p className="text-xl mb-8 text-blue-200">
+          Colegio San Francisco IED
+        </p>
+
+        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20 shadow-2xl">
+          <p className="text-lg text-blue-100 leading-relaxed mb-4">
+            Descubre las mejores creaciones académicas de nuestros estudiantes
+          </p>
+          <div className="flex items-center justify-center space-x-2 text-blue-200">
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+            <span className="font-semibold">Portafolios Estudiantiles</span>
+          </div>
+          <div className="flex items-center justify-center space-x-2 text-blue-200 mt-2">
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+            <span className="font-semibold">Experiencias Pedagógicas</span>
+          </div>
+          <div className="flex items-center justify-center space-x-2 text-blue-200 mt-2">
+            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+            </svg>
+            <span className="font-semibold">Reflexiones Críticas</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="absolute bottom-8 right-8 text-xs text-blue-200">
+        Página {pageNumber} de {totalPages}
+      </div>
+    </div>
+  )
+}
+
 // Componente principal del flipbook
 export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
   const [currentPage, setCurrentPage] = useState(0)
@@ -220,7 +365,7 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
         if (flipBookRef.current) {
           flipBookRef.current.pageFlip().flipPrev()
         }
-      } else if (event.key === 'ArrowRight' && currentPage < articulos.length - 1) {
+      } else if (event.key === 'ArrowRight' && currentPage < articulos.length + 1) {
         if (flipBookRef.current) {
           flipBookRef.current.pageFlip().flipNext()
         }
@@ -231,30 +376,61 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
     return () => window.removeEventListener('keydown', handleKeyPress)
   }, [currentPage, articulos.length])
 
-  // Crear una página por artículo
+  // Crear páginas: portada + artículos + contraportada
   const pages = []
   const VISIBLE_RANGE = 2 // Número de páginas visibles alrededor del actual
+  const totalPages = articulos.length + 2 // +2 para portada y contraportada
 
+  // Portada
+  pages.push(
+    <div key="cover" className="magazine-page-single">
+      <CoverPage
+        pageNumber={1}
+        totalPages={totalPages}
+        isVisible={Math.abs(0 - currentPage) <= VISIBLE_RANGE}
+        isBackCover={false}
+      />
+    </div>
+  )
+
+  // Páginas de artículos
   for (let i = 0; i < articulos.length; i++) {
-    const isVisible = Math.abs(i - currentPage) <= VISIBLE_RANGE
+    const pageIndex = i + 1 // +1 porque la portada es la página 0
+    const isVisible = Math.abs(pageIndex - currentPage) <= VISIBLE_RANGE
 
     pages.push(
       <div key={i} className="magazine-page-single">
         <MagazinePage
           articulo={articulos[i]}
-          pageNumber={i + 1}
-          totalPages={articulos.length}
-          isEven={i % 2 === 0}
+          pageNumber={pageIndex + 1} // +1 porque empezamos desde página 1
+          totalPages={totalPages}
+          isEven={pageIndex % 2 === 0}
           isVisible={isVisible}
         />
       </div>
     )
   }
 
+  // Contraportada
+  pages.push(
+    <div key="back-cover" className="magazine-page-single">
+      <CoverPage
+        pageNumber={totalPages}
+        totalPages={totalPages}
+        isVisible={Math.abs(totalPages - 1 - currentPage) <= VISIBLE_RANGE}
+        isBackCover={true}
+      />
+    </div>
+  )
+
   return (
-    <div ref={containerRef} className="min-h-screen bg-gradient-to-b from-gray-100 to-gray-200">
+    <div
+      ref={containerRef}
+      className={`min-h-screen bg-gradient-to-b from-gray-100 to-gray-200 ${isFullscreen ? 'fixed inset-0 z-50 bg-black' : ''}`}
+      style={isFullscreen ? { height: '100vh', width: '100vw' } : {}}
+    >
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-gray-200">
+      <header className={`sticky top-0 z-50 bg-white/90 backdrop-blur-lg border-b border-gray-200 ${isFullscreen ? 'hidden' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link
@@ -292,7 +468,7 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
                 )}
               </button>
               <div className="text-sm font-semibold bg-gradient-to-r from-red-600 to-red-500 text-white px-4 py-2 rounded-full">
-                Página {currentPage + 1} de {pages.length}
+                Página {currentPage + 1} de {totalPages}
               </div>
             </div>
           </div>
@@ -305,12 +481,12 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
           <HTMLFlipBook
             ref={flipBookRef}
             width={800}
-            height={900}
+            height={isFullscreen ? 1000 : 900}
             size="stretch"
             minWidth={400}
             maxWidth={1000}
-            minHeight={700}
-            maxHeight={1200}
+            minHeight={isFullscreen ? 800 : 700}
+            maxHeight={isFullscreen ? 1400 : 1200}
             maxShadowOpacity={0.5}
             showCover={true}
             mobileScrollSupport={true}
@@ -334,7 +510,7 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
         </div>
 
         {/* Controles de navegación */}
-        <div className="flex justify-center mt-8 space-x-4">
+        <div className={`flex justify-center mt-8 space-x-4 ${isFullscreen ? 'hidden' : ''}`}>
           <button
             onClick={() => {
               if (flipBookRef.current) {
@@ -352,7 +528,7 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
                 flipBookRef.current.pageFlip().flipNext()
               }
             }}
-            disabled={currentPage >= pages.length - 1}
+            disabled={currentPage >= totalPages - 1}
             className="px-6 py-3 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-lg font-medium transition-colors"
           >
             Siguiente →
