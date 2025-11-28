@@ -32,6 +32,7 @@ interface PageProps {
   totalPages: number
   isEven: boolean
   isVisible?: boolean
+  onOpenMediaModal?: (media: string, type: 'image' | 'video' | 'canva', title?: string) => void
 }
 
 interface CoverPageProps {
@@ -42,7 +43,7 @@ interface CoverPageProps {
 }
 
 // Componente para una página individual con virtualización de contenido
-function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = true }: PageProps) {
+function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = true, onOpenMediaModal }: PageProps) {
   const secciones = {
     portafolios: 'Portafolios Estudiantiles',
     experiencias: 'Experiencias Pedagógicas',
@@ -109,7 +110,13 @@ function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = tr
           )
           return primeraImagen ? (
             <div className="mt-4">
-              <div className="relative aspect-video w-full rounded-lg overflow-hidden bg-gray-100">
+              <div
+                className="relative aspect-video w-full rounded-lg overflow-hidden bg-gray-100 cursor-pointer hover:shadow-lg transition-shadow duration-300"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onOpenMediaModal?.(primeraImagen, 'image', `Imagen del artículo ${articulo.titulo}`)
+                }}
+              >
                 <OptimizedImage
                   src={primeraImagen}
                   alt={`Imagen del artículo ${articulo.titulo}`}
@@ -118,6 +125,14 @@ function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = tr
                   sizes="(max-width: 768px) 100vw, 50vw"
                   quality={80}
                 />
+                {/* Overlay para indicar que es clickeable */}
+                <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors duration-300 flex items-center justify-center">
+                  <div className="opacity-0 hover:opacity-100 transition-opacity duration-300 bg-white/90 rounded-full p-3">
+                    <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                    </svg>
+                  </div>
+                </div>
               </div>
               {articulo.multimedia.length > 1 && (
                 <p className="text-xs text-gray-500 mt-2">
@@ -292,6 +307,12 @@ function CoverPage({ pageNumber, totalPages, isVisible = true, isBackCover = fal
 export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
   const [currentPage, setCurrentPage] = useState(0)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [mediaModal, setMediaModal] = useState<{
+    isOpen: boolean
+    media: string
+    type: 'image' | 'video' | 'canva'
+    title?: string
+  }>({ isOpen: false, media: '', type: 'image' })
   const flipBookRef = useRef<any>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -336,6 +357,15 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
     }
   }, [])
 
+  // Funciones para modal de multimedia
+  const openMediaModal = useCallback((media: string, type: 'image' | 'video' | 'canva', title?: string) => {
+    setMediaModal({ isOpen: true, media, type, title })
+  }, [])
+
+  const closeMediaModal = useCallback(() => {
+    setMediaModal({ isOpen: false, media: '', type: 'image' })
+  }, [])
+
   // Escuchar cambios en el estado de pantalla completa
   useEffect(() => {
     const handleFullscreenChange = () => {
@@ -358,9 +388,18 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
     }
   }, [])
 
-  // Navegación por teclado
+  // Navegación por teclado (bloqueada cuando modal está abierto)
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
+      // Si el modal está abierto, solo permitir Escape para cerrarlo
+      if (mediaModal.isOpen) {
+        if (event.key === 'Escape') {
+          closeMediaModal()
+        }
+        return
+      }
+
+      // Navegación normal solo cuando no hay modal abierto
       if (event.key === 'ArrowLeft' && currentPage > 0) {
         if (flipBookRef.current) {
           flipBookRef.current.pageFlip().flipPrev()
@@ -374,7 +413,7 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
 
     window.addEventListener('keydown', handleKeyPress)
     return () => window.removeEventListener('keydown', handleKeyPress)
-  }, [currentPage, articulos.length])
+  }, [currentPage, articulos.length, mediaModal.isOpen, closeMediaModal])
 
   // Crear páginas: portada + artículos + contraportada
   const pages = []
@@ -406,6 +445,7 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
           totalPages={totalPages}
           isEven={pageIndex % 2 === 0}
           isVisible={isVisible}
+          onOpenMediaModal={openMediaModal}
         />
       </div>
     )
@@ -475,6 +515,21 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
         </div>
       </header>
 
+      {/* Botón flotante para salir de fullscreen */}
+      {isFullscreen && (
+        <div className="fixed top-4 right-4 z-[60]">
+          <button
+            onClick={exitFullscreen}
+            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-2 px-4 rounded-lg shadow-xl hover:shadow-2xl transition-all duration-300 flex items-center space-x-2 text-sm"
+          >
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <span>Salir</span>
+          </button>
+        </div>
+      )}
+
       {/* Flipbook Container */}
       <main className="max-w-7xl mx-auto py-8 px-4">
         <div className="flex justify-center">
@@ -500,17 +555,17 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
             startZIndex={0}
             autoSize={true}
             clickEventForward={true}
-            useMouseEvents={true}
-            swipeDistance={30}
-            showPageCorners={true}
-            disableFlipByClick={false}
+            useMouseEvents={false}
+            swipeDistance={0}
+            showPageCorners={false}
+            disableFlipByClick={true}
           >
             {pages}
           </HTMLFlipBook>
         </div>
 
-        {/* Controles de navegación */}
-        <div className={`flex justify-center mt-8 space-x-4 ${isFullscreen ? 'hidden' : ''}`}>
+        {/* Controles de navegación principales */}
+        <div className="flex justify-center mt-8 space-x-6">
           <button
             onClick={() => {
               if (flipBookRef.current) {
@@ -518,10 +573,24 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
               }
             }}
             disabled={currentPage === 0}
-            className="px-6 py-3 bg-gray-600 hover:bg-gray-700 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors"
+            className="group relative px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:from-blue-400 disabled:to-blue-500 text-white rounded-full font-bold text-lg shadow-lg hover:shadow-2xl disabled:shadow-none disabled:cursor-not-allowed transition-all duration-300 overflow-hidden"
           >
-            ← Anterior
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+            <div className="relative flex items-center space-x-2">
+              <svg className="w-6 h-6 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Anterior</span>
+            </div>
           </button>
+
+          <div className="flex items-center space-x-4 bg-white/90 backdrop-blur-sm rounded-full px-6 py-3 shadow-lg">
+            <span className="text-sm font-semibold text-gray-600">Página</span>
+            <span className="text-lg font-bold text-red-600">{currentPage + 1}</span>
+            <span className="text-sm font-semibold text-gray-600">de</span>
+            <span className="text-lg font-bold text-red-600">{totalPages}</span>
+          </div>
+
           <button
             onClick={() => {
               if (flipBookRef.current) {
@@ -529,12 +598,115 @@ export default function MagazineFlipbook({ articulos }: MagazineFlipbookProps) {
               }
             }}
             disabled={currentPage >= totalPages - 1}
-            className="px-6 py-3 bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded-lg font-medium transition-colors"
+            className="group relative px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 disabled:from-red-400 disabled:to-red-500 text-white rounded-full font-bold text-lg shadow-lg hover:shadow-2xl disabled:shadow-none disabled:cursor-not-allowed transition-all duration-300 overflow-hidden"
           >
-            Siguiente →
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-full group-hover:translate-x-0 transition-transform duration-700"></div>
+            <div className="relative flex items-center space-x-2">
+              <span>Siguiente</span>
+              <svg className="w-6 h-6 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </div>
+          </button>
+        </div>
+
+        {/* Flechas laterales flotantes para navegación rápida */}
+        <div className="fixed left-4 top-1/2 transform -translate-y-1/2 z-20">
+          <button
+            onClick={() => {
+              if (flipBookRef.current && currentPage > 0) {
+                flipBookRef.current.pageFlip().flipPrev()
+              }
+            }}
+            disabled={currentPage === 0}
+            className="group w-14 h-14 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 disabled:from-gray-400 disabled:to-gray-500 text-white rounded-full shadow-2xl hover:shadow-3xl disabled:shadow-lg disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center"
+          >
+            <svg className="w-7 h-7 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="fixed right-4 top-1/2 transform -translate-y-1/2 z-20">
+          <button
+            onClick={() => {
+              if (flipBookRef.current && currentPage < totalPages - 1) {
+                flipBookRef.current.pageFlip().flipNext()
+              }
+            }}
+            disabled={currentPage >= totalPages - 1}
+            className="group w-14 h-14 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 disabled:from-gray-400 disabled:to-gray-500 text-white rounded-full shadow-2xl hover:shadow-3xl disabled:shadow-lg disabled:cursor-not-allowed transition-all duration-300 flex items-center justify-center"
+          >
+            <svg className="w-7 h-7 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M9 5l7 7-7 7" />
+            </svg>
           </button>
         </div>
       </main>
+
+      {/* Modal para multimedia */}
+      {mediaModal.isOpen && (
+        <div className="fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="relative max-w-5xl max-h-full w-full bg-white rounded-2xl shadow-2xl overflow-hidden">
+            {/* Botón cerrar */}
+            <button
+              onClick={closeMediaModal}
+              className="absolute top-4 right-4 z-10 bg-red-600 hover:bg-red-700 text-white rounded-full p-3 shadow-lg hover:shadow-xl transition-all duration-300"
+              title="Cerrar (Esc)"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+
+            {/* Contenido del modal */}
+            <div className="p-6">
+              {mediaModal.type === 'image' && (
+                <div className="relative aspect-video w-full">
+                  <OptimizedImage
+                    src={mediaModal.media}
+                    alt={mediaModal.title || 'Imagen ampliada'}
+                    fill
+                    className="object-contain"
+                    sizes="(max-width: 1024px) 100vw, 1024px"
+                    quality={95}
+                  />
+                </div>
+              )}
+
+              {mediaModal.type === 'video' && (
+                <div className="relative aspect-video w-full">
+                  <video
+                    src={mediaModal.media}
+                    controls
+                    autoPlay
+                    className="w-full h-full object-contain"
+                    preload="metadata"
+                  >
+                    Tu navegador no soporta la reproducción de video.
+                  </video>
+                </div>
+              )}
+
+              {mediaModal.type === 'canva' && (
+                <div className="relative aspect-video w-full">
+                  <div
+                    dangerouslySetInnerHTML={{ __html: mediaModal.media }}
+                    className="canva-embed-container w-full h-full"
+                  />
+                </div>
+              )}
+
+              {/* Título si existe */}
+              {mediaModal.title && (
+                <div className="mt-4 text-center">
+                  <h3 className="text-lg font-semibold text-gray-800">{mediaModal.title}</h3>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Estilos CSS para el flipbook */}
       <style jsx global>{`
