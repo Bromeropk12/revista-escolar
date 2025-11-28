@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
+import OptimizedImage from '@/components/OptimizedImage'
 import { motion } from 'framer-motion'
 import { FadeIn, StaggerContainer } from '@/components/animations'
 
@@ -121,18 +121,14 @@ export default function ArticuloDetalleClient({ articulo }: ArticuloDetalleClien
                     >
                       {media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                         <div className="relative aspect-video w-full">
-                          <Image
+                          <OptimizedImage
                             src={media}
                             alt={`Imagen ${index + 1} del artículo`}
                             fill
                             sizes="(max-width: 1024px) 100vw, 1024px"
                             className="object-contain transition-transform duration-300"
                             quality={90}
-                            loading={index === 0 ? "eager" : "lazy"}
-                            onError={(e) => {
-                              console.error('Error loading image:', media)
-                              e.currentTarget.style.display = 'none'
-                            }}
+                            priority={index === 0}
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                           <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/60 to-transparent">

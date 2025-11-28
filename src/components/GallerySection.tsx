@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import Image from 'next/image'
+import OptimizedImage from './OptimizedImage'
 import { FadeIn, StaggerContainer, HoverEffect } from './animations'
 
 interface GalleryImage {
@@ -98,12 +98,13 @@ export default function GallerySection() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.4 + index * 0.2 }}
               >
-                <Image
+                <OptimizedImage
                   src={item.url}
                   alt={item.title || `Imagen ${index + 1}`}
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-110"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 33vw, 25vw"
+                  priority={index < 3} // Priorizar las primeras 3 imágenes
                 />
 
                 {/* Overlay */}

@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import Image from 'next/image'
+import OptimizedImage from './OptimizedImage'
 import { Articulo } from '@/types/articulos'
 import { FadeIn, StaggerContainer, HoverEffect } from './animations'
 import { useDeviceType } from '@/hooks/useDeviceType'
@@ -105,19 +105,14 @@ export default function ArticlesGrid({ articulos, loading }: ArticlesGridProps) 
                       />
                     ) : articulo.multimedia[0].match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
                       <div className="relative w-full h-full">
-                        <Image
+                        <OptimizedImage
                           src={articulo.multimedia[0]}
                           alt={articulo.titulo}
                           fill
                           className={`object-cover transform transition-all ${isMobile ? 'duration-300' : 'duration-700 group-hover:scale-110 group-hover:brightness-110'}`}
                           sizes={isMobile ? "100vw" : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"}
                           quality={isMobile ? 75 : 95}
-                          loading={isMobile ? "eager" : "lazy"}
                           priority={isMobile && index < 2} // Priorizar primeras 2 imágenes en móviles
-                          onError={(e) => {
-                            console.error('Error loading image:', articulo.multimedia[0])
-                            e.currentTarget.style.display = 'none'
-                          }}
                         />
                         {/* Overlay con gradiente más sofisticado */}
                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-80 group-hover:opacity-50 transition-opacity duration-500" />

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter, useParams } from 'next/navigation'
-import Image from 'next/image'
+import OptimizedImage from '@/components/OptimizedImage'
 import { motion } from 'framer-motion'
 
 interface PermisoPadre {
@@ -179,7 +179,7 @@ export default function PermisoArticuloPage() {
                 transition={{ type: "spring", stiffness: 300 }}
                 className="relative"
               >
-                <Image
+                <OptimizedImage
                   src="/logo.jpeg"
                   alt="Logo Colegio San Francisco IED"
                   width={56}
@@ -436,13 +436,12 @@ export default function PermisoArticuloPage() {
                                       {isImage ? (
                                         <div className="relative">
                                           <div className="bg-gray-50 rounded-xl p-4 border-2 border-gray-100">
-                                            <Image
+                                            <OptimizedImage
                                               src={media}
                                               alt={`Imagen ${index + 1} del artículo`}
                                               width={800}
                                               height={600}
                                               className="w-full h-auto max-h-[500px] object-contain rounded-lg shadow-md"
-                                              unoptimized
                                             />
                                           </div>
                                         </div>
