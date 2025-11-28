@@ -121,3 +121,50 @@ export function useImageOptimization(src: string, format: 'webp' | 'auto' = 'aut
 
   return optimizedSrc
 }
+
+// Hook para cache de embeds de Canva
+export function useCanvaEmbedCache(embedId: string) {
+  const [cachedEmbed, setCachedEmbed] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+
+    try {
+      const cacheKey = `canva_embed_${embedId}`
+      const cached = localStorage.getItem(cacheKey)
+
+      if (cached) {
+        const { html, timestamp } = JSON.parse(cached)
+        const isExpired = Date.now() - timestamp > 24 * 60 * 60 * 1000 // 24 horas
+
+        if (!isExpired) {
+          setCachedEmbed(html)
+          return
+        } else {
+          // Remover cache expirado
+          localStorage.removeItem(cacheKey)
+        }
+      }
+    } catch (error) {
+      console.warn('Error reading Canva embed cache:', error)
+    }
+  }, [embedId])
+
+  const saveToCache = useCallback((html: string) => {
+    if (typeof window === 'undefined') return
+
+    try {
+      const cacheKey = `canva_embed_${embedId}`
+      const cacheData = {
+        html,
+        timestamp: Date.now()
+      }
+      localStorage.setItem(cacheKey, JSON.stringify(cacheData))
+    } catch (error) {
+      console.warn('Error saving Canva embed to cache:', error)
+    }
+  }, [embedId])
+
+  return { cachedEmbed, saveToCache, isLoading, setIsLoading }
+}

@@ -3,6 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import OptimizedImage from '@/components/OptimizedImage'
+import CanvaEmbed from '@/components/CanvaEmbed'
 import dynamic from 'next/dynamic'
 
 // Importar HTMLFlipBook dinámicamente para evitar problemas de SSR
@@ -103,45 +104,96 @@ function MagazinePage({ articulo, pageNumber, totalPages, isEven, isVisible = tr
           ))}
         </div>
 
-        {/* Multimedia virtualizada - mostrar primera imagen válida */}
-        {articulo.multimedia && articulo.multimedia.length > 0 && (() => {
-          const primeraImagen = articulo.multimedia.find(url =>
-            url && typeof url === 'string' && url.match(/\.(jpg|jpeg|png|gif|webp)$/i)
-          )
-          return primeraImagen ? (
-            <div className="mt-4">
-              <div
-                className="relative aspect-video w-full rounded-lg overflow-hidden bg-gray-100 cursor-pointer hover:shadow-lg transition-shadow duration-300"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onOpenMediaModal?.(primeraImagen, 'image', `Imagen del artículo ${articulo.titulo}`)
-                }}
-              >
-                <OptimizedImage
-                  src={primeraImagen}
-                  alt={`Imagen del artículo ${articulo.titulo}`}
-                  fill
-                  className="object-contain"
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  quality={80}
-                />
-                {/* Overlay para indicar que es clickeable */}
-                <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-colors duration-300 flex items-center justify-center">
-                  <div className="opacity-0 hover:opacity-100 transition-opacity duration-300 bg-white/90 rounded-full p-3">
-                    <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
-                    </svg>
+        {/* Multimedia completa - mostrar todos los elementos */}
+        {articulo.multimedia && articulo.multimedia.length > 0 && (
+          <div className="mt-4 space-y-4">
+            {articulo.multimedia.map((media, mediaIndex) => (
+              <div key={mediaIndex} className="relative w-full overflow-hidden bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 rounded-lg">
+                {media.includes('<iframe') && media.includes('canva.com') ? (
+                  <div className="aspect-video w-full">
+                    <CanvaEmbed
+                      htmlContent={media}
+                      title={`${articulo.titulo} - Elemento ${mediaIndex + 1}`}
+                      isMobile={false}
+                      priority={mediaIndex === 0}
+                    />
                   </div>
-                </div>
+                ) : media.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                  <div
+                    className="relative aspect-video w-full cursor-pointer hover:shadow-lg transition-shadow duration-300"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onOpenMediaModal?.(media, 'image', `Imagen ${mediaIndex + 1} del artículo ${articulo.titulo}`)
+                    }}
+                  >
+                    <OptimizedImage
+                      src={media}
+                      alt={`${articulo.titulo} - Imagen ${mediaIndex + 1}`}
+                      fill
+                      className="object-cover transform transition-all duration-700 hover:scale-105"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      quality={85}
+                      priority={mediaIndex === 0}
+                    />
+                    {/* Overlay con gradiente más sofisticado */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-80 transition-opacity duration-500" />
+
+                    {/* Overlay para indicar que es clickeable */}
+                    <div className="absolute inset-0 bg-black/0 hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
+                      <div className="opacity-0 hover:opacity-100 transition-opacity duration-300 bg-white/90 rounded-full p-3 shadow-lg">
+                        <svg className="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    {/* Badge con número de elemento */}
+                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-sm rounded-full px-3 py-1">
+                      <span className="text-white text-sm font-bold">{mediaIndex + 1}</span>
+                    </div>
+                  </div>
+                ) : media.match(/\.(mp4|webm|ogg)$/i) ? (
+                  <div
+                    className="relative aspect-video w-full bg-gradient-to-br from-gray-900 via-black to-gray-900 flex items-center justify-center cursor-pointer hover:bg-gray-800 transition-colors duration-300"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onOpenMediaModal?.(media, 'video', `Video ${mediaIndex + 1} del artículo ${articulo.titulo}`)
+                    }}
+                  >
+                    <div className="text-center text-white">
+                      <div className="w-20 h-20 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-2xl">
+                        <svg className="w-9 h-9 text-white ml-1" fill="currentColor" viewBox="0 0 24 24">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      </div>
+                      <p className="text-sm font-bold tracking-wide">Video {mediaIndex + 1}</p>
+                      <p className="text-xs text-gray-300 mt-2">Haz clic para ver</p>
+                    </div>
+
+                    {/* Badge con número de elemento */}
+                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-sm rounded-full px-3 py-1">
+                      <span className="text-white text-sm font-bold">{mediaIndex + 1}</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="aspect-video w-full flex items-center justify-center bg-gradient-to-br from-gray-100 via-gray-50 to-white">
+                    <div className="text-center">
+                      <svg className="w-20 h-20 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      <p className="text-sm text-gray-500 font-bold">Contenido académico {mediaIndex + 1}</p>
+                    </div>
+
+                    {/* Badge con número de elemento */}
+                    <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-sm rounded-full px-3 py-1">
+                      <span className="text-white text-sm font-bold">{mediaIndex + 1}</span>
+                    </div>
+                  </div>
+                )}
               </div>
-              {articulo.multimedia.length > 1 && (
-                <p className="text-xs text-gray-500 mt-2">
-                  +{articulo.multimedia.length - 1} elementos multimedia más
-                </p>
-              )}
-            </div>
-          ) : null
-        })()}
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Footer de página */}

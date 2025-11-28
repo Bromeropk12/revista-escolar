@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, memo } from 'react'
 import { useDeviceType } from '@/hooks/useDeviceType'
+import { useCanvaEmbedCache } from '@/hooks/useOptimizedImage'
 
 interface CanvaEmbedProps {
   htmlContent: string
@@ -26,15 +27,22 @@ const CanvaEmbed = memo(function CanvaEmbed({
   priority = false,
   interactive = false
 }: CanvaEmbedProps) {
+  // Generar ID único para el cache basado en el contenido
+  const embedId = useRef<string>(
+    `canva_${btoa(htmlContent.substring(0, 100)).replace(/[^a-zA-Z0-9]/g, '').substring(0, 20)}`
+  )
+
+  const { cachedEmbed, saveToCache } = useCanvaEmbedCache(embedId.current)
+
   const [isVisible, setIsVisible] = useState(priority) // Si es priority, cargar inmediatamente
-  const [isLoaded, setIsLoaded] = useState(false)
+  const [isLoaded, setIsLoaded] = useState(!!cachedEmbed) // Si hay cache, marcar como cargado
   const [hasError, setHasError] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const observerRef = useRef<IntersectionObserver | null>(null)
   const { prefersReducedMotion } = useDeviceType()
 
   // Cache global para embeds ya procesados
-  const processedHtmlRef = useRef<string | null>(null)
+  const processedHtmlRef = useRef<string | null>(cachedEmbed || null)
 
   // Procesar HTML para optimizar rendimiento
   const processHtml = (html: string): string => {
@@ -83,6 +91,10 @@ const CanvaEmbed = memo(function CanvaEmbed({
 
     // Cache el resultado
     processedHtmlRef.current = processed
+
+    // Guardar en cache persistente
+    saveToCache(processed)
+
     return processed
   }
 
