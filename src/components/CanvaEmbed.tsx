@@ -8,6 +8,7 @@ interface CanvaEmbedProps {
   title: string
   isMobile: boolean
   priority?: boolean
+  interactive?: boolean
 }
 
 /**
@@ -22,7 +23,8 @@ const CanvaEmbed = memo(function CanvaEmbed({
   htmlContent,
   title,
   isMobile,
-  priority = false
+  priority = false,
+  interactive = false
 }: CanvaEmbedProps) {
   const [isVisible, setIsVisible] = useState(priority) // Si es priority, cargar inmediatamente
   const [isLoaded, setIsLoaded] = useState(false)
@@ -229,7 +231,7 @@ const CanvaEmbed = memo(function CanvaEmbed({
           dangerouslySetInnerHTML={{
             __html: processHtml(htmlContent)
           }}
-          className="pointer-events-none"
+          className={interactive ? "" : "pointer-events-none"}
           onError={() => setHasError(true)}
         />
       </div>

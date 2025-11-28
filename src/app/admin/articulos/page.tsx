@@ -377,8 +377,8 @@ export default function ArticulosPage() {
       // Combinar multimedia existente con nuevos archivos y embed de Canva
       let multimediaFinal: string[] = [...formData.multimediaExistentes]
 
-      // Agregar embed de Canva si existe y es sección portafolios
-      if (formData.seccion === 'portafolios' && formData.canvaEmbed.trim()) {
+      // Agregar embed de Canva si existe (disponible para todas las secciones)
+      if (formData.canvaEmbed.trim()) {
         multimediaFinal.push(formData.canvaEmbed.trim())
       }
 
@@ -672,24 +672,22 @@ export default function ArticulosPage() {
                 />
               </div>
 
-              {/* Campo de embed de Canva - solo visible para portafolios */}
-              {formData.seccion === 'portafolios' && (
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
-                    Portafolio de Canva (Opcional)
-                  </label>
-                  <textarea
-                    value={formData.canvaEmbed}
-                    onChange={(e) => setFormData({...formData, canvaEmbed: e.target.value})}
-                    rows={6}
-                    className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium resize-vertical font-mono text-sm"
-                    placeholder="Pega aquí el código de embed completo de Canva (incluyendo <div> e <iframe>)..."
-                  />
-                  <p className="text-xs text-gray-600 mt-1">
-                    Copia y pega el código HTML completo que exportas desde Canva. El embed se mostrará automáticamente en el artículo.
-                  </p>
-                </div>
-              )}
+              {/* Campo de embed de Canva - disponible para todas las secciones */}
+              <div>
+                <label className="block text-sm font-bold text-gray-700 mb-2 uppercase tracking-wide">
+                  Contenido de Canva (Opcional)
+                </label>
+                <textarea
+                  value={formData.canvaEmbed}
+                  onChange={(e) => setFormData({...formData, canvaEmbed: e.target.value})}
+                  rows={6}
+                  className="w-full px-4 py-3 border-2 border-gray-300 bg-white text-gray-800 focus:border-red-600 focus:outline-none transition-all duration-200 font-medium resize-vertical font-mono text-sm"
+                  placeholder="Pega aquí el código de embed completo de Canva (incluyendo <div> e <iframe>)..."
+                />
+                <p className="text-xs text-gray-600 mt-1">
+                  Copia y pega el código HTML completo que exportas desde Canva. El embed se mostrará automáticamente en el artículo.
+                </p>
+              </div>
 
               {/* Mostrar multimedia existente al editar */}
               {editingArticulo && formData.multimediaExistentes.length > 0 && (
