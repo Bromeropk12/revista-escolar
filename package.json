@@ -23,7 +23,7 @@
     "bcryptjs": "^3.0.2",
     "dotenv": "^17.2.2",
     "framer-motion": "^12.23.16",
-    "next": "15.5.3",
+    "next": "15.5.7",
     "next-auth": "^4.24.11",
     "nodemailer": "^7.0.10",
     "puppeteer": "^24.22.0",
